@@ -10938,8 +10938,8 @@ function buildDayBlock(date, opts){
 
   const applicable = chores.filter(c=>{
     if(c.freq==='daily') return true;
-    if(c.freq==='weekly') return c.weekday===dayIdx;
-    if(c.freq==='fortnightly') return c.weekday===dayIdx && (c.parity||'A')===parity;
+    if(c.freq==='weekly') return fhchDays(c).indexOf(dayIdx)>=0;
+    if(c.freq==='fortnightly') return fhchDays(c).indexOf(dayIdx)>=0 && (c.parity||'A')===parity;
     return false;
   }).filter(c=>{
     if(!opts.person) return true;
@@ -11035,8 +11035,8 @@ function nextOccurrenceDate(chore, from){
   for(let i=0;i<28;i++){
     const cand = addDays(from, i);
     const dayIdx = (cand.getDay()+6)%7;
-    if(chore.freq==='weekly' && dayIdx===chore.weekday) return cand;
-    if(chore.freq==='fortnightly' && dayIdx===chore.weekday && (chore.parity||'A')===parityForMonday(mondayOf(cand))) return cand;
+    if(chore.freq==='weekly' && fhchDays(chore).indexOf(dayIdx)>=0) return cand;
+    if(chore.freq==='fortnightly' && fhchDays(chore).indexOf(dayIdx)>=0 && (chore.parity||'A')===parityForMonday(mondayOf(cand))) return cand;
   }
   return from;
 }
@@ -11117,8 +11117,8 @@ function getDaySummary(date){
   const parity = parityForMonday(mondayOf(date));
   const applicable = chores.filter(c=>{
     if(c.freq==='daily') return true;
-    if(c.freq==='weekly') return c.weekday===dayIdx;
-    if(c.freq==='fortnightly') return c.weekday===dayIdx && (c.parity||'A')===parity;
+    if(c.freq==='weekly') return fhchDays(c).indexOf(dayIdx)>=0;
+    if(c.freq==='fortnightly') return fhchDays(c).indexOf(dayIdx)>=0 && (c.parity||'A')===parity;
     return false;
   });
   let total=0, done=0;
@@ -11264,11 +11264,17 @@ function fhrwW(ids, n, cap){
 function fhchHue(id){ const p = personById(id); return p ? 'hsl(' + p.hue + ',55%,46%)' : 'var(--muted)'; }
 
 /* ---- occurrences ---- */
+/* the days of the week a weekly or every-2-weeks job is on (0 = Monday): days:[0,3] = Monday and Thursday; weekday is
+   always the first of them, so older copies of the app still show it on that day */
+function fhchDays(c){
+  const d = Array.isArray(c.days) ? c.days.filter(function(x){ return x >= 0 && x <= 6; }) : [];
+  return d.length ? d : (c.weekday != null ? [c.weekday] : []);
+}
 function fhchOn(c, date){
   const dayIdx = (date.getDay() + 6) % 7;
   if(c.freq === 'daily') return true;
-  if(c.freq === 'weekly') return c.weekday === dayIdx;
-  if(c.freq === 'fortnightly') return c.weekday === dayIdx && (c.parity || 'A') === parityForMonday(mondayOf(date));
+  if(c.freq === 'weekly') return fhchDays(c).indexOf(dayIdx) >= 0;
+  if(c.freq === 'fortnightly') return fhchDays(c).indexOf(dayIdx) >= 0 && (c.parity || 'A') === parityForMonday(mondayOf(date));
   return false;
 }
 function fhchOcc(c, date, monthly){
@@ -11611,14 +11617,14 @@ function fhchGroups(){
   const map = {}, out = [];
   chores.forEach(function(c){
     const fixed = c.assignedTo && c.assignedTo !== 'anyone' && !isRotateToken(c.assignedTo);
-    const k = fixed ? [c.name.trim().toLowerCase(), c.freq, c.weekday, c.parity, c.cat, c.stars || 1, c.timesPerDay || 1].join('|') : 'id:' + c.id;
+    const k = fixed ? [c.name.trim().toLowerCase(), c.freq, fhchDays(c).join(','), c.parity, c.cat, c.stars || 1, c.timesPerDay || 1].join('|') : 'id:' + c.id;
     if(map[k]) map[k].copies.push(c); else { map[k] = { copies:[c] }; out.push(map[k]); }
   });
   return out;
 }
 function fhchGroupOf(c){ return fhchGroups().find(function(g){ return g.copies.indexOf(c) >= 0; }) || { copies:[c] }; }
 function fhchWhen(c){
-  const day = c.weekday != null ? DAY_NAMES[c.weekday] : '';
+  const ds = fhchDays(c), day = ds.length > 1 ? fhchAnd(ds.map(function(i){ return FHCH_DAYS[i]; })) : ds.length ? DAY_NAMES[ds[0]] : '';
   if(c.freq === 'daily') return 'Every day' + ((c.timesPerDay || 1) > 1 ? ', ' + c.timesPerDay + ' times' : '');
   if(c.freq === 'weekly') return day;
   if(c.freq === 'fortnightly') return day + ', every 2 weeks';
@@ -11701,7 +11707,7 @@ function fhchSeg(opts, val, onPick, id){
 function fhchEdit(g){
   const copies = g ? g.copies : [], c0 = copies[0] || null;
   const curParity = parityForMonday(currentMonday());
-  const f = { name:c0 ? c0.name : '', freq:c0 ? c0.freq : 'weekly', weekday:c0 && c0.weekday != null ? c0.weekday : 5, parity:c0 ? (c0.parity || 'A') : curParity,
+  const f = { name:c0 ? c0.name : '', freq:c0 ? c0.freq : 'weekly', days:c0 && fhchDays(c0).length ? fhchDays(c0).slice() : [5], parity:c0 ? (c0.parity || 'A') : curParity,
     times:c0 ? (c0.timesPerDay || 1) : 1, cat:c0 ? c0.cat : ((categories[0] || {}).id || ''), stars:c0 ? (c0.stars || 1) : 1,
     mode:!c0 ? 'own' : c0.assignedTo === 'anyone' ? 'anyone' : isRotateToken(c0.assignedTo) ? 'turns' : 'own',
     who:c0 && c0.assignedTo !== 'anyone' && !isRotateToken(c0.assignedTo) ? copies.map(function(x){ return x.assignedTo; }) : [],
@@ -11716,8 +11722,14 @@ function fhchEdit(g){
     body.appendChild(h('p', { class:'fhe-lab', text:'How often' }));
     body.appendChild(fhchSeg([['daily', 'Every day'], ['weekly', 'Each week'], ['fortnightly', 'Every 2 weeks'], ['monthly', 'Each month']], f.freq, function(v){ f.freq = v; draw(); }, 'fhchFreq'));
     if(f.freq === 'weekly' || f.freq === 'fortnightly'){
-      body.appendChild(h('p', { class:'fhe-lab', text:'Day' }));
-      body.appendChild(fhchSeg(FHCH_DAYS.map(function(d, i){ return [i, d]; }), f.weekday, function(v){ f.weekday = v; draw(); }, 'fhchDay'));
+      body.appendChild(h('p', { class:'fhe-lab', text:'Days' }));
+      body.appendChild(h('div', { class:'fhch-seg small fhch-days', role:'group', id:'fhchDay', 'aria-label':'Which days' }, FHCH_DAYS.map(function(d, i){ const on = f.days.indexOf(i) >= 0;
+        return h('button', { type:'button', class:on ? 'on' : '', 'aria-pressed':on ? 'true' : 'false', 'data-v':String(i), text:d, onClick:function(){
+          const j = f.days.indexOf(i);
+          if(j >= 0){ if(f.days.length > 1) f.days.splice(j, 1); } else f.days.push(i);
+          f.days.sort(); draw();
+        } }); })));
+      body.appendChild(h('p', { class:'fhch-note', text:f.days.length > 1 ? fhchAnd(f.days.map(function(i){ return DAY_NAMES[i]; })) + (f.freq === 'fortnightly' ? ', every other week.' : ', every week.') : 'Tap more than one day for a job done twice a week or more.' }));
     }
     if(f.freq === 'fortnightly'){
       body.appendChild(h('p', { class:'fhe-lab', text:'Starting' }));
@@ -11736,7 +11748,7 @@ function fhchEdit(g){
       if(f.who.length > 1) body.appendChild(h('p', { class:'fhch-note', text:'Each of them gets their own copy to tick.' }));
     } else if(f.mode === 'turns'){
       body.appendChild(fhchSeg([[ROTATE_CHILDREN, 'Children'], [ROTATE_PARENTS, 'Grown-ups'], [ROTATE_ALL, 'Everyone']], f.turns, function(v){ f.turns = v; draw(); }, 'fhchTurns'));
-      const fake = { id:'_', freq:f.freq, weekday:f.weekday, parity:f.parity, assignedTo:f.turns, minAge:c0 ? c0.minAge : undefined };
+      const fake = { id:'_', freq:f.freq, weekday:f.days[0], days:f.days, parity:f.parity, assignedTo:f.turns, minAge:c0 ? c0.minAge : undefined };
       const roster = rosterForRotateToken(f.turns, fake);
       body.appendChild(h('p', { class:'fhch-note', text:roster.length ? fhchAnd(roster.map(function(p){ return p.name; })) + ' take turns, ' + (f.freq === 'daily' ? 'a day each' : f.freq === 'monthly' ? 'a month each' : 'a week each') + '.' : 'Nobody in that group yet.' }));
     } else body.appendChild(h('p', { class:'fhch-note', text:'Whoever does it ticks it' + (fhchStarsOn() ? ' and says who it was, so the ' + fhrwW() + ' go to them.' : '.') }));
@@ -11766,7 +11778,7 @@ function fhchEdit(g){
       if(f.mode === 'own' && !f.who.length){ err.textContent = 'Pick who does it, or choose Anyone.'; return; }
       const fields = function(c){
         c.name = f.name; c.freq = f.freq; c.cat = f.cat; c.stars = f.stars;
-        if(f.freq === 'weekly' || f.freq === 'fortnightly') c.weekday = f.weekday; else delete c.weekday;
+        if(f.freq === 'weekly' || f.freq === 'fortnightly'){ c.weekday = f.days[0]; if(f.days.length > 1) c.days = f.days.slice(); else delete c.days; } else { delete c.weekday; delete c.days; }
         if(f.freq === 'fortnightly') c.parity = f.parity; else delete c.parity;
         if(f.freq === 'daily' && f.times > 1) c.timesPerDay = f.times; else delete c.timesPerDay;
         return c;
@@ -12343,7 +12355,7 @@ const __ready = init();
     addPerson: function(name, role){ const n = (name || '').trim(); if(!n) return null; const id = 'p_' + Date.now().toString(36); people.push({ id:id, name:n, role:role || 'other', hue:PRESET_HUES[people.length % PRESET_HUES.length] }); saveKey(KEYS.people, people); render(); return id; },
     removePerson: function(id){ deletePerson(id); },
     getCounts: function(){ return { people: people.length, chores: chores.length, rooms: categories.length }; },
-    choresForDay: function(date){ const dayIdx = (date.getDay()+6)%7, iso = toISODate(date), parity = parityForMonday(mondayOf(date)), ym = ymKey(date), dom = date.getDate(); return chores.filter(c=> c.freq==='daily' || (c.freq==='weekly' && c.weekday===dayIdx) || (c.freq==='fortnightly' && c.weekday===dayIdx && (c.parity||'A')===parity) || (c.freq==='monthly' && (dom===1 || dom===20))).filter(c=>!fhchSkipped(c.id + '::' + (c.freq==='monthly' ? ym : iso))).map(c=>{ const key = c.id + '::' + (c.freq==='monthly' ? ym : iso); const who = resolveAssigneeForKey(c, date, key); return { id:c.id, name:c.name, freq:c.freq, who: who && who !== 'anyone' && personById(who) ? who : '', done: (completions[key]||0) >= (c.timesPerDay||1) }; }); },
+    choresForDay: function(date){ const dayIdx = (date.getDay()+6)%7, iso = toISODate(date), parity = parityForMonday(mondayOf(date)), ym = ymKey(date), dom = date.getDate(); return chores.filter(c=> c.freq==='daily' || (c.freq==='weekly' && fhchDays(c).indexOf(dayIdx)>=0) || (c.freq==='fortnightly' && fhchDays(c).indexOf(dayIdx)>=0 && (c.parity||'A')===parity) || (c.freq==='monthly' && (dom===1 || dom===20))).filter(c=>!fhchSkipped(c.id + '::' + (c.freq==='monthly' ? ym : iso))).map(c=>{ const key = c.id + '::' + (c.freq==='monthly' ? ym : iso); const who = resolveAssigneeForKey(c, date, key); return { id:c.id, name:c.name, freq:c.freq, who: who && who !== 'anyone' && personById(who) ? who : '', done: (completions[key]||0) >= (c.timesPerDay||1) }; }); },
     addStars: function(id, n){ if(id && n) adjustStars(id, n); },
     setPersonFields: function(id, f){ const p = people.find(x=>x.id===id); if(!p) return false; Object.keys(f).forEach(k=>{ if(f[k] === undefined) delete p[k]; else p[k] = f[k]; }); saveKey(KEYS.people, people); return true; },
     buildDayBlock: buildDayBlock,
