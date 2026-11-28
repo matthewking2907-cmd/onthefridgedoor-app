@@ -2840,6 +2840,40 @@ button.fhrt-prog:hover, button.fhrt-prog:focus-visible{ background:color-mix(in 
 .fhst-pick{ flex:1; min-width:0; text-align:left; border:0; background:transparent; color:inherit; font:inherit; font-weight:600; padding:10px 12px; cursor:pointer; }
 .fhst-del{ margin-left:0; }
 .fhst-sug{ margin-top:8px; }
+.fhst-usual{ font-weight:500; color:var(--muted,#888); }
+.fhst-aisles{ gap:6px; }
+/* the list's layout (ob_shoplist.js): shops, aisles, Done, Select */
+.fhsl-tools{ display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 10px; }
+.fhsl-tools .btn.on{ background:var(--accent,#7a5af8); color:#fff; border-color:var(--accent,#7a5af8); }
+.fhsl-selhint{ margin:-4px 0 10px; }
+.fhsl-shop.split{ border:1px solid var(--panel-line,#ddd); border-radius:14px; padding:4px 10px 8px; margin:0 0 14px; }
+.fhsl-shophead{ margin:8px 0 2px; font-size:1.05rem; }
+.fhsl-shop.split .fhst-tag{ display:none; }
+.shopping-item-row.fhsl-picked{ outline:2px solid var(--accent,#7a5af8); outline-offset:-2px; background:var(--panel,#f4f1ff); }
+body.fhsl-selecting #shoppingListContent .shopping-item-row{ cursor:pointer; }
+body.fhsl-selecting #shoppingListContent{ padding-bottom:84px; }
+.fhsl-done{ margin:16px 0 8px; border-top:1px solid var(--panel-line,#ddd); padding-top:6px; }
+.fhsl-donehead{ width:100%; text-align:left; border:0; background:transparent; color:var(--muted,#888); font:inherit; font-weight:700; padding:10px 2px; cursor:pointer; }
+.fhsl-donebody .shopping-item-row{ opacity:.75; }
+.fhsl-alldone{ margin:10px 0; }
+.fhsl-bar, .fhsl-undo{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom, 0px)); z-index:4500; display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;
+  width:calc(100% - 32px); max-width:560px; box-sizing:border-box; padding:10px 12px; border-radius:16px; background:var(--ink,#222); color:var(--cream,#fff); box-shadow:0 6px 24px rgba(0,0,0,.3); }
+.fhsl-count{ flex:1 1 auto; font-weight:700; min-width:90px; }
+.fhsl-bar .btn[disabled]{ opacity:.45; }
+.fhsl-undo span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fhsl-undobtn{ border:0; background:transparent; color:var(--accent-light,#c9b8ff); font:inherit; font-weight:800; padding:6px 10px; cursor:pointer; }
+.fhsl-scroll{ overflow-y:auto; }
+.fhsl-shoprow{ padding:4px 6px 4px 12px; }
+.fhsl-shopname{ flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; }
+.fhsl-usual{ font-size:0.78rem; white-space:nowrap; }
+.fhsl-at{ gap:6px; margin-bottom:4px; }
+.fhsl-aisles{ list-style:none; margin:6px 0 10px; padding:0; display:flex; flex-direction:column; gap:6px; }
+.fhsl-aisle{ display:flex; align-items:center; gap:6px; }
+.fhsl-emoji{ width:26px; text-align:center; flex:0 0 auto; }
+.fhsl-aname{ flex:1; min-width:0; }
+.fhsl-mv{ flex:0 0 auto; width:38px; height:38px; border-radius:10px; border:1px solid var(--panel-line,#ddd); background:transparent; color:inherit; font-size:1rem; cursor:pointer; }
+.fhsl-mv[disabled]{ opacity:.3; cursor:default; }
+.fhsl-gap{ width:34px; flex:0 0 auto; }
 .fhpw-by{ margin:18px 0 8px; }
 .fhpw-by h3{ margin:0 0 6px; font-size:1.05rem; }
 .fhpw-by .ob-chips{ align-items:center; }
@@ -9131,14 +9165,11 @@ function renderShoppingListPage(container){
     const fhEnt = [].concat.apply([], Object.values(bySection)).map(it=>({ name: it.raw || it.name, left: FHShop.tick(fhCk, it).s !== 'all' })).concat(FHExtras.entries(FHExtras.ck(anchor)));
     const st = FHShopTags.chips(fhEnt, ()=>renderShoppingListPage(container)); if(st) container.appendChild(st); }
   { const sc = FHScratch.chips(()=>renderShoppingListPage(container)); if(sc) container.appendChild(sc); }
+  const fhRows = [];
   SHOP_SECTIONS.forEach(section=>{
     const items = bySection[section.id].filter(it=> FHShopTags.shows(it.raw || it.name));
     const xrows = FHExtras.rows(section.id, anchor, ()=>renderShoppingListPage(container));
     if(!items.length && !xrows.length) return;
-    const heading = document.createElement('h3');
-    heading.className = 'freq-section-heading';
-    heading.textContent = section.emoji + ' ' + section.label;
-    container.appendChild(heading);
     items.forEach(item=>{
       const fhT = FHShop.tick(shoppingChecked[shoppingCycleKey()], item);
       const checked = fhT.s === 'all';
@@ -9169,7 +9200,7 @@ function renderShoppingListPage(container){
       info.appendChild(uses);
       row.appendChild(info);
       { const sb = FHScratch.rowButton(item, ()=>renderShoppingListPage(container)); if(sb) row.appendChild(sb); }
-      { const tl = FHShopTags.label(item.raw || item.name); if(tl) info.appendChild(tl); row.appendChild(FHShopTags.button(item.raw || item.name, item.name, ()=>renderShoppingListPage(container))); }
+      { const tl = FHShopTags.label(item.raw || item.name); if(tl) info.appendChild(tl); row.appendChild(FHShopTags.button(item.raw || item.name, item.name, ()=>renderShoppingListPage(container), section.id)); }
 
       if(section.id === 'meat-fish'){
         const expiryWrap = document.createElement('label');
@@ -9189,10 +9220,11 @@ function renderShoppingListPage(container){
         row.appendChild(expiryWrap);
       }
 
-      container.appendChild(row);
+      fhRows.push({ row, sec: section.id, name: item.raw || item.name, done: checked });
     });
-    xrows.forEach(r=> container.appendChild(r));
+    xrows.forEach(r=> fhRows.push({ row: r, sec: section.id, name: r.dataset.fhxName || '', done: r.classList.contains('checked') }));
   });
+  FHShopList.place(container, fhRows, ()=>renderShoppingListPage(container));
 }
 
 
@@ -12766,13 +12798,13 @@ const FHExtras = (function(){
           save(l); }
         rerender();
       };
-      return h('div', { class:'shopping-item-row' + (done ? ' checked' : '') },
+      return h('div', { class:'shopping-item-row' + (done ? ' checked' : ''), 'data-fhx-name':it.name },
         h('span', { class:'shopping-check', text:done ? '✓' : '', onClick:toggle }),
         h('div', { class:'shopping-item-info', onClick:toggle },
           h('span', { class:'shopping-item-name', text:it.name + (it.qty ? ' — ' + it.qty : '') }),
           h('span', { class:'meta shopping-item-uses', text:(it.ess ? 'Household essentials · running low' : 'Added by you') + (it.scope === 'weekly' ? ' · every week' : '') }),
           tags ? tags.label(it.name) : null),
-        tags ? tags.button(it.name, it.name, rerender) : null,
+        tags ? tags.button(it.name, it.name, rerender, it.section || 'store-cupboard') : null,
         h('button', { type:'button', class:'fhx-x', 'aria-label':'Remove ' + it.name, text:'✕', onClick:function(){
           if(it.scope === 'weekly' && !confirm('Remove “' + it.name + '” from every week?')) return;
           save(load().filter(function(y){ return y.id !== it.id; })); rerender(); } }));
@@ -16708,27 +16740,47 @@ const FHPet = (function(){
 /* ==================== SHOP TAGS on the shopping list (FHShopTags) ==================== */
 /* specs/shopping-lists.md part 3: one list, but any item can say where it's bought ("Aldi"). Remembered per item
    (fhIngKey of the app's own name), so it sticks week after week. Synced family-hub-shop-tags-v1:
-   { shops:['Tesco','Aldi'], items:{ '<fhIngKey>':'Aldi' } }. The filter chip (All · Tesco · Aldi · No shop) is per
-   device: family-hub-shop-filter ('' = all, '-' = no shop, otherwise a shop name). */
+   { shops:['Tesco','Aldi'], items:{ '<fhIngKey>':'Aldi' or '-' }, def:'Tesco', aisles:{…} }. def = the usual shop: anything
+   not tagged goes there ('-' = "No particular shop" picked on purpose). aisles = each shop's walk round (FHShopList).
+   The filter chip (All · Tesco · Aldi · No shop) is per device: family-hub-shop-filter ('' = all, '-' = no shop, otherwise
+   a shop name). */
 const FHShopTags = (function(){
   const KEY = 'family-hub-shop-tags-v1', FILTER = 'family-hub-shop-filter';
   const UK_SHOPS = ['Tesco', 'Sainsbury’s', 'Asda', 'Aldi', 'Lidl', 'Morrisons', 'Co-op', 'Iceland', 'M&S', 'Waitrose', 'Home Bargains', 'B&M'];
   function load(){
     try{
       const v = JSON.parse(fhRawGet(KEY) || 'null') || {};
-      return { shops:Array.isArray(v.shops) ? v.shops.filter(s => typeof s === 'string' && s) : [], items:v.items && typeof v.items === 'object' ? v.items : {} };
-    }catch(e){ return { shops:[], items:{} }; }
+      const shops = Array.isArray(v.shops) ? v.shops.filter(s => typeof s === 'string' && s) : [];
+      return { shops:shops, items:v.items && typeof v.items === 'object' ? v.items : {}, def:shops.indexOf(v.def) >= 0 ? v.def : '',
+        aisles:v.aisles && typeof v.aisles === 'object' ? v.aisles : {} };
+    }catch(e){ return { shops:[], items:{}, def:'', aisles:{} }; }
   }
-  function save(d){ fhSaveJSON(KEY, { shops:d.shops, items:d.items }); }
+  function save(d){
+    const o = { shops:d.shops, items:d.items };
+    if(d.def && d.shops.indexOf(d.def) >= 0) o.def = d.def;
+    if(d.aisles && Object.keys(d.aisles).length) o.aisles = d.aisles;
+    fhSaveJSON(KEY, o);
+  }
   const k = name => fhIngKey(String(name || ''));
   const clean = s => String(s || '').trim().replace(/\s+/g, ' ').slice(0, 30);
   function shops(){ return load().shops; }
-  function of(name){ const d = load(), s = d.items[k(name)]; return s && d.shops.indexOf(s) >= 0 ? s : ''; }
-  function set(name, shop){
-    const d = load(), key = k(name);
+  function of(name){ const d = load(), s = d.items[k(name)]; return s === '-' ? '' : s && d.shops.indexOf(s) >= 0 ? s : d.def; }
+  function tagOne(d, name, shop){
+    const key = k(name);
     if(!key) return;
-    if(shop){ if(d.shops.indexOf(shop) < 0) d.shops.push(shop); d.items[key] = shop; }
+    if(shop){ if(d.shops.indexOf(shop) < 0) d.shops.push(shop); if(shop === d.def) delete d.items[key]; else d.items[key] = shop; }
+    else if(d.def) d.items[key] = '-';
     else delete d.items[key];
+  }
+  function set(name, shop){ const d = load(); tagOne(d, name, shop); save(d); }
+  function setMany(names, shop){ const d = load(); names.forEach(n => tagOne(d, n, shop)); save(d); }
+  /* the usual shop: whatever isn't tagged goes on its list */
+  function usual(){ return load().def; }
+  function setUsual(shop){
+    const d = load();
+    d.def = d.shops.indexOf(shop) >= 0 ? shop : '';
+    // items tagged with the new usual shop no longer need their own tag; "No particular shop" only means something with one
+    Object.keys(d.items).forEach(x => { if(d.items[x] === d.def || (!d.def && d.items[x] === '-')) delete d.items[x]; });
     save(d);
   }
   function addShop(name){
@@ -16741,6 +16793,9 @@ const FHShopTags = (function(){
     const d = load();
     d.shops = d.shops.filter(s => s !== shop);
     Object.keys(d.items).forEach(x => { if(d.items[x] === shop) delete d.items[x]; });
+    if(d.def === shop) d.def = '';
+    if(!d.def) Object.keys(d.items).forEach(x => { if(d.items[x] === '-') delete d.items[x]; });
+    delete d.aisles[shop];
     save(d);
     if(filter() === shop) setFilter('');
   }
@@ -16765,29 +16820,39 @@ const FHShopTags = (function(){
     const s = of(name);
     return s ? h('span', { class:'fhst-tag', text:s }) : null;
   }
-  function button(name, shown, redo){
+  function button(name, shown, redo, sec){
     return h('button', { type:'button', class:'fhst-btn', 'aria-label':'Where do you buy ' + (shown || name) + '?', title:'Buy at…', text:'⋯',
-      onClick:e => { e.stopPropagation(); sheet(name, shown || name, redo); } });
+      onClick:e => { e.stopPropagation(); sheet(name, shown || name, redo, sec); } });
   }
 
-  /* Buy at… : pick a shop, no shop, or add a new one */
-  function sheet(name, shown, redo){
+  /* Buy at… : pick a shop, no shop, or add a new one. name can be a list (several rows picked with Select). With the
+     row's section, the sheet also says which aisle it's in at that shop (FHShopList). */
+  function sheet(name, shown, redo, sec){
+    const names = Array.isArray(name) ? name : [name];
     const close = () => { const m = document.getElementById('fhstSheet'); if(m) m.remove(); };
-    const pick = s => { set(name, s); close(); if(redo) redo(); };
+    const pick = s => { setMany(names, s); close(); if(redo) redo(); };
     const body = h('div', { class:'fhst-body' });
     const draw = () => {
       body.innerHTML = '';
-      const cur = of(name), list = shops();
+      const curs = names.map(of), same = curs.every(c => c === curs[0]), cur = same ? curs[0] : null, list = shops(), def = usual();
       if(list.length){
         body.appendChild(h('div', { class:'fhst-list' },
           list.map(s => h('div', { class:'fhst-row' + (s === cur ? ' on' : '') },
-            h('button', { type:'button', class:'fhst-pick', 'data-shop':s, 'aria-pressed':s === cur ? 'true' : 'false', text:(s === cur ? '✓ ' : '') + s, onClick:() => pick(s) }),
+            h('button', { type:'button', class:'fhst-pick', 'data-shop':s, 'aria-pressed':s === cur ? 'true' : 'false', text:(s === cur ? '✓ ' : '') + s, onClick:() => pick(s) },
+              s === def ? h('span', { class:'fhst-usual', text:' · usual' }) : null),
             h('button', { type:'button', class:'fhx-x fhst-del', 'aria-label':'Remove the shop ' + s, text:'✕', onClick:() => {
               if(!confirm('Remove “' + s + '”? Items tagged with it go back to no shop.')) return;
               removeShop(s); draw(); if(redo) redo();
             } }))),
-          h('div', { class:'fhst-row' + (!cur ? ' on' : '') },
-            h('button', { type:'button', class:'fhst-pick', id:'fhstNone', 'aria-pressed':!cur ? 'true' : 'false', text:(!cur ? '✓ ' : '') + 'No particular shop', onClick:() => pick('') }))));
+          h('div', { class:'fhst-row' + (cur === '' ? ' on' : '') },
+            h('button', { type:'button', class:'fhst-pick', id:'fhstNone', 'aria-pressed':cur === '' ? 'true' : 'false', text:(cur === '' ? '✓ ' : '') + 'No particular shop', onClick:() => pick('') }))));
+      }
+      if(sec && names.length === 1 && typeof FHShopList !== 'undefined'){
+        const shop = of(names[0]), here = FHShopList.aisleOf(shop, names[0], sec);
+        body.appendChild(h('p', { class:'ob-label', text:'Aisle' + (shop ? ' at ' + shop : '') }));
+        body.appendChild(h('div', { class:'ob-chips fhst-aisles', id:'fhstAisles' }, FHShopList.aisles(shop).map(a =>
+          h('button', { type:'button', class:'ob-chip' + (a.id === here ? ' on' : ''), 'data-aisle':a.id, 'aria-pressed':a.id === here ? 'true' : 'false', text:(a.emoji ? a.emoji + ' ' : '') + a.label,
+            onClick:() => { FHShopList.setAisle(shop, [[names[0], sec]], a.id); close(); if(redo) redo(); } }))));
       }
       const inp = h('input', { type:'text', class:'fhx-input', id:'fhstNew', maxlength:'30', autocomplete:'off', enterkeyhint:'done', placeholder:list.length ? 'Another shop' : 'e.g. Aldi', 'aria-label':'A new shop' });
       const go = () => { const s = addShop(inp.value); if(s) pick(s); };
@@ -16830,8 +16895,244 @@ const FHShopTags = (function(){
     }
     return wrap;
   }
-  return { KEY:KEY, load:load, shops:shops, of:of, set:set, addShop:addShop, removeShop:removeShop, filter:filter, setFilter:setFilter, shows:shows, onAdd:onAdd,
+  return { KEY:KEY, load:load, save:save, shops:shops, of:of, set:set, setMany:setMany, usual:usual, setUsual:setUsual, addShop:addShop, removeShop:removeShop, filter:filter, setFilter:setFilter, shows:shows, onAdd:onAdd, UK_SHOPS:UK_SHOPS,
     label:label, button:button, sheet:sheet, chips:chips };
+})();
+
+/* ==================== THE SHOPPING LIST'S LAYOUT (FHShopList) ==================== */
+/* Lays out the rows the shopping list builds (meal ingredients, hand-added, essentials):
+   - a block per shop when the list spans more than one (in the order of the shops; the usual shop takes anything untagged),
+   - each shop's aisles in the order of a walk round it, set in Shops & aisles (#fhslSetup),
+   - everything ticked in Done at the bottom (folded, per device family-hub-shop-done-open), with Undo for a moment,
+   - Select (#fhslSelect): tap rows, then Buy at… or Aisle… for all of them at once.
+   Aisles are kept with the shop tags (synced family-hub-shop-tags-v1) as aisles:{ '<shop>' or '-': { order:[ids],
+   own:{id:name}, names:{id:name}, items:{fhIngKey:id} } }: the app's own sections (renamable) plus the household's own
+   aisles; an item sits in its section's aisle unless moved. '-' is the layout for items with no shop. */
+const FHShopList = (function(){
+  const DONE_OPEN = 'family-hub-shop-done-open';
+  const k = n => fhIngKey(String(n || ''));
+  const lkey = shop => shop || '-';
+  function sections(){ try{ return MealApp.getSections(); }catch(e){ return []; } }
+  function raw(shop){ const a = (FHShopTags.load().aisles || {})[lkey(shop)]; return a && typeof a === 'object' ? a : {}; }
+  /* the aisles at a shop, in walking order: [{ id, label, emoji, own }] */
+  function aisles(shop){
+    const a = raw(shop), secs = sections(), own = a.own && typeof a.own === 'object' ? a.own : {}, names = a.names && typeof a.names === 'object' ? a.names : {};
+    const all = secs.map(s => ({ id:s.id, label:names[s.id] || s.label, emoji:s.emoji, own:false, base:s.label }))
+      .concat(Object.keys(own).map(id => ({ id:id, label:own[id], emoji:'', own:true })));
+    const by = {}; all.forEach(x => { by[x.id] = x; });
+    const out = [];
+    (Array.isArray(a.order) ? a.order : []).forEach(id => { if(by[id]){ out.push(by[id]); delete by[id]; } });
+    all.forEach(x => { if(by[x.id]) out.push(x); });
+    return out;
+  }
+  function aisleOf(shop, name, sec){
+    const a = raw(shop), id = a.items && a.items[k(name)];
+    return id && aisles(shop).some(x => x.id === id) ? id : sec;
+  }
+  function edit(shop, fn){
+    const d = FHShopTags.load(), key = lkey(shop);
+    const a = d.aisles[key] && typeof d.aisles[key] === 'object' ? d.aisles[key] : {};
+    a.own = a.own || {}; a.names = a.names || {}; a.items = a.items || {};
+    a.order = aisles(shop).map(x => x.id);
+    fn(a);
+    ['own', 'names', 'items'].forEach(f => { if(!Object.keys(a[f]).length) delete a[f]; });
+    d.aisles[key] = a;
+    FHShopTags.save(d);
+  }
+  /* pairs: [[name, section]] */
+  function setAisle(shop, pairs, id){ edit(shop, a => { pairs.forEach(p => { const key = k(p[0]); if(!key) return; if(id === p[1]) delete a.items[key]; else a.items[key] = id; }); }); }
+  function move(shop, id, by){ edit(shop, a => { const i = a.order.indexOf(id), j = i + by; if(i < 0 || j < 0 || j >= a.order.length) return; a.order.splice(i, 1); a.order.splice(j, 0, id); }); }
+  function rename(shop, id, label){
+    label = String(label || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+    edit(shop, a => { if(a.own[id] != null){ if(label) a.own[id] = label; } else if(label && !sections().some(s => s.id === id && s.label === label)) a.names[id] = label; else delete a.names[id]; });
+  }
+  function addAisle(shop, label){
+    label = String(label || '').trim().replace(/\s+/g, ' ').slice(0, 30); if(!label) return '';
+    const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    edit(shop, a => { a.own[id] = label; a.order.push(id); });
+    return id;
+  }
+  function removeAisle(shop, id){ edit(shop, a => { delete a.own[id]; a.order = a.order.filter(x => x !== id); Object.keys(a.items).forEach(x => { if(a.items[x] === id) delete a.items[x]; }); }); }
+  function reset(shop){ const d = FHShopTags.load(); delete d.aisles[lkey(shop)]; FHShopTags.save(d); }
+
+  /* ---------- Select ---------- */
+  let sel = null;           // null, or { names:{name:sec} } while picking rows
+  let pend = null, undoT = 0;
+  function hook(container){
+    if(container._fhsl) return;
+    container._fhsl = true;
+    container.addEventListener('click', e => {
+      const row = e.target.closest && e.target.closest('.shopping-item-row');
+      if(!row || !row.dataset.fhslName) return;
+      if(sel){
+        e.preventDefault(); e.stopPropagation();
+        const n = row.dataset.fhslName;
+        if(sel.names[n] != null) delete sel.names[n]; else sel.names[n] = row.dataset.fhslSec || 'other';
+        row.classList.toggle('fhsl-picked', sel.names[n] != null);
+        bar(container._fhslRedo);
+        return;
+      }
+      if(e.target.closest('button, input, label, select, a')) return;     // ⋯, ✕, the use-by date
+      if(!row.classList.contains('checked')) pend = row.dataset.fhslName;  // a tick on its way: offer Undo once it's done
+    }, true);
+  }
+  function endSelect(){ sel = null; const b = document.getElementById('fhslBar'); if(b) b.remove(); document.body.classList.remove('fhsl-selecting'); }
+  function bar(redo){
+    let b = document.getElementById('fhslBar');
+    if(!sel){ if(b) b.remove(); return; }
+    const names = Object.keys(sel.names), n = names.length;
+    const fresh = h('div', { id:'fhslBar', class:'fhsl-bar', role:'region', 'aria-label':'Selected items' },
+      h('span', { class:'fhsl-count', text:n ? n + ' selected' : 'Tap the items' }),
+      h('button', { type:'button', class:'btn small', id:'fhslBuyAt', disabled:!n, text:'Buy at…', onClick:() => {
+        FHShopTags.sheet(names, n + ' items', () => { endSelect(); if(redo) redo(); });
+      } }),
+      h('button', { type:'button', class:'btn small secondary', id:'fhslAisle', disabled:!n, text:'Aisle…', onClick:() => aisleSheet(names.map(x => [x, sel.names[x]]), () => { endSelect(); if(redo) redo(); }) }),
+      h('button', { type:'button', class:'btn small secondary', id:'fhslCancel', text:'Done', onClick:() => { endSelect(); if(redo) redo(); } }));
+    if(b) b.replaceWith(fresh); else document.body.appendChild(fresh);
+  }
+  /* move several items to an aisle: the aisles of the first one's shop; each moves in its own shop's layout */
+  function aisleSheet(pairs, after){
+    const close = () => { const m = document.getElementById('fhslAisleSheet'); if(m) m.remove(); };
+    const shop = FHShopTags.of(pairs[0][0]);
+    const m = h('div', { id:'fhslAisleSheet', class:'fhm-back', onClick:e => { if(e.target === m) close(); } },
+      h('div', { class:'fhm-sheet fhst-sheet', role:'dialog', 'aria-label':'Move to an aisle' },
+        h('div', { class:'fhm-head' }, h('div', {}, h('div', { class:'fhm-title', text:'Move to an aisle' }), h('div', { class:'fhm-sub', text:pairs.length + (pairs.length === 1 ? ' item' : ' items') + (shop ? ' · ' + shop : '') })),
+          h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
+        h('div', { class:'fhst-body' }, h('div', { class:'ob-chips fhst-aisles' }, aisles(shop).map(a => h('button', { type:'button', class:'ob-chip', 'data-aisle':a.id, text:(a.emoji ? a.emoji + ' ' : '') + a.label, onClick:() => {
+          const by = {};
+          pairs.forEach(p => { const s = FHShopTags.of(p[0]); (by[s] = by[s] || []).push(p); });
+          Object.keys(by).forEach(s => { if(aisles(s).some(x => x.id === a.id)) setAisle(s, by[s], a.id); });
+          close(); after();
+        } }))))));
+    document.body.appendChild(m);
+  }
+
+  function undoToast(container, name){
+    const old = document.getElementById('fhslUndo'); if(old) old.remove();
+    clearTimeout(undoT);
+    const t = h('div', { id:'fhslUndo', class:'fhsl-undo', role:'status' },
+      h('span', { text:'✓ ' + name + ' is in Done' }),
+      h('button', { type:'button', class:'fhsl-undobtn', id:'fhslUndoBtn', text:'Undo', onClick:() => {
+        t.remove();
+        const row = [...container.querySelectorAll('.shopping-item-row.checked')].find(r => r.dataset.fhslName === name);
+        const box = row && row.querySelector('.shopping-check');
+        if(box) box.click();
+      } }));
+    document.body.appendChild(t);
+    undoT = setTimeout(() => t.remove(), 6000);
+  }
+
+  /* rows: [{ row, sec, name, done }] in the list's own order */
+  function place(container, rows, redo){
+    hook(container);
+    container._fhslRedo = redo;
+    const f = FHShopTags.filter(), shops = FHShopTags.shops();
+    rows.forEach(r => { r.row.dataset.fhslName = r.name; r.row.dataset.fhslSec = r.sec; if(sel && sel.names[r.name] != null) r.row.classList.add('fhsl-picked'); });
+    const left = rows.filter(r => !r.done), done = rows.filter(r => r.done);
+    container.appendChild(h('div', { class:'fhsl-tools' },
+      h('button', { type:'button', class:'btn small secondary' + (sel ? ' on' : ''), id:'fhslSelect', 'aria-pressed':sel ? 'true' : 'false', text:sel ? '☑ Selecting' : '☑ Select', onClick:() => {
+        if(sel) endSelect(); else { sel = { names:{} }; document.body.classList.add('fhsl-selecting'); }
+        redo();
+      } }),
+      h('button', { type:'button', class:'btn small secondary', id:'fhslSetupBtn', text:'🛒 Shops & aisles', onClick:() => setup(redo) })));
+    if(sel) container.appendChild(h('p', { class:'ob-hint fhsl-selhint', text:'Tap the items you want, then choose a shop or an aisle for all of them.' }));
+    const groups = {};
+    left.forEach(r => { const s = FHShopTags.of(r.name); (groups[s] = groups[s] || []).push(r); });
+    const order = shops.filter(s => groups[s]).concat(groups[''] ? [''] : []);
+    const split = !f && order.length > 1;
+    order.forEach(s => {
+      const list = groups[s], box = h('div', { class:'fhsl-shop' + (split ? ' split' : ''), 'data-shop':s || '-' });
+      if(split) box.appendChild(h('h3', { class:'fhsl-shophead', text:(s ? '🏪 ' + s : '🛒 No shop yet') + ' · ' + list.length + ' to get' }));
+      aisles(s).forEach(a => {
+        const here = list.filter(r => aisleOf(s, r.name, r.sec) === a.id);
+        if(!here.length) return;
+        box.appendChild(h('h3', { class:'freq-section-heading', 'data-aisle':a.id, text:(a.emoji ? a.emoji + ' ' : '') + a.label }));
+        here.forEach(r => box.appendChild(r.row));
+      });
+      container.appendChild(box);
+    });
+    if(!left.length && done.length) container.appendChild(h('p', { class:'empty-note fhsl-alldone', text:'All ticked off. 🎉' }));
+    if(done.length){
+      let open = fhRawGet(DONE_OPEN) === '1';
+      const body = h('div', { class:'fhsl-donebody', id:'fhslDone' });
+      done.forEach(r => body.appendChild(r.row));
+      body.style.display = open ? '' : 'none';
+      const head = h('button', { type:'button', class:'fhsl-donehead', id:'fhslDoneHead', 'aria-expanded':open ? 'true' : 'false', 'aria-controls':'fhslDone' });
+      const paint = () => { head.textContent = '✓ Done · ' + done.length + (open ? '  ▴' : '  ▾'); head.setAttribute('aria-expanded', open ? 'true' : 'false'); body.style.display = open ? '' : 'none'; };
+      head.addEventListener('click', () => { open = !open; fhRawSet(DONE_OPEN, open ? '1' : ''); paint(); });
+      paint();
+      container.appendChild(h('div', { class:'fhsl-done' }, head, body));
+    }
+    if(pend){
+      const n = pend; pend = null;
+      if(done.some(r => r.name === n)){ const r = done.find(x => x.name === n); undoToast(container, (r.row.querySelector('.shopping-item-name') || {}).textContent ? r.row.querySelector('.shopping-item-name').textContent.split(' — ')[0] : n); }
+    }
+    bar(redo);
+  }
+
+  /* ---------- Shops & aisles ---------- */
+  function setup(redo){
+    const close = () => { const m = document.getElementById('fhslSetup'); if(m) m.remove(); if(redo) redo(); };
+    let at = FHShopTags.usual() || FHShopTags.shops()[0] || '';
+    const body = h('div', { class:'fhst-body fhsl-setup' });
+    const draw = () => {
+      body.innerHTML = '';
+      const list = FHShopTags.shops(), def = FHShopTags.usual();
+      if(list.indexOf(at) < 0) at = def || list[0] || '';
+      // shops, and which is the usual one
+      body.appendChild(h('p', { class:'ob-label', text:'Your shops' }));
+      if(list.length){
+        body.appendChild(h('div', { class:'fhst-list' }, list.map(s => h('div', { class:'fhst-row fhsl-shoprow' },
+          h('span', { class:'fhsl-shopname', text:s }),
+          h('button', { type:'button', class:'ob-chip fhsl-usual' + (s === def ? ' on' : ''), 'data-usual':s, 'aria-pressed':s === def ? 'true' : 'false', text:s === def ? '★ Usual shop' : '☆ Make usual',
+            onClick:() => { FHShopTags.setUsual(s === def ? '' : s); draw(); } }),
+          h('button', { type:'button', class:'fhx-x fhst-del', 'aria-label':'Remove the shop ' + s, text:'✕', onClick:() => {
+            if(!confirm('Remove “' + s + '”? Items tagged with it go back to no shop, and its aisles are forgotten.')) return;
+            FHShopTags.removeShop(s); draw();
+          } })))));
+        body.appendChild(h('p', { class:'ob-hint', text:def ? 'Anything you haven’t put somewhere else goes on the ' + def + ' list.' : 'Make one your usual shop and everything you haven’t tagged goes on its list.' }));
+      }
+      const inp = h('input', { type:'text', class:'fhx-input', id:'fhslNewShop', maxlength:'30', autocomplete:'off', enterkeyhint:'done', placeholder:list.length ? 'Another shop' : 'e.g. Tesco', 'aria-label':'A new shop' });
+      const go = () => { const s = FHShopTags.addShop(inp.value); if(s){ if(!FHShopTags.usual() && FHShopTags.shops().length === 1) FHShopTags.setUsual(s); if(!at) at = s; draw(); } };
+      inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); go(); } });
+      body.appendChild(h('div', { class:'fhx-add' }, inp, h('button', { type:'button', class:'btn small', id:'fhslAddShop', text:'Add', onClick:go })));
+      let uk = true; try{ uk = FHLocale.get().naming !== 'us'; }catch(e){}
+      const sug = uk ? FHShopTags.UK_SHOPS.filter(s => !list.some(x => x.toLowerCase() === s.toLowerCase())) : [];
+      if(sug.length) body.appendChild(h('div', { class:'ob-chips fhst-sug' }, sug.map(s => h('button', { type:'button', class:'ob-chip', text:s, onClick:() => { inp.value = s; go(); } }))));
+
+      // aisles, in the order you walk round
+      body.appendChild(h('p', { class:'ob-label fhsl-aislehead', text:'Aisles' + (at ? ' at ' + at : '') }));
+      if(list.length > 1) body.appendChild(h('div', { class:'ob-chips fhsl-at', role:'group', 'aria-label':'Which shop’s aisles' }, list.map(s =>
+        h('button', { type:'button', class:'ob-chip' + (s === at ? ' on' : ''), 'data-at':s, 'aria-pressed':s === at ? 'true' : 'false', text:s, onClick:() => { at = s; draw(); } }))));
+      body.appendChild(h('p', { class:'ob-hint', text:'Put them in the order you walk round' + (at ? ' ' + at : ' the shop') + ' and the list follows it. Rename them to match the signs, or add your own.' }));
+      const as = aisles(at);
+      body.appendChild(h('ol', { class:'fhsl-aisles', id:'fhslAisles' }, as.map((a, i) => h('li', { class:'fhsl-aisle', 'data-aisle':a.id },
+        h('span', { class:'fhsl-emoji', text:a.emoji || '📍' }),
+        h('input', { type:'text', class:'fhx-input fhsl-aname', maxlength:'30', value:a.label, 'aria-label':'Name of aisle ' + (i + 1),
+          onChange:e => { rename(at, a.id, e.target.value || a.base || a.label); draw(); } }),
+        h('button', { type:'button', class:'fhsl-mv', 'data-up':a.id, 'aria-label':'Move ' + a.label + ' up', text:'↑', disabled:i === 0, onClick:() => { move(at, a.id, -1); draw(); } }),
+        h('button', { type:'button', class:'fhsl-mv', 'data-down':a.id, 'aria-label':'Move ' + a.label + ' down', text:'↓', disabled:i === as.length - 1, onClick:() => { move(at, a.id, 1); draw(); } }),
+        a.own ? h('button', { type:'button', class:'fhx-x', 'data-del':a.id, 'aria-label':'Remove the aisle ' + a.label, text:'✕', onClick:() => { removeAisle(at, a.id); draw(); } }) : h('span', { class:'fhsl-gap' })))));
+      const ain = h('input', { type:'text', class:'fhx-input', id:'fhslNewAisle', maxlength:'30', autocomplete:'off', enterkeyhint:'done', placeholder:'e.g. Drinks, Aisle 7, World foods', 'aria-label':'A new aisle' });
+      const addA = () => { if(addAisle(at, ain.value)) draw(); };
+      ain.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); addA(); } });
+      body.appendChild(h('div', { class:'fhx-add' }, ain, h('button', { type:'button', class:'btn small', id:'fhslAddAisle', text:'Add aisle', onClick:addA })));
+      body.appendChild(h('p', { class:'ob-hint', text:'To move something into an aisle, tap ⋯ on it in the list, or Select several.' }));
+      if(raw(at).order || raw(at).own || raw(at).names) body.appendChild(h('button', { type:'button', class:'btn small secondary', id:'fhslReset', text:'Put back the app’s aisles', onClick:() => {
+        if(!confirm('Put back the app’s aisles' + (at ? ' at ' + at : '') + '? Your own aisles and moves are forgotten.')) return;
+        reset(at); draw();
+      } }));
+    };
+    draw();
+    const old = document.getElementById('fhslSetup'); if(old) old.remove();
+    const m = h('div', { id:'fhslSetup', class:'fhm-back', onClick:e => { if(e.target === m) close(); } },
+      h('div', { class:'fhm-sheet fhst-sheet', role:'dialog', 'aria-label':'Shops and aisles' },
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:'🛒 Shops & aisles' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
+        h('div', { class:'fhsl-scroll' }, body)));
+    document.body.appendChild(m);
+  }
+
+  return { place, aisles, aisleOf, setAisle, move, rename, addAisle, removeAisle, reset, setup, endSelect, _sel:() => sel };
 })();
 
 /* ==================== RECIPES: every meal in one place (FHBook) ====================
@@ -17224,55 +17525,116 @@ const FHBook = (function(){
     return parseFloat(s.replace(',', '.'));
   }
   const QTY = '(\\d+\\s*[½¼¾⅓⅔]|[½¼¾⅓⅔]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?)';
+  const QTY_RE = new RegExp('^' + QTY), RANGE_RE = new RegExp('^\\s*([a-zA-Z]+)?\\s*(?:-|–|—|to)\\s*' + QTY);
   function cap(s){ s = String(s || '').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-  // one ingredient line: "800g stewing beef, diced", "2 tbsp plain flour", "1 x 400g tin chopped tomatoes", "Salt and pepper"
+  // words that say how an ingredient is cut or what size it is, not what you buy: taken off the name
+  const PREP = 'skinless|boneless|free-range|freshly|finely|roughly|thinly|coarsely|lightly|grated|chopped|minced|diced|sliced|crushed|peeled|halved|quartered|cubed|trimmed|deseeded|drained|rinsed|shredded|beaten|softened|melted|large|medium|small|ripe|unwaxed|and';
+  const PREP_START = new RegExp('^(?:(?:' + PREP + ')\\b[\\s,]*)+', 'i'), PREP_END = new RegExp('(?:[\\s,]+(?:' + PREP + ')\\b)+$', 'i');
+  const TAIL = /[\s,]+(?:to serve|to taste|for (?:the )?garnish|to garnish|for serving|plus (?:extra|more)\b.*|optional|if you like)\s*$/i;
+  function prepOnly(s){ return !String(s).replace(new RegExp('\\b(?:' + PREP + '|to serve|to taste|for serving|to garnish|plus extra|optional|or so)\\b', 'gi'), '').replace(/[\s,.;:-]+/g, ''); }
+  // names the app already uses keep their words ("Chopped tomatoes", "Minced beef"); "parsley" becomes the app's "Fresh parsley"
+  let KNOWN = null;
+  function known(n){
+    if(!KNOWN){ KNOWN = {}; try{ (MealApp.getKnownIngredients() || []).forEach(k => { if(k && k.name) KNOWN[k.name.toLowerCase()] = k.name; }); }catch(e){} }
+    return KNOWN[String(n).toLowerCase()] || '';
+  }
+  const KEEP = /^(?:chopped|crushed|diced) tomatoes|^minced (?:beef|pork|lamb|turkey|chicken|meat)|^grated cheese/i;
+  function noQty(s){ let p; do{ p = s; s = s.replace(/^\s*(?:[\d½¼¾⅓⅔.,\/]+\s*(?:kg|g|ml|l|oz|lbs?)?\b|[-–—]|to\b)\s*/i, ''); } while(s !== p); return s; }
+  // one ingredient line: "800g stewing beef, diced", "2 tbsp plain flour", "1 x 400g tin chopped tomatoes", "Salt and pepper",
+  // "300g–350g (about 12 oz) fettuccine" (a range: the first amount), "4 skinless, boneless chicken thighs", "a pinch of nutmeg"
   function parseIng(line){
-    let t = String(line || '').trim().replace(/^([-*•·▢□]|\d+[.)])\s+/, '').replace(/\s+/g, ' ');
+    let t = String(line || '').trim().replace(/^([-*•·▢□]|\d+[.)])\s+/, '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
     if(!t) return null;
     t = t.replace(/^(\d+)\s*[x×]\s+/i, '$1 ');
-    let qty = 0, unit = 'each', rest = t;
-    const m = new RegExp('^' + QTY + '\\s*([a-zA-Z]+)?\\.?\\s*(.*)$').exec(t);
-    if(m){
+    let qty = 0, unit = 'each', rest = t, m = /^(an?)\s+([a-zA-Z]+)\s+(?:of\s+)?(.+)$/i.exec(t);
+    if(m && UNIT_WORDS[m[2].toLowerCase()]){ qty = 1; unit = UNIT_WORDS[m[2].toLowerCase()]; rest = m[3]; }
+    else if((m = QTY_RE.exec(t))){
       qty = num(m[1]);
-      const w = (m[2] || '').toLowerCase();
-      if(UNIT_WORDS[w]){ unit = UNIT_WORDS[w]; rest = m[3]; }
-      else rest = ((m[2] || '') + ' ' + m[3]).trim();
+      let r = t.slice(m[0].length);
+      const rg = RANGE_RE.exec(r);
+      if(rg && (!rg[1] || UNIT_WORDS[rg[1].toLowerCase()])) r = r.slice(rg[0].length);
+      const u = /^\s*([a-zA-Z]+)?\.?\s*(.*)$/.exec(r), w = (u[1] || '').toLowerCase();
+      if(UNIT_WORDS[w]){ unit = UNIT_WORDS[w]; rest = u[2]; }
+      else rest = r.trim();
       // "1 400g tin chopped tomatoes" -> 1 tin
       const tin = /^(\d+\s*(?:g|ml)\s+)?(tins?|cans?|jars?|packs?|packets?)\s+(?:of\s+)?(.+)$/i.exec(rest);
       if(tin && unit === 'each'){ unit = UNIT_WORDS[tin[2].toLowerCase()]; rest = tin[3]; }
       rest = rest.replace(/^of\s+/i, '');
     }
-    rest = rest.split(/,|\(/)[0].trim();   // "stewing beef, diced" -> "stewing beef"
-    if(!rest) return null;
-    return { name:cap(rest).slice(0, 60), qty:isNaN(qty) ? 0 : Math.round(qty * 100) / 100, unit:unit, section:fhGuessSection(rest) };
+    // "stewing beef, diced" -> "stewing beef"; "skinless, boneless chicken thighs" -> "chicken thighs"
+    const parts = rest.split(',').map(s => s.trim()).filter(Boolean);
+    let name = parts.shift() || '';
+    while(parts.length && prepOnly(name)) name += ' ' + parts.shift();
+    name = name.replace(TAIL, '').replace(/[.;:]+$/, '').trim();
+    const bare = name.replace(PREP_START, '').replace(PREP_END, '').trim(), front = name.replace(PREP_END, '').trim();
+    if(known(name)) name = known(name);
+    else if(known(front) || KEEP.test(front)) name = known(front) || front;
+    else if(bare) name = known(bare) || known('Fresh ' + bare) || bare;
+    if(!name || prepOnly(name)) return null;
+    return { name:cap(name).slice(0, 60), qty:isNaN(qty) ? 0 : Math.round(qty * 100) / 100, unit:unit, section:fhGuessSection(name) };
   }
-  function parseLines(text){ return String(text || '').split(/\n/).map(parseIng).filter(Boolean); }
-  const HEAD_ING = /^(ingredients?|you will need|you'll need|shopping list)\s*:?$/i, HEAD_STEP = /^(method|instructions?|directions?|steps?|how to make it|preparation)\s*:?$/i;
+  // "Sauce base: 2 cloves garlic, 200ml double cream and a pinch of nutmeg" (a heading, then a list of things)
+  const LABEL = /^([A-Za-z][^:]{0,28}):\s+(.+)$/;
+  function startsIng(s){ if(QTY_RE.test(s)) return true; const a = /^an?\s+([a-zA-Z]+)\b/i.exec(s); return !!(a && UNIT_WORDS[a[1].toLowerCase()]); }
+  function labelList(t){ const m = LABEL.exec(t); return m && startsIng(m[2].trim()) ? m[2] : null; }
+  function splitList(s){
+    const bits = String(s).replace(/\([^)]*\)/g, ' ').split(/\s*[,;]\s*(?:and\s+)?|\s+and\s+(?=\d|[½¼¾⅓⅔]|an?\s)/).map(x => x.trim()).filter(Boolean), out = [];
+    bits.forEach(b => { if(out.length && prepOnly(noQty(out[out.length - 1]))) out[out.length - 1] += ', ' + b; else out.push(b); });
+    return out;
+  }
+  function ingsOf(t){ const l = labelList(t); return (l ? splitList(l) : [t]).map(parseIng).filter(Boolean); }
+  function parseLines(text){ return String(text || '').split(/\n/).reduce((a, l) => a.concat(ingsOf(l)), []); }
+  const HEAD_ING = /^(?:for the\s+)?(ingredients?|you will need|you'll need|what you(?:'ll| will)? need|shopping list)\b/i, HEAD_STEP = /^(method|instructions?|directions?|steps?|how to make it|preparation|to make)\b/i;
+  // a heading may carry the servings: "Ingredients (serves 4)", "Method:", "## Ingredients"
+  function heading(t, re){
+    const m = re.exec(t); if(!m) return false;
+    const after = t.slice(m[0].length).replace(/\([^)]*\)/g, '').replace(/\b(?:serves|for|makes)\s+\d+\b.*$/i, '').trim();
+    return !after || /^[:\-–—]*$/.test(after);
+  }
   function looksLikeIng(t){
-    if(new RegExp('^' + QTY + '\\s*([a-zA-Z]+)?\\b').test(t) && t.length < 70 && !/\.\s*\S/.test(t)) return true;
-    return /^(salt|pepper|oil|a pinch|a handful|a splash|a drizzle|olive oil|vegetable oil)/i.test(t) && t.length < 40;
+    if(labelList(t)) return true;
+    if(new RegExp('^' + QTY + '\\s*([a-zA-Z]+)?\\b').test(t) && t.length < 110 && !/\.\s+\S/.test(t)) return true;
+    if(/^an?\s+(pinch|handful|splash|drizzle|knob|dash|sprinkle)\b/i.test(t)) return true;
+    return /^(salt|pepper|black pepper|oil|olive oil|vegetable oil|sunflower oil|butter)\b/i.test(t) && t.length < 40;
   }
   function parse(text){
     const lines = String(text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const out = { name:'', serves:0, ingredients:[], steps:[] };
-    let mode = '';
+    let mode = '', lastIng = false;
+    KNOWN = null;
     lines.forEach((raw, k) => {
-      let t = raw.replace(/^[-*•·▢□]\s*/, '');
-      const sv = /\b(?:serves|for|makes)\s+(\d{1,2})\b(?:\s*(?:people|persons|portions))?/i.exec(t);
+      const t = raw.replace(/\*\*|__/g, '').replace(/^#+\s*/, '').replace(/^[-*•·▢□]\s*/, '').trim();
+      if(!t) return;
+      // "Serves 6", "(for 4)", "Ingredients (serves 4)": not "bake for 45 minutes"
+      const sv = mode !== 'step' && /\b(?:serves|for|makes)\s+(\d{1,2})\b(?!\s*(?:[-–]|to)?\s*\d*\s*(?:min|hour|hr|sec|°|degree|g\b|ml|cm))(?:\s*(?:people|persons|portions))?/i.exec(t);
       if(sv && !out.serves && (k === 0 || /^serves/i.test(t) || t.length < 30)) out.serves = +sv[1];
-      if(HEAD_ING.test(t)){ mode = 'ing'; return; }
-      if(HEAD_STEP.test(t)){ mode = 'step'; return; }
-      if(/^serves\s+\d+\s*\w*$/i.test(t) || /^(prep|cook|total)\s*(time)?\s*:/i.test(t)) return;
-      if(k === 0 && !looksLikeIng(t) && !/^(step\s*)?\d+[.):]/i.test(t) && t.length < 80){ out.name = cap(t.replace(/\(?\b(?:serves|for)\s+\d+\b.*$/i, '').replace(/[\s(–-]+$/, '')); return; }
+      if(heading(t, HEAD_ING)){ mode = 'ing'; lastIng = false; return; }
+      if(heading(t, HEAD_STEP)){ mode = 'step'; lastIng = false; return; }
+      if(/^step\s*\d+\s*[.):]?$/i.test(t)){ mode = 'step'; lastIng = false; return; }     // "step 1" on a line of its own (BBC Good Food)
+      if(/^\d+[.)]?$/.test(t)) return;
+      if(/^serves\s+\d+\s*\w*$/i.test(t) || /^(prep|cook|cooking|total|ready in|difficulty|nutrition)\s*(time)?\s*:/i.test(t) || /^(easy|more effort|a challenge)$/i.test(t)) return;
+      if(k === 0 && !mode && !looksLikeIng(t) && !/^(step\s*)?\d+[.):]/i.test(t) && t.length < 80){ out.name = cap(t.replace(/\(?\b(?:serves|for)\s+\d+\b.*$/i, '').replace(/[\s(–-]+$/, '')); return; }
+      if(mode !== 'step'){
+        // the end of the line before, on a line of its own: "halved", "grated", "to serve", "or tagliatelle"
+        if(lastIng && out.ingredients.length && /^[a-z]/.test(t) && !QTY_RE.test(t) && t.length < 40){
+          if(/^or\s+\S/.test(t)){ const p = out.ingredients[out.ingredients.length - 1]; p.name = (p.name + ' ' + t).slice(0, 60); return; }
+          if(prepOnly(t)) return;
+        }
+        // "For the sauce:" inside the ingredients
+        if(mode === 'ing' && /:$/.test(t) && t.length < 40 && !QTY_RE.test(t)) return;
+      }
       // "1. Whisk…", "2) Fry…", "Step 3: Bake…" (not "1 x 400g tin…" or "2 onions")
-      const nm = /^(?:step\s*(\d+)[.):]?|(\d+)[.):])\s+(.*)$/i.exec(t), numbered = nm ? [nm[0], nm[1] || nm[2], nm[3]] : null;
-      if(mode === 'step' || (numbered && numbered[2].length > 25) || (!mode && !looksLikeIng(t) && t.length > 25)){
-        const s = numbered && (mode === 'step' || numbered[2].length > 25) ? numbered[2] : t;
-        const m = timerIn(s); out.steps.push({ t:cap(s), m:m });
-        if(mode !== 'step') mode = mode || '';
+      const nm = /^(?:step\s*(\d+)[.):]?|(\d+)[.):])\s+(.*)$/i.exec(t), body = nm ? nm[3] : t;
+      const isStep = mode === 'step' || (!looksLikeIng(body) && body.length > (mode === 'ing' ? 50 : 25));
+      if(isStep){
+        out.steps.push({ t:cap(body), m:timerIn(body) });
+        if(mode === 'ing') mode = 'step';
+        lastIng = false;
         return;
       }
-      const i = parseIng(t); if(i) out.ingredients.push(i);
+      const got = ingsOf(body);
+      got.forEach(i => out.ingredients.push(i));
+      lastIng = got.length > 0;
     });
     // amounts in the app are for 4: a recipe that serves 6 is scaled to 4
     if(out.serves && out.serves !== 4) out.ingredients.forEach(i => { if(i.qty) i.qty = Math.round(i.qty * 4 / out.serves * 100) / 100; });
@@ -17613,6 +17975,7 @@ function showPage(pageId){
   if(pageId==='tasklists') pageId = 'chores';
   if(pageId==='mealplan') setTimeout(function(){ try{ FHPlanTools.mount(); }catch(e){} }, 0);
   currentPage = pageId;
+  if(pageId !== 'shopping' && typeof FHShopList !== 'undefined') FHShopList.endSelect();
   try{ if(typeof FHSync !== 'undefined') FHSync.nudge(); }catch(e){}
 
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
