@@ -3295,6 +3295,12 @@ button.fhah-row{ cursor:pointer; }
 .fhpet-switch:disabled{ opacity:.5; cursor:default; }
 .fhpet-sleep{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; color:var(--muted); font-size:14px; }
 .fhpet-sleep > span:first-child{ flex-basis:100%; }
+.fhpet-gift{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.fhpet-gift .fhpet-purse b{ font-size:15px; }
+.fhpet-giftbox{ display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.fhpet-giftbox .ob-chips{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.fhpet-gifthint{ color:var(--muted); }
+.fhpet-giftlast{ display:flex; align-items:center; gap:10px; color:var(--muted); }
 .fhpet-sel{ min-height:40px; border:1.5px solid var(--panel-line); border-radius:10px; padding:0 6px; font:inherit; background:var(--white); color:var(--ink); }
 /* Bao pet, stage 2: places behind the pet, the purse and the shop */
 .fhpet-stage{ position:relative; overflow:hidden; }
@@ -3303,6 +3309,35 @@ button.fhah-row{ cursor:pointer; }
 .fhpet-art{ position:relative; z-index:1; }
 .fhpet-extra{ position:absolute; z-index:2; right:14%; bottom:8%; line-height:0; pointer-events:none; }
 .fhpet-extra-top{ right:auto; left:50%; bottom:auto; top:0; transform:translateX(-50%); }
+/* the shop's moments on the stage (ob_pet.js PLAY): three bites, sips, a soak with bubbles, a shower, a happy hop */
+.fhpet-fx{ position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
+.fhpet-fx i{ position:absolute; display:block; opacity:0; }
+.fhpet-stage .fhpet-art{ transform-origin:50% 100%; }
+.fhpet-eating .fhpet-extra{ transform-origin:0 60%; animation:fhpetFood 3.9s ease-in-out forwards; }
+@keyframes fhpetFood{ 0%{ transform:translateX(40px); opacity:0; } 12%,28%{ transform:none; opacity:1; } 30%,61%{ transform:scale(.7); } 63%,94%{ transform:scale(.42); opacity:1; } 96%{ transform:scale(.12); } 100%{ transform:scale(0); opacity:0; } }
+.fhpet-eating .fhpet-art{ animation:fhpetChomp 1.3s ease-in-out .9s 3; }
+@keyframes fhpetChomp{ 0%,60%,100%{ transform:none; } 20%{ transform:scale(1.06, .92); } 38%{ transform:scale(.97, 1.05); } }
+.fhpet-fx-crumb{ bottom:26%; width:6px; height:5px; border-radius:2px; background:#d9a35a; animation:fhpetCrumb 1.3s ease-in infinite; }
+@keyframes fhpetCrumb{ 0%{ transform:none; opacity:0; } 12%{ opacity:1; } 100%{ transform:translateY(46px) rotate(120deg); opacity:0; } }
+.fhpet-drinking .fhpet-extra{ transform-origin:30% 90%; animation:fhpetCup 3.3s ease-in-out forwards; }
+@keyframes fhpetCup{ 0%{ transform:translateX(40px); opacity:0; } 15%{ transform:none; opacity:1; } 25%,85%{ transform:rotate(-28deg); opacity:1; } 100%{ transform:translateX(30px); opacity:0; } }
+.fhpet-drinking .fhpet-art{ animation:fhpetSip 1s ease-in-out .8s 3; }
+@keyframes fhpetSip{ 0%,100%{ transform:none; } 50%{ transform:scale(1.03, .96); } }
+.fhpet-bathing .fhpet-art{ animation:fhpetRock 2.2s ease-in-out infinite; }
+@keyframes fhpetRock{ 0%,100%{ transform:rotate(0); } 25%{ transform:rotate(-3deg) translateY(-2px); } 75%{ transform:rotate(3deg) translateY(-2px); } }
+.fhpet-fx-bubble{ bottom:30%; width:calc(16px * var(--fx-s, 1)); height:calc(16px * var(--fx-s, 1)); border-radius:50%; border:2px solid #7fb3e0; background:rgba(255,255,255,.8); box-sizing:border-box; animation:fhpetBubble 2.4s ease-out infinite; }
+@keyframes fhpetBubble{ 0%{ transform:translateY(0) scale(.4); opacity:0; } 15%{ opacity:1; } 100%{ transform:translate(8px, -130px) scale(1); opacity:0; } }
+.fhpet-showering .fhpet-art{ animation:fhpetShimmy 1.6s ease-in-out infinite; }
+@keyframes fhpetShimmy{ 0%,100%{ transform:none; } 25%{ transform:translateX(-3px) rotate(-2deg); } 75%{ transform:translateX(3px) rotate(2deg); } }
+.fhpet-fx-drop{ top:22%; width:3px; height:12px; border-radius:2px; background:#5d9fd6; animation:fhpetDrop .9s linear infinite; }
+@keyframes fhpetDrop{ 0%{ transform:none; opacity:0; } 10%{ opacity:.9; } 100%{ transform:translateY(160px); opacity:0; } }
+.fhpet-happy .fhpet-art{ animation:fhpetHop .6s ease-out 2; }
+@keyframes fhpetHop{ 0%,100%{ transform:none; } 40%{ transform:translateY(-16px) scale(1.02, .98); } 70%{ transform:translateY(0) scale(1.04, .94); } }
+.fhpet-fx-spark{ top:24%; color:#f2b632; font-size:calc(20px * var(--fx-s, 1)); line-height:1; animation:fhpetSpark 1.2s ease-out forwards; }
+.fhpet-fx-spark:nth-child(even){ top:46%; }
+.fhpet-fx-spark::before{ content:'✦'; }
+@keyframes fhpetSpark{ 0%{ transform:scale(0); opacity:0; } 40%{ transform:scale(1.2); opacity:1; } 100%{ transform:translateY(-28px) scale(.6); opacity:0; } }
+@media (prefers-reduced-motion: reduce){ .fhpet-stage .fhpet-art, .fhpet-stage .fhpet-extra{ animation:none !important; } .fhpet-fx{ display:none; } }
 .fhpet-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:560px; margin:0 auto; }
 .fhpet-top .dash-heading{ margin:0; }
 .fhpet-purse{ white-space:nowrap; background:var(--panel); border:1px solid var(--panel-line); border-radius:999px; padding:4px 12px; font-size:14px; color:var(--muted); }
@@ -15948,10 +15983,11 @@ function fhPetSvg(o){ return !o.kind || o.kind === 'bao' ? fhPetBaoSvg(o) : fhPe
    purse and the shop (stage 2). Games, kitchen display, seasons and other pets come later. Drawings: ob_pet_art.js.
    Synced chore-chart-pets-v1:
    { settings:{ sleep:{ pid:{ bed, wake } }, prices:'fair'|'same' },
-     kids:{ pid:{ on, out, spent, owned:{ itemId:1 }, wear:{ head, face, neck }, place, fed:'YYYY-MM-DD', snacks, washed,
+     kids:{ pid:{ on, out, spent, given, gifts:[{ n, at }], owned:{ itemId:1 }, wear:{ head, face, neck }, place, fed:'YYYY-MM-DD', snacks, washed,
                   pets:{ id:{ kind, col, name, from, day, steps:{ hatch, baby, toddler, s1..s6, wk }, outs:[[from, to|'']] } } } } }
    Growth reads ChoreApp.starsBetween (the same totals as prizes). The purse is what's been earned since the first pet
-   arrived, less what's been spent on the pet: it sits beside prizes, which still count everything. Steps are stored
+   arrived, plus what a grown-up has put in (given; only the purse, never prizes or the Rewards page), less what's been
+   spent on the pet: it sits beside prizes, which still count everything. Steps are stored
    once reached and never taken back. The pet sends no notifications. */
 const FHPet = (function(){
   const KEY = 'chore-chart-pets-v1', WOKE = 'family-hub-pet-woke';
@@ -16073,12 +16109,39 @@ const FHPet = (function(){
   /* the pet's day starts at the child's wake time: fed, peckish and the free game go turn over then */
   function petDay(sl, now){ now = now || new Date(); return iso(now.getHours() * 60 + now.getMinutes() < mins(sl.wake) ? addDays(today(now), -1) : today(now)); }
 
-  /* the purse: earned since the first pet arrived, less what's been spent on the pet (never below 0) */
+  /* the purse: earned since the first pet arrived, plus what a grown-up put in, less what's been spent on the pet (never below 0) */
   function purseOf(v, pid){
     const k = v.kids[pid]; if(!k || !k.pets) return 0;
     let first = '', base = 0; Object.keys(k.pets).forEach(function(id){ const pt = k.pets[id], f = pt.from; if(pt.started && f && (!first || f < first)){ first = f; base = +pt.base || 0; } });
     if(!first) return 0;
-    return Math.max(0, earned(pid, day(first), today()) - base - (+k.spent || 0));
+    return Math.max(0, earned(pid, day(first), today()) - base + (+k.given || 0) - (+k.spent || 0));
+  }
+  /* a grown-up puts some in the purse (Settings › Pets): purse only, so prizes, this week's rewards and growing don't
+     count it. The last few are kept so one can be taken back, and the child's page says so once. */
+  const GIFTS = [1, 2, 3, 5, 10], GIFT_SEEN = 'family-hub-pet-gift-seen';
+  function give(pid, n){
+    n = Math.round(+n); if(!(n > 0 && n <= 100)) return false;
+    const v = data(), k = v.kids[pid]; if(!k || !petOf(v, pid)) return false;
+    k.given = (+k.given || 0) + n;
+    k.gifts = (Array.isArray(k.gifts) ? k.gifts : []).concat([{ n:n, at:new Date().toISOString() }]).slice(-5);
+    save(v); return true;
+  }
+  function takeBack(pid, at){
+    const v = data(), k = v.kids[pid]; if(!k || !Array.isArray(k.gifts)) return false;
+    const g = k.gifts.find(function(x){ return x.at === at; }); if(!g) return false;
+    k.given = Math.max(0, (+k.given || 0) - (+g.n || 0)); k.gifts = k.gifts.filter(function(x){ return x !== g; });
+    save(v); return true;
+  }
+  // on the child's own device: what a grown-up has put in since they last looked
+  function newGifts(pid){
+    const k = data().kids[pid] || {}, seen = fhRawGet(GIFT_SEEN) || '', mine = String(seen).split('|');
+    const after = mine[1] === pid ? mine[0] : '';
+    const gs = (Array.isArray(k.gifts) ? k.gifts : []).filter(function(g){ return g.at > after; });
+    if(!gs.length) return 0;
+    fhRawSet(GIFT_SEEN, gs[gs.length - 1].at + '|' + pid);
+    // the first time on this device, only the last day's count
+    const since = after || new Date(Date.now() - 86400000).toISOString();
+    return gs.filter(function(g){ return g.at > since; }).reduce(function(a, g){ return a + (+g.n || 0); }, 0);
   }
   /* prices: the grown-ups choose fair for each child (scaled to the pet's day's worth; 6 = the listed price) or the same for everyone */
   function priceOf(v, pid, base){
@@ -16178,25 +16241,63 @@ const FHPet = (function(){
     if(now.getHours() * 60 + now.getMinutes() < mins(vw.sleep.wake)) return false;
     return fhRawGet(WOKE) !== iso(today(now)) + '|' + vw.pid;
   }
-  /* the pet in its place: tap to pat; plays the wake-up when it's due, and whatever just happened in the shop */
-  function stageEl(vw, size, onStatus, act, kitchen){
+  /* how long each thing in the shop plays (ms), long enough to watch: three bites, sips, a soak with bubbles, a shower;
+     the last moment is the clean, happy pet with a sparkle */
+  const PLAY = { eat:5200, drink:4600, bath:8000, shower:7000, happy:1800 };
+  const FX_N = { bubble:12, drop:16, spark:8, crumb:6 };
+  function fx(layer, kind){
+    layer.innerHTML = '';
+    for(let i = 0; i < FX_N[kind]; i++){
+      const s = document.createElement('i'); s.className = 'fhpet-fx-' + kind;
+      const span = kind === 'drop' ? [34, 32] : kind === 'bubble' ? [18, 64] : kind === 'crumb' ? [52, 22] : [16, 68];
+      s.style.left = (span[0] + (i + 0.5) * span[1] / FX_N[kind] + (i % 2 ? 2 : -2)).toFixed(1) + '%';
+      s.style.animationDelay = ((i * 0.37) % (kind === 'spark' ? 0.7 : kind === 'crumb' ? 3 : 1.6)).toFixed(2) + 's';
+      if(kind === 'bubble' || kind === 'spark') s.style.setProperty('--fx-s', (0.7 + (i * 0.29) % 0.7).toFixed(2));
+      layer.appendChild(s);
+    }
+  }
+  /* the pet in its place: tap to pat; plays the wake-up when it's due, and whatever just happened in the shop. A shop
+     action waits until the stage is on screen (on a phone the shop is below it), and a pat doesn't cut it short. */
+  function stageEl(vw, size, onStatus, act, kitchen, onEnd){
     const holder = h('span', { class:'fhpet-art', html:art(vw, null, size) });
     const extra = h('span', { class:'fhpet-extra' });
-    let timer = 0;
+    const layer = h('span', { class:'fhpet-fx', 'aria-hidden':'true' });
+    let timer = 0, busy = false;
     const paint = function(mood, ms, x, after){ holder.innerHTML = art(vw, mood, size, x); clearTimeout(timer);
-      if(ms) timer = setTimeout(function(){ holder.innerHTML = art(vw, null, size); extra.innerHTML = ''; if(after) after(); }, ms); };
+      if(ms) timer = setTimeout(function(){ holder.innerHTML = art(vw, null, size); extra.innerHTML = ''; extra.classList.remove('fhpet-extra-top'); if(after) after(); }, ms); };
     const btn = h('button', { type:'button', class:'fhpet-stage' + (vw.asleep ? ' fhpet-night' : ''), 'aria-label':vw.asleep ? (vw.name || 'Your ' + vw.noun) + ' is asleep' : 'Pat ' + vw.called,
       html:fhPetPlaceSvg(vw.place) + fhPetDecoSvg(vw.deco),
       onClick:function(){
         if(vw.asleep){ if(onStatus) onStatus('Shh… ' + vw.called + ' is asleep until ' + vw.sleep.wake + '.'); return; }
         if(vw.stage === 'egg'){ holder.classList.remove('fhpet-wiggle'); void holder.offsetWidth; holder.classList.add('fhpet-wiggle'); return; }
+        if(busy) return;
         paint('pat', 650);
       } });
-    btn.appendChild(holder); btn.appendChild(extra);
-    if(act && act.eat){ extra.innerHTML = fhPetItemSvg(act.eat, Math.round(size * 0.28)); paint('yum', 1800); }
-    else if(act && act.bath) paint('yum', 4000, { bath:true });
-    else if(act && act.shower){ extra.innerHTML = fhPetItemSvg('shower', Math.round(size * 0.55)); extra.classList.add('fhpet-extra-top'); paint('yum', 2400); }
-    else if(act && act.happy) paint('pat', 650);
+    btn.appendChild(holder); btn.appendChild(extra); btn.appendChild(layer);
+    const play = act && (act.eat || act.bath || act.shower || act.happy) ? act : null;
+    if(play){
+      // what it looks like straight away; the movement starts once it's in view
+      let cls, ms, x = null, mood = 'yum', bits = '';
+      if(play.eat){ extra.innerHTML = fhPetItemSvg(play.eat, Math.round(size * 0.28)); cls = play.drink ? 'fhpet-drinking' : 'fhpet-eating'; ms = play.drink ? PLAY.drink : PLAY.eat; bits = play.drink ? '' : 'crumb'; }
+      else if(play.bath){ x = { bath:true }; cls = 'fhpet-bathing'; ms = PLAY.bath; bits = 'bubble'; }
+      else if(play.shower){ extra.innerHTML = fhPetItemSvg('shower', Math.round(size * 0.55)); extra.classList.add('fhpet-extra-top'); cls = 'fhpet-showering'; ms = PLAY.shower; bits = 'drop'; }
+      else { cls = 'fhpet-happy'; ms = PLAY.happy; mood = 'pat'; bits = 'spark'; }
+      ms = ms * TEST.speed;
+      busy = true; holder.innerHTML = art(vw, mood, size, x);
+      let started = false;
+      const go = function(){
+        if(started || !document.body.contains(btn)) return; started = true;
+        btn.classList.add(cls); if(bits) fx(layer, bits);
+        paint(mood, ms, x, function(){ btn.classList.remove(cls); layer.innerHTML = ''; busy = false; if(onEnd) onEnd(); });
+        // the last moment: out of the bath or shower, the food gone, a happy sparkle
+        if(!play.happy) setTimeout(function(){ if(!document.body.contains(btn)) return;
+          btn.classList.remove(cls); extra.innerHTML = ''; extra.classList.remove('fhpet-extra-top'); holder.innerHTML = art(vw, 'pat', size); fx(layer, 'spark'); }, ms - 1300 * TEST.speed);
+      };
+      if(typeof IntersectionObserver === 'function'){
+        const io = new IntersectionObserver(function(es){ if(es.some(function(e){ return e.isIntersecting; })){ io.disconnect(); go(); } }, { threshold:0.6 });
+        io.observe(btn); setTimeout(function(){ io.disconnect(); go(); }, 2500);
+      } else go();
+    }
     else if(!kitchen && wakeDue(vw)){
       fhRawSet(WOKE, iso(today()) + '|' + vw.pid);
       btn.classList.add('fhpet-waking');
@@ -16283,7 +16384,7 @@ const FHPet = (function(){
     let msg = '', act = null;
     if(id === 'cake'){ const p = person(pid); k.cake = year; k.fed = petDay(vw.sleep, now); msg = 'Happy birthday month' + (p ? ', ' + p.name : '') + '! ' + nm + ' loved the cake.'; act = { eat:id }; }
     else if(tab === 'food'){ k.fed = petDay(vw.sleep, now); k.snacks = (+k.snacks || 0) + 1; msg = 'Yum! ' + nm + ' loved the ' + lc(nameOf(it)) + '.'; act = { eat:id }; }
-    else if(tab === 'drinks'){ msg = 'Slurp! ' + nm + ' loved the ' + lc(nameOf(it)) + '.'; act = { eat:id }; }
+    else if(tab === 'drinks'){ msg = 'Slurp! ' + nm + ' loved the ' + lc(nameOf(it)) + '.'; act = { eat:id, drink:1 }; }
     else if(tab === 'wash'){
       if(id === 'duck'){ k.owned.duck = 1; msg = 'A rubber duck for bath time!'; act = { happy:1 }; }
       else { k.snacks = 0; k.washed = iso(today(now)); msg = id === 'bath' ? 'Splish splash! Squeaky clean.' : 'A quick shower. All fresh!'; act = id === 'bath' ? { bath:1 } : { shower:1 }; }
@@ -16297,7 +16398,7 @@ const FHPet = (function(){
     const v = data(), k = v.kids[vw.pid] || {}, owned = k.owned || {}, w = k.wear || {};
     const head = 'head' in w ? w.head : (vw.size >= 6 ? 'chef' : '');
     const tabs = h('div', { class:'fhpet-tabs', role:'group', 'aria-label':'The shop' }, TABS.map(function(t){
-      return h('button', { type:'button', class:'fhpet-tab' + (tab === t[0] ? ' on' : ''), 'aria-pressed':tab === t[0] ? 'true' : 'false', 'data-tab':t[0], text:t[1], onClick:function(){ tab = t[0]; onUse(null); } });
+      return h('button', { type:'button', class:'fhpet-tab' + (tab === t[0] ? ' on' : ''), 'aria-pressed':tab === t[0] ? 'true' : 'false', 'data-tab':t[0], text:t[1], onClick:function(){ tab = t[0]; if(shop.parentNode) shop.replaceWith(shopEl(vw, onUse)); else onUse(null); } });
     }));
     const keep = tab === 'dress' || tab === 'places';
     const list = (SHOP[tab] || []).filter(function(it){ return !it[4] || inSeason(v, vw.pid, it[4]) || (keep && owned[it[0]]); })
@@ -16326,7 +16427,8 @@ const FHPet = (function(){
         fresh ? h('span', { class:'fhpet-badge', title:fresh[1], 'aria-hidden':'true', text:fresh[0] }) : null,
         h('span', { class:'fhpet-pic', html:pic }), h('b', { text:nameOf(it) }), h('small', { text:tag }));
     }));
-    return h('div', { class:'fhpet-shop' }, tabs, grid);
+    const shop = h('div', { class:'fhpet-shop' }, tabs, grid);
+    return shop;
   }
 
   /* the pet page (child's own device) */
@@ -16473,11 +16575,12 @@ const FHPet = (function(){
     }, function(){ end(popped); });
   }
 
-  let renaming = false, tab = 'food';
+  let renaming = false, tab = 'food', playing = null, missed = false;
   function render(root, done, force){
     if(!root) return;
     // a game in play isn't cut short by the page refreshing behind it (a sync, a tick on another screen)
     if(game && !done && !force && document.body.contains(game.el)) return;
+    playing = null; missed = false;
     stopGame();
     root.innerHTML = '';
     const pid = mine();
@@ -16488,13 +16591,16 @@ const FHPet = (function(){
     root.appendChild(h('div', { class:'fhpet-top' }, h('h2', { class:'dash-heading', text:vw ? vw.title : 'Your pet' }),
       vw ? h('span', { class:'fhpet-purse', id:'fhpetPurse', role:'status', 'aria-label':vw.purse + ' ' + word(vw.purse) + ' to spend' }, h('b', { text:String(vw.purse) }), ' to spend') : null));
     if(!vw){ root.appendChild(h('p', { class:'ob-hint', text:'No pet here yet. A grown-up can give you one in Settings › Your household › Pets.' })); return; }
+    if(!done && !vw.asleep){ const got = newGifts(pid); if(got) done = { msg:'A grown-up put ' + got + ' ' + word(got) + ' in your purse!', act:{ happy:1 } }; }
     const status = h('p', { class:'fhpet-status', role:'status', text:done && done.msg ? done.msg : vw.status });
     if(done && done.msg) status.classList.add('fhpet-msg');
     const again = function(r){ render(root, r); };
     if(done && done.act && done.act.game){ root.appendChild(h('div', { class:'fhpet-page' }, gameEl(vw, done.act.game, root))); return; }
     const head = h('div', { class:'fhpet-pagehead' }, h('span', { class:'fhpet-chip', text:vw.stageName }),
       !vw.hatched || vw.needsName ? null : h('button', { type:'button', class:'fhpet-link', id:'fhpetRename', text:renaming ? 'Cancel' : 'Rename', onClick:function(){ renaming = !renaming; render(root); } }));
-    root.appendChild(h('div', { class:'fhpet-page' }, head, stageEl(vw, 240, function(t){ status.textContent = t; }, done && done.act), status,
+    const act = done && done.act, stage = stageEl(vw, 240, function(t){ status.textContent = t; }, act, false, function(){ if(playing !== stage) return; playing = null; if(missed){ missed = false; render(root); } });
+    if(act && (act.eat || act.bath || act.shower)) playing = stage;
+    root.appendChild(h('div', { class:'fhpet-page' }, head, stage, status,
       (vw.needsName || renaming) && !vw.asleep ? nameForm(vw, function(){ renaming = false; render(root); }) : null,
       vw.asleep ? null : barEl(vw), vw.asleep ? null : h('p', { class:'fhpet-prog', text:vw.progress }),
       vw.asleep ? h('p', { class:'ob-hint fhpet-closed', text:'The shop opens when ' + vw.called + ' wakes up at ' + vw.sleep.wake + '.' })
@@ -16502,6 +16608,14 @@ const FHPet = (function(){
         : shopEl(vw, function(r){ again(r); }),
       mineEl(vw, root),
       h('p', { class:'ob-hint fhpet-foot', text:'Your ' + vw.noun + ' grows as you complete your jobs, routines and habits.' })));
+    // on a phone the shop is below the pet: bring the pet into view to watch it eat, wash or show off
+    if(playing === stage){ const r = stage.getBoundingClientRect();
+      if(r.top < 0 || r.bottom > (window.innerHeight || 0)) try{ stage.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){ stage.scrollIntoView(); } }
+  }
+  /* the page refreshing behind it (a sync, a tick elsewhere) waits while something from the shop plays on the stage */
+  function pageRender(root){
+    if(playing && document.body.contains(playing) && playing.getClientRects().length){ missed = true; return; }
+    render(root);
   }
   /* ---- more than one pet (stage 6): My pets, switching, a new pet. Only the pet that's out grows: switching ends the
      resting one's time out yesterday, so today's rewards go to the one out; each pet keeps the steps it reached. ---- */
@@ -16623,6 +16737,7 @@ const FHPet = (function(){
           h('span', { class:'fhpet-kidname' }, h('b', { text:p.name }), h('small', { text:!collects ? 'Not collecting rewards' : vw ? (vw.name ? vw.name + ' · ' : '') + (vw.kind !== 'bao' ? fhPetBreedName(vw.kind) + ' · ' : '') + vw.stageName + (petsOf(p.id).length > 1 ? ' · ' + petsOf(p.id).length + ' pets' : '') : isOn ? 'Waiting for ' + p.name + ' to choose a bao on their device' : 'No pet' })),
           h('button', { type:'button', role:'switch', class:'fhpet-switch' + (isOn ? ' on' : ''), 'aria-checked':isOn ? 'true' : 'false', 'aria-label':'Pet for ' + p.name,
             disabled:!collects, 'data-pid':p.id, onClick:function(){ setOn(p.id, !isOn); if(rerender) rerender(); } }, h('span', {}))),
+        vw ? giftRow(p, k, vw, rerender) : null,
         vw && !v.settings.newPets ? h('button', { type:'button', class:'fhpet-link fhpet-allow', 'data-allow':p.id, 'aria-pressed':k.allowNew ? 'true' : 'false',
           text:k.allowNew ? p.name + ' can choose a new pet on their device · Cancel' : 'Let ' + p.name + ' choose a new pet', onClick:function(){ allowNew(p.id, !k.allowNew); if(rerender) rerender(); } }) : null,
         isOn ? h('div', { class:'fhpet-sleep' }, h('span', { text:'Asleep in its ' + (vw ? vw.home : 'steamer') }),
@@ -16658,6 +16773,31 @@ const FHPet = (function(){
     card.appendChild(sw('fhpetBirthday', birthdayOn(v), 'Birthday month', 'Bunting all month and a free birthday cake, in each child’s birth month.', function(x){ setSetting('birthday', x); }));
     card.appendChild(h('p', { class:'ob-hint', text:'Nothing to do while it sleeps, so it never keeps anyone up. The pets never send notifications.' }));
     return card;
+  }
+  let giftOpen = '';
+  function giftRow(p, k, vw, rerender){
+    const re = function(){ if(rerender) rerender(); };
+    const last = Array.isArray(k.gifts) && k.gifts.length ? k.gifts[k.gifts.length - 1] : null;
+    const recent = last && Date.now() - Date.parse(last.at) < 7 * 86400000 ? last : null;
+    const unit = function(n){ try{ return fhRwWord([p.id], n); }catch(e){ return n === 1 ? 'reward' : 'rewards'; } };
+    const row = h('div', { class:'fhpet-gift', 'data-gift':p.id },
+      h('span', { class:'fhpet-purse' }, h('b', { text:String(vw.purse) }), ' in ' + p.name + '’s purse'),
+      giftOpen === p.id ? null : h('button', { type:'button', class:'fhpet-link', 'data-giveopen':p.id, text:'＋ Add to purse', onClick:function(){ giftOpen = p.id; re(); } }));
+    if(giftOpen !== p.id && !recent) return row;
+    const box = h('div', { class:'fhpet-giftbox' });
+    if(giftOpen === p.id){
+      box.appendChild(h('div', { class:'ob-chips', role:'group', 'aria-label':'How many to put in ' + p.name + '’s purse' },
+        GIFTS.map(function(n){ return h('button', { type:'button', class:'ob-chip', 'data-give':String(n), text:'+' + n, onClick:function(){ give(p.id, n); giftOpen = ''; re(); } }); }),
+        h('button', { type:'button', class:'fhpet-link', 'data-givecancel':'1', text:'Cancel', onClick:function(){ giftOpen = ''; re(); } })));
+      box.appendChild(h('small', { class:'fhpet-gifthint', text:'For the pet shop only: prizes and the Rewards page don’t count it, and it doesn’t make the pet grow.' }));
+    }
+    if(recent) box.appendChild(h('div', { class:'fhpet-giftlast' }, h('small', { text:'Added ' + recent.n + ' ' + unit(recent.n) + ' ' + fhPetWhen(recent.at) }),
+      h('button', { type:'button', class:'fhpet-link', 'data-takeback':recent.at, text:'Take back', onClick:function(){ takeBack(p.id, recent.at); re(); } })));
+    return h('div', {}, row, box);
+  }
+  function fhPetWhen(at){
+    const d = new Date(at), t = today(), dd = today(d), n = Math.round((t - dd) / 86400000);
+    return n <= 0 ? 'today' : n === 1 ? 'yesterday' : 'on ' + d.toLocaleDateString('en-GB', { weekday:'long' });
   }
   function setOn(pid, yes){
     const v = data(), k = v.kids[pid] = v.kids[pid] || {};
@@ -16745,8 +16885,8 @@ const FHPet = (function(){
     FHLayout.presetAdd('kitchen', 'kids', ['pets', 'f'], 'chores');
   }catch(e){}
 
-  return { KEY:KEY, SHOP:SHOP, data:data, view:view, mine:mine, state:state, start:start, suggestedCol:suggestedCol, todayFace:todayFace, render:render, settingsCard:settingsCard, setOn:setOn, setSleep:setSleep, setName:setName,
-    setPrices:setPrices, setGoes:setGoes, setSetting:setSetting, newPet:newPet, switchPet:switchPet, allowNew:allowNew, petsOf:petsOf, seasonNow:function(now){ return seasonNow(data(), now); }, inSeason:function(pid, when, now){ return inSeason(data(), pid, when, now); }, kitchenNode:kitchenNode, kitchenCard:kitchenCard, kitchenSetting:kitchenSetting, setKitchen:setKitchen, goesOf:goesOf, bestOf:bestOf, _test:{ opts:TEST, game:function(){ return game; } }, use:use, priceOf:priceOf, purseOf:purseOf, petDay:petDay, dayWorth:dayWorth, asleepAt:asleepAt, grow:grow, svg:fhPetBaoSvg };
+  return { KEY:KEY, SHOP:SHOP, data:data, view:view, mine:mine, state:state, start:start, suggestedCol:suggestedCol, todayFace:todayFace, render:pageRender, settingsCard:settingsCard, setOn:setOn, setSleep:setSleep, setName:setName,
+    setPrices:setPrices, setGoes:setGoes, setSetting:setSetting, newPet:newPet, switchPet:switchPet, allowNew:allowNew, petsOf:petsOf, seasonNow:function(now){ return seasonNow(data(), now); }, inSeason:function(pid, when, now){ return inSeason(data(), pid, when, now); }, give:give, takeBack:takeBack, kitchenNode:kitchenNode, kitchenCard:kitchenCard, kitchenSetting:kitchenSetting, setKitchen:setKitchen, goesOf:goesOf, bestOf:bestOf, _test:{ opts:TEST, game:function(){ return game; } }, use:use, priceOf:priceOf, purseOf:purseOf, petDay:petDay, dayWorth:dayWorth, asleepAt:asleepAt, grow:grow, svg:fhPetBaoSvg };
 })();
 
 /* ==================== SHOP TAGS on the shopping list (FHShopTags) ==================== */
