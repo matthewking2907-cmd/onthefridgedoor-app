@@ -14973,7 +14973,7 @@ const FHLayout = (function(){
      'weekends', by:'08:00', until:'09:00', steps:[{ id, t, min, kit }], goal:{ type:'tick'|'count', n, unit },
      remind:{ start, late, parents, at }, stars, ticks:'child'|'check'|'parent' }],
      breaks:[{ id, name, from, to, kind:'school'|'away', who:[] }], kit:{ personId:[{ id, t, days:[0..6 Mon=0] }] } }
-   Synced family-hub-routine-log-v1: { 'YYYY-MM-DD': { itemId: { personId: { s:[stepId], n, done:ISO, ok:ISO, st } } } }
+   Synced family-hub-routine-log-v1: { 'YYYY-MM-DD': { itemId: { personId: { s:[stepId], n, done:ISO, ok:ISO, st, of:[stepId] } } } }
    (st = stars given for it, so unticking takes them back). Kept a year.
    School days skip school breaks and "away" dates; every day skips "away". Stars go to the chore chart
    (ChoreApp.addStars). Who ticks: the child; the child then a parent checks; or a parent only. */
@@ -15056,9 +15056,14 @@ const FHRoutines = (function(){
       return { n, goal, total:goal, doneN:Math.min(n, goal), complete:n >= goal, ok:!!r.ok, at:r.done || '' };
     }
     const s = Array.isArray(r.s) ? r.s : [], steps = it.steps || [];
+    // a finished day keeps the steps it had then (r.of; older records: the steps ticked), so a step added or changed
+    // later doesn't undo it (Matthew 30 Nov 2026)
     const done = steps.filter(x => s.indexOf(x.id) >= 0).length;
+    if(!(steps.length && done === steps.length) && r.done && frozenDone(r)){ const of = frozenOf(r); return { s, total:of.length, doneN:of.length, complete:true, ok:!!r.ok, at:r.done }; }
     return { s, total:steps.length, doneN:done, complete:steps.length > 0 && done === steps.length, ok:!!r.ok, at:r.done || '' };
   }
+  function frozenOf(r){ return Array.isArray(r.of) ? r.of : (Array.isArray(r.s) ? r.s : []); }
+  function frozenDone(r){ const of = frozenOf(r), s = Array.isArray(r.s) ? r.s : []; return of.length > 0 && of.every(id => s.indexOf(id) >= 0); }
   function onTime(it, date, at){
     if(it.kind !== 'routine' || !at) return true;
     const t = new Date(at), by = mins(it.by); if(by === null) return true;
@@ -15067,10 +15072,12 @@ const FHRoutines = (function(){
   /* stars: earned when complete (on time for a routine) and, for "check", once a parent says OK */
   function settle(l, it, date, pid){
     const r = rec(l, date, it, pid, true);
+    const all = it.kind !== 'habit' && (it.steps || []).length > 0 && (it.steps || []).every(x => (r.s || []).indexOf(x.id) >= 0);
+    // a routine finished before a step was added stays finished while the steps it had then are ticked
     const complete = it.kind === 'habit' ? (+r.n || 0) >= (it.goal && it.goal.type === 'count' ? Math.max(1, +it.goal.n || 1) : 1)
-      : (it.steps || []).length > 0 && (it.steps || []).every(x => (r.s || []).indexOf(x.id) >= 0);
-    if(complete && !r.done) r.done = new Date().toISOString();
-    if(!complete){ delete r.done; delete r.ok; }
+      : all || (!!r.done && frozenDone(r));
+    if(complete && !r.done){ r.done = new Date().toISOString(); if(it.kind !== 'habit') r.of = (it.steps || []).map(x => x.id); }
+    if(!complete){ delete r.done; delete r.ok; delete r.of; }
     const earned = complete && onTime(it, date, r.done) && (it.ticks !== 'check' || r.ok) ? Math.max(0, +it.stars || 0) : 0;
     const delta = earned - (+r.st || 0);
     if(delta){ try{ ChoreApp.addStars(pid, delta); }catch(e){} }
@@ -15082,6 +15089,7 @@ const FHRoutines = (function(){
     const it = data().items.find(x => x.id === itemId); if(!it || !canTick(it)) return;
     const l = log(), r = rec(l, date, it, pid, true);
     r.s = Array.isArray(r.s) ? r.s : [];
+    if(r.done && !Array.isArray(r.of)) r.of = r.s.slice();
     const i = r.s.indexOf(stepId); if(i >= 0) r.s.splice(i, 1); else r.s.push(stepId);
     settle(l, it, date, pid); saveLog(l);
   }
@@ -15106,10 +15114,10 @@ const FHRoutines = (function(){
     if(childDevice()) return false;
     const it = data().items.find(x => x.id === itemId); if(!it) return false;
     const l = log(), r = rec(l, date, it, pid, true);
-    if(how === 'none'){ r.s = []; r.n = 0; delete r.done; delete r.ok; delete r.fix; }
+    if(how === 'none'){ r.s = []; r.n = 0; delete r.done; delete r.ok; delete r.fix; delete r.of; }
     else {
       if(it.kind === 'habit') r.n = it.goal && it.goal.type === 'count' ? Math.max(1, +it.goal.n || 1) : 1;
-      else r.s = (it.steps || []).map(x => x.id);
+      else { r.s = (it.steps || []).map(x => x.id); r.of = r.s.slice(); }
       const by = it.kind === 'routine' ? mins(it.by) : null, at = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
       if(by !== null) at.setHours(Math.floor(by / 60), by % 60 + (how === 'late' ? 1 : 0), 0, 0);
       r.done = at.toISOString(); r.ok = new Date().toISOString(); r.fix = r.ok;
