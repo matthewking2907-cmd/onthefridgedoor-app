@@ -34,6 +34,7 @@
 <tr><td>Nudges (short messages a parent sends to a family member’s device or the family’s shared screens), whether one was marked urgent, and the replies (“OK”, “On my way”, “Got it”) with the replying device’s name</td><td>To deliver them, send an urgent one again until someone taps “Got it”, and show the sender who has seen it</td><td>7 days</td></tr>
 <tr><td>A record of which reminders were sent</td><td>So nobody gets the same reminder twice</td><td>3 days</td></tr>
 <tr><td>Links to calendars you connect (Google, Outlook or iCloud)</td><td>So the app can show them. Only the parent who added a link can see it</td><td>Until it is removed</td></tr>
+<tr><td>If you connect Google Calendar by signing in with Google: which Google account it is (its email address, shown only to you), the access Google gives our server to read the calendars you tick (kept encrypted), and which calendars you ticked</td><td>So the app and reminders can show those calendars without a link (see <a href="#google">Google Calendar</a> below)</td><td>Until you disconnect it, in the app or in your Google Account, or delete your account</td></tr>
 <tr><td>If you use the AI helpers: the date you agreed to how they work, and a line for each use (which helper, when, which AI model and how long the question and answer were, never the words or pictures)</td><td>To ask before anything is sent, keep a fair daily limit for each household, and see what the helpers cost us</td><td>The agreement until you withdraw it or delete your account; each use 90 days</td></tr>
 </table></div>
 <p>Only members of your household can read your household’s data. Children don’t have accounts: parents set up the app and decide which devices it’s on.</p>
@@ -66,19 +67,29 @@
 <li><strong>Cloudflare</strong> runs our domain’s address book (DNS).</li>
 <li><strong>Google Play</strong>, if you install the Android app from it: Google handles the download and updates under its own privacy policy. The Android app is the same app as the website and sends us nothing extra.</li>
 <li><strong>Notification services</strong> from Google, Apple, Microsoft or Mozilla deliver reminders to your device. They carry the reminder’s text, as with any app notification.</li>
-<li><strong>Google, Microsoft or Apple</strong>, if you connect one of their calendars: our server fetches the calendar from the link you give it, when the app shows it and, if reminders are on, about once an hour for them.</li>
+<li><strong>Google, Microsoft or Apple</strong>, if you connect one of their calendars: our server fetches the calendar from the link you give it (or, for Google Calendar connected by signing in, reads the calendars you ticked through Google’s Calendar API), when the app shows it and, if reminders are on, about once an hour for them.</li>
 <li><strong>Anthropic</strong> (USA), if you use the AI helpers: it receives what you give them, as described in <a href="#ai">AI helpers</a>, deletes it within 30 days and doesn’t train on it.</li>
 </ul>
 <p>The app doesn’t load fonts, adverts or trackers from anyone else.</p>
 
 <h2>Why we can use your data (UK GDPR)</h2>
+<h2 id="google">Google Calendar</h2>
+<p>If a parent connects Google Calendar by signing in with Google (Settings › Reminders &amp; calendars › <em>Connect Google Calendar</em>), On the FridgeDoor asks Google for read-only access, and only:</p>
+<ul>
+<li><strong>The list of your calendars</strong> (their names and colours), so you can tick the ones to show.</li>
+<li><strong>The events in the calendars you tick</strong>: titles, times and places, from 45 days ago to about 16 months ahead.</li>
+</ul>
+<p>We use them only to show those calendars in your household’s app, in your colour, and, if reminders are on, to send reminders for them. Other members of your household see them, as with a linked calendar; with <em>Busy only</em> they see the times as “Busy” and never the titles or places. We never change or add anything in your Google Calendar, never use it for advertising or to train AI, never send it to our AI helpers, and never sell it or pass it to anyone else.</p>
+<p>The access Google gives us is kept encrypted on our server in London and never stored on your devices. Your devices keep their own copy of the events to show them, and our server keeps the next two weeks for reminders, as for any connected calendar. To stop, tap <em>Disconnect this Google account</em> in the app, or remove On the FridgeDoor at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>; its calendars then leave the app.</p>
+<p>On the FridgeDoor’s use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
 <p>We use your data to provide the service you’ve asked for: our lawful basis is <em>contract</em> for parents who sign in, and <em>legitimate interests</em> for the family details parents choose to add, which are only used to make the app work for that family. For food needs and allergies, which are health information, it’s your <em>explicit consent</em>, given in the app before anything is saved; you can withdraw it at any time by deleting them. For the AI helpers it’s your <em>consent</em>, given in the app before anything is sent; you can withdraw it at any time in Settings › Features.</p>
 
 <h2>Your choices and rights</h2>
 <ul>
 <li><strong>See or take a copy:</strong> Settings › Backup › Export backup saves everything the app holds for your household as a file.</li>
 <li><strong>Correct:</strong> change anything in the app at any time.</li>
-<li><strong>Delete:</strong> Settings › Sync across devices › More › <em>Delete my account</em> removes your sign-in, your device’s reminders, your calendar links and your AI helpers agreement and uses. If you’re the last parent in the household, all of its shared data goes too. Encrypted backups older than the deletion expire within 90 days. <em>Start again</em> in Settings clears a device.</li>
+<li><strong>Delete:</strong> Settings › Sync across devices › More › <em>Delete my account</em> removes your sign-in, your device’s reminders, your calendar links and any Google Calendar connection (also cancelled at Google), and your AI helpers agreement and uses. If you’re the last parent in the household, all of its shared data goes too. Encrypted backups older than the deletion expire within 90 days. <em>Start again</em> in Settings clears a device.</li>
 <li><strong>Ask us:</strong> email <a href="mailto:hello@onthefridgedoor.com">hello@onthefridgedoor.com</a> for anything else, including a copy of what we hold.</li>
 <li><strong>Complain:</strong> you can contact the Information Commissioner’s Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</li>
 </ul>

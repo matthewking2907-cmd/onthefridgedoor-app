@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6C4F8A">
+<title>Google Calendar · On the FridgeDoor</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  /* Google sends a parent back here after they sign in to connect their calendar (specs/google-calendar-sign-in.md).
+     The page hands the one-off code to our server and says what happened; nothing is kept in this browser.
+     make_site.py fills in the server address and the public key. */
+  :root { --ink:#2a2233; --muted:#6b6275; --accent:#6C4F8A; --bg:#faf7fc; --card:#fff; --line:#e6dfee; --bad:#b3402a; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#f1ecf6; --muted:#b6abc2; --accent:#c9b8ff; --bg:#1b1720; --card:#262030; --line:#3a3146; --bad:#ff8a73; } }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; background:var(--bg); color:var(--ink);
+    font:17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .box { width:100%; max-width:420px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:28px 22px; text-align:center; }
+  .big { font-size:44px; line-height:1; margin-bottom:12px; }
+  h1 { font-size:1.3rem; margin:0 0 8px; }
+  p { margin:0 0 16px; color:var(--muted); }
+  .err { color:var(--bad); }
+  a.btn { display:inline-block; padding:12px 22px; border-radius:14px; background:var(--accent); color:#fff; font-weight:700; text-decoration:none; }
+  @media (prefers-color-scheme: dark) { a.btn { color:#1b1720; } }
+</style>
+</head>
+<body>
+<main class="box" id="box" aria-live="polite">
+  <div class="big">📅</div>
+  <h1 id="title">Connecting your Google Calendar…</h1>
+  <p id="msg">One moment.</p>
+  <a class="btn" id="back" href="./?gcal=done" hidden>Back to FridgeDoor</a>
+</main>
+<script>
+(function(){
+  var FN = 'https://ieueppluoprvlugmnmhw.supabase.co/functions/v1/send-reminders', KEY = 'sb_publishable_9X_ljuZhTfZ7zJ0jYC55kA_POjR3E0Q';
+  var q = new URLSearchParams(location.search), code = q.get('code'), state = q.get('state'), err = q.get('error');
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}   // the code is used once: keep it out of history
+  var title = document.getElementById('title'), msg = document.getElementById('msg'), back = document.getElementById('back');
+  function show(ok, t, m){ title.textContent = t; msg.textContent = m; msg.className = ok ? '' : 'err'; back.hidden = false; document.querySelector('.big').textContent = ok ? '✅' : '⚠️'; }
+  if (err || !code || !state) {
+    show(false, 'Not connected', err === 'access_denied' ? 'You didn’t allow FridgeDoor to see your calendars, so nothing was connected. You can try again any time.' : 'Something went wrong on Google’s page. Go back to FridgeDoor and try again.');
+    return;
+  }
+  fetch(FN, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:KEY, Authorization:'Bearer ' + KEY }, body:JSON.stringify({ action:'gcalCallback', code:code, state:state }) })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok:r.ok, j:j }; }); })
+    .then(function(x){
+      if (x.ok && x.j.ok) show(true, 'Google Calendar connected', 'Go back to FridgeDoor and tick the calendars you’d like to see. Nothing in your Google Calendar changes.');
+      else show(false, 'Not connected', (x.j && x.j.error) || 'Something went wrong. Go back to FridgeDoor and try again.');
+    })
+    .catch(function(){ show(false, 'Not connected', 'You seem to be offline. Go back to FridgeDoor and try again when you’re connected.'); });
+})();
+</script>
+</body>
+</html>

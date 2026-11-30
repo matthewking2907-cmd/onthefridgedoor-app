@@ -2090,6 +2090,19 @@ body.kid-locked .cassignee{pointer-events:none;}
 .fhc-sub{ font-size:0.8rem; color:var(--muted,#777); margin-top:2px; }
 .fhc-btns{ display:flex; gap:6px; flex-wrap:wrap; }
 .fhc-add{ display:flex; flex-direction:column; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid var(--panel-line,#ddd); }
+.fhc-google{ display:flex; flex-direction:column; gap:6px; margin-top:14px; padding-top:12px; border-top:1px solid var(--panel-line,#ddd); }
+.fhc-google .ob-row{ flex-wrap:wrap; gap:8px; }
+.fhc-err{ color:var(--brick-strong,#b3402a); }
+.fhcg-acct{ display:flex; flex-direction:column; gap:6px; padding:10px 0 14px; border-bottom:1px solid var(--panel-line,#ddd); }
+.fhcg-cal{ padding:4px 0; }
+.fhcg-tick{ display:flex; align-items:center; gap:10px; min-height:40px; cursor:pointer; }
+.fhcg-tick input{ width:22px; height:22px; flex:0 0 auto; margin:0; }
+.fhcg-dot{ width:12px; height:12px; border-radius:50%; flex:0 0 auto; background:var(--accent,#6C4F8A); }
+.fhcg-name{ min-width:0; overflow-wrap:anywhere; font-weight:600; }
+.fhcg-opts{ display:flex; flex-direction:column; gap:8px; margin:4px 0 8px 32px; }
+.fhcg-opts:empty{ display:none; }
+.fhcg-off{ align-self:flex-start; margin-top:6px; }
+.fhcg-msg{ margin-top:6px; }
 .fhc-help{ margin-top:12px; font-size:0.9rem; }
 .fhc-help summary{ cursor:pointer; font-weight:700; color:var(--accent,#6C4F8A); }
 .fhc-help ol{ padding-left:20px; line-height:1.5; }
@@ -13521,6 +13534,14 @@ const FHCal = (function(){
   function ready(){ try{ const s = FHSync.summary(); return s.mode === 'ok' && !!s.household; }catch(e){ return false; } }
   async function loadFeeds(){ const r = await FHSync.rpc('list_feeds'); cache.feeds = Array.isArray(r) ? r : []; persist(); }
   async function fetchOne(f){
+    if(f.kind === 'google'){   // connected by signing in: the server reads it from Google with the parent's token
+      let r;
+      try{ r = await gfn({ action:'gcalEvents', feed:f.id }); }
+      catch(e){ if(e.status === 409) e.message = RECON; throw e; }
+      const occ = Array.isArray(r && r.occ) ? r.occ : [];
+      cache.data[f.id] = { at:Date.now(), n:occ.length, occ:occ, err:'' };
+      return;
+    }
     const text = await FHSync.rpc('fetch_feed', { p_id:f.id });
     const occ = parseWindow(typeof text === 'string' ? text : '');
     cache.data[f.id] = { at:Date.now(), n:occ.length, occ:occ, err:'' };
@@ -13587,17 +13608,35 @@ const FHCal = (function(){
       if(lastErr) box.appendChild(h('p', { class:'ob-hint', style:'color:var(--brick-strong,#b3402a)', text:lastErr }));
       cache.feeds.forEach(function(f){
         const d = cache.data[f.id] || {}, p = personOf(f.who), col = p && p.hue != null ? 'hsl(' + p.hue + ',55%,48%)' : 'var(--accent,#6C4F8A)';
-        const status = d.err ? d.err : (d.at ? d.n + ' events in range · updated ' + fhAgo(d.at) : (busy ? 'Loading…' : 'Not loaded yet'));
+        const status = (f.kind === 'google' ? 'Google' + (f.mine && f.account ? ' (' + f.account + ')' : '') + ' · ' : '') +
+          (d.err ? d.err : (d.at ? d.n + ' events in range · updated ' + fhAgo(d.at) : (busy ? 'Loading…' : 'Not loaded yet')));
+        const recon = f.kind === 'google' && f.mine && (f.reconnect || d.err === RECON);
         const row = h('div', { class:'fhc-feed', style:'--ec:' + col },
           h('div', { class:'fhc-main' },
             h('div', { class:'fhc-name', text:(f.label || 'Calendar') + (p ? ' · ' + p.name : '') + (f.mine ? '' : ' (added by another parent)') }),
             h('div', { class:'fhc-sub', style:d.err ? 'color:var(--brick-strong,#b3402a)' : '', text:status }),
             f.busy_only ? h('div', { class:'fhc-sub', text:f.mine ? 'Family sees “Busy” only.' : 'Shows as “Busy” only.' }) : null),
           f.mine ? h('div', { class:'fhc-btns' },
+            recon ? h('button', { type:'button', class:'ob-btn', 'data-recon':f.id, text:'Sign in to Google again', onClick:function(){ googleStart().catch(function(e){ alert(e.message); }); } }) : null,
             h('button', { type:'button', class:'ob-btn ghost', text:f.busy_only ? 'Show titles' : 'Busy only', onClick:function(){ updateFeed(f.id, f.label, f.who, !f.busy_only).catch(function(e){ alert(e.message); }); } }),
             h('button', { type:'button', class:'ob-btn ghost', text:'Remove', onClick:function(){ if(confirm('Remove “' + (f.label || 'this calendar') + '”? Your original calendar is not changed.')) removeFeed(f.id).catch(function(e){ alert(e.message); }); } })) : null);
         box.appendChild(row);
       });
+      if(grownUp()){
+        const mineG = cache.feeds.filter(function(f){ return f.kind === 'google' && f.mine; });
+        const gmsg = h('p', { class:'ob-hint fhc-gmsg' });
+        box.appendChild(h('div', { class:'fhc-google', id:'fhcGoogle' },
+          h('div', { class:'fhm-sub', text:'Google Calendar' }),
+          h('p', { class:'ob-hint', text:mineG.length ? 'Connected. Choose which of your Google calendars show, or disconnect, in Your Google calendars.'
+            : 'Sign in with Google and tick the calendars to show. FridgeDoor only reads them: nothing changes in your Google Calendar.' }),
+          h('div', { class:'ob-row' },
+            h('button', { type:'button', class:mineG.length ? 'ob-btn ghost' : 'ob-btn', id:'fhcGoogleGo', text:mineG.length ? 'Connect another Google account' : 'Connect Google Calendar', onClick:function(e){
+              const b = e.currentTarget; b.disabled = true; gmsg.textContent = 'Opening Google…';
+              googleStart().catch(function(err){ b.disabled = false; gmsg.textContent = err.offline ? 'You are offline.' : (err.message || 'Couldn’t start Google sign-in.'); });
+            } }),
+            mineG.length ? h('button', { type:'button', class:'ob-btn', id:'fhcGoogleManage', text:'Your Google calendars', onClick:chooser }) : null),
+          gmsg));
+      }
       const parents = (function(){ try{ return JSON.parse(fhRawGet('chore-chart-people-v1') || '[]').filter(function(x){ return x.name; }); }catch(e){ return []; } })();
       const who = h('select', { class:'ob-input' }); parents.forEach(function(x){ who.appendChild(h('option', { value:x.id, text:x.name })); });
       const par = parents.find(function(x){ return x.role === 'parent'; }); if(par) who.value = par.id;
@@ -13613,7 +13652,8 @@ const FHCal = (function(){
           .catch(function(e){ addBtn.disabled = false; msg.style.color = 'var(--brick-strong,#b3402a)'; msg.textContent = e.offline ? 'You are offline.' : (e.message || 'Could not add that calendar'); });
       } });
       box.appendChild(h('div', { class:'fhc-add' },
-        h('div', { class:'fhm-sub', text:'Add a calendar' }),
+        h('div', { class:'fhm-sub', text:grownUp() ? 'Or add a calendar by its link' : 'Add a calendar' }),
+        grownUp() ? h('p', { class:'ob-hint', text:'For iCloud and Outlook, or Google without signing in.' }) : null,
         h('label', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Whose calendar' }), who),
         label, link,
         h('label', { class:'fhe-check' }, bz, h('span', { text:'Only show “Busy” to the family (hide titles)' })),
@@ -13656,9 +13696,112 @@ const FHCal = (function(){
     return h('div', { class:'fhc-help', id:'fhcHelp' },
       h('p', { class:'fhm-sub', text:'How do I get the link?' }),
       part('icloud', 'iPhone or iPad (iCloud calendar)', 'This one works on the phone itself.', null, ios),
-      part('google', 'Google Calendar', 'Easiest on a computer: the Google Calendar app doesn’t show this link. Email yourself the steps and do it next time you’re at one.', 'google', false),
+      part('google', 'Google Calendar', 'Easiest: Connect Google Calendar above, on your phone. For the link instead, use a computer: the Google Calendar app doesn’t show it. Email yourself the steps and do it next time you’re at one.', 'google', false),
       part('outlook', 'Outlook or Hotmail', 'Also easiest on a computer.', 'outlook', false),
       h('p', { class:'ob-hint', text:'Anyone with the link can see that calendar, so only paste it here. Some work or school Google accounts have the link switched off by the company; if you can’t see it, that’s why.' }));
+  }
+
+  /* ---------- Google Calendar by signing in (specs/google-calendar-sign-in.md) ----------
+     Connect opens Google's page; Google sends the parent to connected.html, which hands the code to the server and
+     links back here with ?gcal=done. Coming back (that link, or the app returning to the front on an iPhone, where the
+     sign-in finishes in Safari) opens the list of their Google calendars to tick. Tokens never reach a device. */
+  const GPEND = 'family-hub-gcal-pending';   // per device: a Google sign-in was started here (when, ms)
+  const RECON = 'Google needs you to sign in again';
+  function gfn(body){ return FHSync.fn('send-reminders', body); }
+  let go = function(url){ location.href = url; };
+  function grownUp(){ try{ if(FHSync.isDevice()) return false; }catch(e){} return !child() && !locked(); }
+  async function googleStart(){
+    const r = await gfn({ action:'gcalStart' });
+    if(!r || !r.url) throw new Error('Couldn’t start Google sign-in. Try again.');
+    fhRawSet(GPEND, String(Date.now()));
+    go(r.url);
+  }
+  function googleBack(){
+    const flag = /[?&]gcal=done\b/.test(location.search);
+    if(flag){ try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){} }
+    const at = +(fhRawGet(GPEND) || 0);
+    if(!flag && !(at && Date.now() - at < 20 * 60000)) return;
+    if(!ready() || !grownUp()) return;
+    fhRawSet(GPEND, '');
+    chooser();
+  }
+  function people(){ try{ return JSON.parse(fhRawGet('chore-chart-people-v1') || '[]').filter(function(x){ return x.name; }); }catch(e){ return []; } }
+  function me(){
+    const ps = people(); let id = ''; try{ id = FHPush.prefs().person; }catch(e){}
+    const p = ps.find(function(x){ return x.id === id && x.role === 'parent'; }) || ps.find(function(x){ return x.role === 'parent'; });
+    return p ? p.id : '';
+  }
+  async function chooser(){
+    if(document.getElementById('fhcgSheet')) return;
+    const close = function(){ const x = document.getElementById('fhcgSheet'); if(x) x.remove(); try{ refreshCurrentPage(); }catch(e){} };
+    const body = h('div', { class:'fhe-form fhcg-body' }, h('p', { class:'ob-hint', text:'Getting your Google calendars…' }));
+    const m = h('div', { id:'fhcgSheet', class:'fhm-back', onClick:function(e){ if(e.target === m) close(); } },
+      h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':'Your Google calendars' },
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:'📅 Your Google calendars' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
+        body));
+    document.body.appendChild(m);
+    let r;
+    try{ r = await gfn({ action:'gcalCalendars' }); }
+    catch(e){ body.innerHTML = ''; body.appendChild(h('p', { class:'ob-hint fhc-err', text:e.offline ? 'You are offline. Try again when you’re connected.' : (e.message || 'Couldn’t reach Google.') })); return; }
+    const accts = (r && r.accounts) || [], ps = people(), mine = me(), picks = {};
+    body.innerHTML = '';
+    if(!accts.length){
+      body.appendChild(h('p', { class:'ob-hint', text:'No Google account is connected yet.' }));
+      body.appendChild(h('button', { type:'button', class:'btn', id:'fhcgConnect', text:'Connect Google Calendar', onClick:function(){ googleStart().catch(function(e){ alert(e.message); }); } }));
+      return;
+    }
+    accts.forEach(function(a){
+      const sec = h('div', { class:'fhcg-acct', 'data-account':a.id });
+      sec.appendChild(h('div', { class:'fhm-sub', text:'Google' + (a.account ? ' · ' + a.account : '') }));
+      if(a.reconnect){
+        sec.appendChild(h('p', { class:'ob-hint fhc-err', text:'Google stopped letting FridgeDoor read this account (it was removed in your Google settings, or the password changed). Sign in again to carry on.' }));
+        sec.appendChild(h('button', { type:'button', class:'btn small', 'data-recon':a.id, text:'Sign in to Google again', onClick:function(){ googleStart().catch(function(e){ alert(e.message); }); } }));
+      } else {
+        const fresh = !a.calendars.some(function(c){ return c.feed; });   // just connected: the main calendar starts ticked
+        a.calendars.forEach(function(c){
+          const pick = picks[a.id + '|' + c.id] = { account:a.id, gcal_id:c.id, on:!!c.feed || (fresh && c.primary),
+            label:(c.feed && c.feed.label) || c.name, who:c.feed ? c.feed.who : mine, busy_only:!!(c.feed && c.feed.busy_only) };
+          const opts = h('div', { class:'fhcg-opts' });
+          const drawOpts = function(){
+            opts.innerHTML = ''; if(!pick.on) return;
+            const who = h('select', { class:'ob-input', 'aria-label':'Whose calendar is ' + c.name, onChange:function(e){ pick.who = e.target.value; } });
+            who.appendChild(h('option', { value:'', text:'The whole family' }));
+            ps.forEach(function(x){ who.appendChild(h('option', { value:x.id, text:x.name })); }); who.value = pick.who;
+            opts.appendChild(h('label', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Whose' }), who));
+            opts.appendChild(h('label', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Name' }),
+              h('input', { class:'ob-input', type:'text', maxlength:'40', value:pick.label, 'aria-label':'Name for ' + c.name, onInput:function(e){ pick.label = e.target.value; } })));
+            opts.appendChild(h('label', { class:'fhe-check' }, h('input', { type:'checkbox', checked:pick.busy_only, onChange:function(e){ pick.busy_only = e.target.checked; } }),
+              h('span', { text:'Only show “Busy” to the family (hide titles)' })));
+          };
+          const tick = h('input', { type:'checkbox', checked:pick.on, 'data-gcal':c.id, onChange:function(e){ pick.on = e.target.checked; drawOpts(); } });
+          sec.appendChild(h('div', { class:'fhcg-cal' },
+            h('label', { class:'fhcg-tick' }, tick, h('span', { class:'fhcg-dot', style:c.color ? 'background:' + c.color : '' }), h('span', { class:'fhcg-name', text:c.name + (c.primary ? ' (main)' : '') })),
+            opts));
+          drawOpts();
+        });
+      }
+      sec.appendChild(h('button', { type:'button', class:'ob-btn ghost fhcg-off', 'data-off':a.id, text:'Disconnect this Google account', onClick:function(){
+        if(!confirm('Disconnect ' + (a.account || 'this Google account') + '? Its calendars leave FridgeDoor, and FridgeDoor can’t read it any more. Nothing changes in your Google Calendar.')) return;
+        gfn({ action:'gcalDisconnect', account:a.id }).then(function(){ return refresh(true); }).then(close).catch(function(e){ alert(e.message || 'Couldn’t disconnect.'); });
+      } }));
+      body.appendChild(sec);
+    });
+    const msg = h('p', { class:'ob-hint fhcg-msg' });
+    const save = h('button', { type:'button', class:'btn', id:'fhcgSave', text:'Save', onClick:async function(){
+      save.disabled = true; msg.textContent = 'Saving…';
+      try{
+        for(const a of accts){
+          if(a.reconnect) continue;
+          const chosen = Object.keys(picks).map(function(k){ return picks[k]; }).filter(function(x){ return x.account === a.id && x.on; })
+            .map(function(x){ return { gcal_id:x.gcal_id, label:String(x.label || '').trim(), who:x.who, busy_only:x.busy_only }; });
+          await gfn({ action:'gcalChoose', account:a.id, chosen:chosen });
+        }
+        await refresh(true); close();
+      }catch(e){ save.disabled = false; msg.className = 'ob-hint fhcg-msg fhc-err'; msg.textContent = e.offline ? 'You are offline.' : (e.message || 'Couldn’t save that.'); }
+    } });
+    body.appendChild(h('div', { class:'fhe-actions' }, save));
+    body.appendChild(msg);
+    body.appendChild(h('p', { class:'ob-hint', text:'FridgeDoor reads the calendars you tick (titles, times and places) to show them here and for reminders. It never changes them.' }));
   }
 
   /* ---------- prompts: a Today card and the all-set screen ---------- */
@@ -13714,9 +13857,14 @@ const FHCal = (function(){
     setInterval(function(){ if(document.visibilityState === 'visible') refresh(false); }, REFRESH_MS);
     document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') refresh(false); });
     try{ FHSync.onChange(function(){ if(!ready() && (cache.feeds.length)){ clear(); } else if(ready()) refresh(false); }); }catch(e){}
+    setTimeout(googleBack, 1200);   // back from Google's sign-in
+    document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') setTimeout(googleBack, 400); });
   }
   function feeds(){ return cache.feeds.slice(); }
-  return { feeds:feeds, init:init, card:card, help:help, needsCard:needsCard, todayCard:todayCard, openSheet:openSheet, forDay:forDay, refresh:refresh, clear:clear, onChange:onChange, parseICS:FHICS.parseICS, parseWindow:parseWindow, occurrences:FHICS.occurrences, _wallToMs:FHICS.wallToMs, _set:function(f, d){ cache = { feeds:f, data:d }; } };
+  /* when this device last read each calendar (ms), for the reminders schedule: the server keeps a calendar's copy
+     read more recently than its own */
+  function readTimes(){ const o = {}; Object.keys(cache.data || {}).forEach(function(id){ const d = cache.data[id]; if(d && d.at && !d.err) o[id] = d.at; }); return o; }
+  return { readTimes:readTimes, googleStart:googleStart, googleBack:googleBack, chooser:chooser, _go:function(f){ go = f; }, feeds:feeds, init:init, card:card, help:help, needsCard:needsCard, todayCard:todayCard, openSheet:openSheet, forDay:forDay, refresh:refresh, clear:clear, onChange:onChange, parseICS:FHICS.parseICS, parseWindow:parseWindow, occurrences:FHICS.occurrences, _wallToMs:FHICS.wallToMs, _set:function(f, d){ cache = { feeds:f, data:d }; } };
 })();
 
 /* Shared family events: appointments, school dates, birthdays, who's working late.
@@ -20500,6 +20648,8 @@ const FHSync = (function(){
   }
   /* removes the sign-in and, if this was the last parent, the household's shared copy (sync/supabase_hardening.sql) */
   async function deleteAccount(){
+    // Google Calendar access is revoked at Google first (the account's rows go with the sign-in anyway)
+    try{ await fn('send-reminders', { action:'gcalDisconnect', account:'*' }); }catch(e){}
     await rpc('delete_my_account');
     try{ if(typeof FHPush !== 'undefined' && FHPush.disable) await FHPush.disable(); }catch(e){}
     disconnect();
@@ -21057,6 +21207,8 @@ const FHPush = (function(){
         }
       }
     }catch(e){}
+    // when this device read each connected calendar: the server uses its own reading only when it's newer (calMerge)
+    try{ if(typeof FHCal !== 'undefined'){ const at = FHCal.readTimes(); if(Object.keys(at).length) items.push({ k:'calAt', key:'calAt', at:at }); } }catch(e){}
     return items;
   }
   /* week by week: the shop week's nights with no dinner yet (the other ways leave nights empty on purpose) */
@@ -21075,7 +21227,7 @@ const FHPush = (function(){
   /* upload when it changed, or every 6 hours so the 14-day window keeps rolling forward */
   async function upload(force){
     if(!synced()) return false;
-    const items = buildSchedule(), json = JSON.stringify(items);
+    const items = buildSchedule(), json = JSON.stringify(items.filter(function(i){ return i.k !== 'calAt'; }));   // a calendar read again with nothing new isn't a change
     let last = null; try{ last = JSON.parse(fhRawGet(HASH_KEY) || 'null'); }catch(e){}
     const h = hash(json);
     if(!force && last && last.h === h && Date.now() - last.at < 6 * 3600000) return false;
@@ -21327,6 +21479,7 @@ const FHPush = (function(){
     setTimeout(function(){ upload(false); }, 8000);
     setInterval(function(){ upload(false); }, 30 * 60000);
     try{ FHSync.onChange(soon); }catch(e){}
+    try{ FHCal.onChange(soon); }catch(e){}   // a calendar just read: its events go up soon, not at the next half hour
   }
   function available(){ return !!vapid() && synced(); }
   return { available:available, house:house, setHouse:setHouse, houseCard:houseCard, nudgeTo:nudgeTo, savePrefs:savePrefs, buildSchedule:buildSchedule, upload:upload, soon:soon, settingsCard:settingsCard, prefs:prefs, init:init, canNudge:canNudge, openNudge:openNudge, showIncoming:showIncoming, quick:quick, disable:disable, DEFAULTS:DEFAULTS };
