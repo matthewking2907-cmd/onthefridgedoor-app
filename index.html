@@ -13289,17 +13289,17 @@ const FHBins = (function(){
   return { KEY, get, set, forDate, title, event, settingsCard };
 })();
 
-/* Imported calendars (Google / Outlook / iCloud "secret iCal link"). Read-only.
-   The link is stored privately on the server; the server fetches the file for household members.
-   We parse it here, expand repeats, and cache the result on this device (never synced, never in backups). */
-const FHCal = (function(){
-  const CK = 'fhcal:cache', DAY = 86400000, WIN_BACK = 45, WIN_FWD = 500, REFRESH_MS = 15 * 60 * 1000;
-  let cache = { feeds:[], data:{} }, busy = false, lastErr = '', listeners = [];
-  try{ const v = JSON.parse(localStorage.getItem(CK) || 'null'); if(v && v.feeds && v.data) cache = v; }catch(e){}
-  function persist(){ try{ localStorage.setItem(CK, JSON.stringify(cache)); }catch(e){} }
-  function emit(){ listeners.forEach(function(f){ try{ f(); }catch(e){} }); }
-  function onChange(f){ listeners.push(f); }
-  function clear(){ cache = { feeds:[], data:{} }; try{ localStorage.removeItem(CK); }catch(e){} emit(); }
+/* ==================== CALENDAR FILES (ICS): one reader for the app and the server ====================
+   Reads a Google / Outlook / iCloud calendar file and lists its events in a window of time, repeats expanded.
+   Plain JS, no page: the app uses it through FHCal (ob_cal.js), and build.py copies this file into the reminders
+   function (supabase/functions/send-reminders/index.ts, the "ics reader" section), which reads households' calendars
+   itself for reminders. tests/t_calserver.js checks the two copies are the same: edit this file, not the copy.
+   An occurrence is { a:1, sd, ed, t, l } (all day: day numbers, ed not included) or { a:0, s, e, t, l } (ms). */
+const FHICS = (function(){
+  const DAY = 86400000;
+  // a time with no zone ("floating"): this device's own time, or on the server the household's zone (setLocalTz)
+  let localTz = '';
+  function setLocalTz(tz){ localTz = tz || ''; }
   function dayNum(y, m, d){ return Math.round(Date.UTC(y, m, d) / DAY); }
   function numToYMD(n){ const t = new Date(n * DAY); return [t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()]; }
 
@@ -13314,16 +13314,17 @@ const FHCal = (function(){
     const p = {}; dtf(tz).formatToParts(new Date(ms)).forEach(function(x){ p[x.type] = x.value; });
     return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
   }
-  // wall-clock time in a zone -> real instant (ms). Unknown zone: treat as this device's local time.
+  function zoned(y, mo, d, h, mi, tz){
+    const guess = Date.UTC(y, mo, d, h, mi);
+    let ms = guess - offsetAt(guess, tz);
+    ms = guess - offsetAt(ms, tz);
+    return ms;
+  }
+  // wall-clock time in a zone -> real instant (ms). Unknown zone: this device's local time (or the household's, on the server).
   function wallToMs(y, mo, d, h, mi, tz){
-    if(!tz) return new Date(y, mo, d, h, mi).getTime();
-    tz = WIN_TZ[tz] || tz;
-    try{
-      const guess = Date.UTC(y, mo, d, h, mi);
-      let ms = guess - offsetAt(guess, tz);
-      ms = guess - offsetAt(ms, tz);
-      return ms;
-    }catch(e){ return new Date(y, mo, d, h, mi).getTime(); }
+    if(tz){ try{ return zoned(y, mo, d, h, mi, WIN_TZ[tz] || tz); }catch(e){} }
+    if(localTz){ try{ return zoned(y, mo, d, h, mi, localTz); }catch(e){} }
+    return new Date(y, mo, d, h, mi).getTime();
   }
 
   /* ---------- ICS parsing ---------- */
@@ -13478,10 +13479,28 @@ const FHCal = (function(){
     out.sort(function(a, c){ return (a.a ? a.sd * DAY : a.s) - (c.a ? c.sd * DAY : c.s); });
     return out.slice(0, 4000);
   }
-  function parseWindow(text){
-    const now = Date.now();
-    return occurrences(parseICS(text), now - WIN_BACK * DAY, now + WIN_FWD * DAY);
+  // the events from `back` days ago to `fwd` days ahead
+  function parseWindow(text, back, fwd, now){
+    now = now || Date.now();
+    return occurrences(parseICS(text), now - back * DAY, now + fwd * DAY);
   }
+  return { DAY:DAY, dayNum:dayNum, numToYMD:numToYMD, offsetAt:offsetAt, wallToMs:wallToMs, setLocalTz:setLocalTz, parseICS:parseICS, parseRule:parseRule, expandDays:expandDays, occurrences:occurrences, parseWindow:parseWindow };
+})();
+
+/* Imported calendars (Google / Outlook / iCloud "secret iCal link"). Read-only.
+   The link is stored privately on the server; the server fetches the file for household members.
+   We parse it here, expand repeats, and cache the result on this device (never synced, never in backups). */
+const FHCal = (function(){
+  const CK = 'fhcal:cache', DAY = 86400000, WIN_BACK = 45, WIN_FWD = 500, REFRESH_MS = 15 * 60 * 1000;
+  let cache = { feeds:[], data:{} }, busy = false, lastErr = '', listeners = [];
+  try{ const v = JSON.parse(localStorage.getItem(CK) || 'null'); if(v && v.feeds && v.data) cache = v; }catch(e){}
+  function persist(){ try{ localStorage.setItem(CK, JSON.stringify(cache)); }catch(e){} }
+  function emit(){ listeners.forEach(function(f){ try{ f(); }catch(e){} }); }
+  function onChange(f){ listeners.push(f); }
+  function clear(){ cache = { feeds:[], data:{} }; try{ localStorage.removeItem(CK); }catch(e){} emit(); }
+  /* reading the calendar files: fh_ics.js (shared with the reminders function on the server) */
+  const dayNum = FHICS.dayNum;
+  function parseWindow(text){ return FHICS.parseWindow(text, WIN_BACK, WIN_FWD); }
 
   /* ---------- server ---------- */
   function ready(){ try{ const s = FHSync.summary(); return s.mode === 'ok' && !!s.household; }catch(e){ return false; } }
@@ -13682,7 +13701,7 @@ const FHCal = (function(){
     try{ FHSync.onChange(function(){ if(!ready() && (cache.feeds.length)){ clear(); } else if(ready()) refresh(false); }); }catch(e){}
   }
   function feeds(){ return cache.feeds.slice(); }
-  return { feeds:feeds, init:init, card:card, help:help, needsCard:needsCard, todayCard:todayCard, openSheet:openSheet, forDay:forDay, refresh:refresh, clear:clear, onChange:onChange, parseICS:parseICS, parseWindow:parseWindow, occurrences:occurrences, _wallToMs:wallToMs, _set:function(f, d){ cache = { feeds:f, data:d }; } };
+  return { feeds:feeds, init:init, card:card, help:help, needsCard:needsCard, todayCard:todayCard, openSheet:openSheet, forDay:forDay, refresh:refresh, clear:clear, onChange:onChange, parseICS:FHICS.parseICS, parseWindow:parseWindow, occurrences:FHICS.occurrences, _wallToMs:FHICS.wallToMs, _set:function(f, d){ cache = { feeds:f, data:d }; } };
 })();
 
 /* Shared family events: appointments, school dates, birthdays, who's working late.
@@ -20780,7 +20799,8 @@ window.addEventListener('hashchange', fhCheckInviteLink);
    morning summary, evening heads-up, whose reminders). Connected Google/Outlook/iCloud calendars are included from this
    device's copy: timed events as reminders to the calendar's person ("Busy" for busy-only calendars), all-day ones in the
    morning summary; a shared device gets them in the morning summary only, and each device can switch a calendar off
-   (prefs.calOff). The household switches (synced family-hub-push-house-v1, both on unless switched off) send parents
+   (prefs.calOff). The server also reads the calendars itself about once an hour (send-reminders, push_cal) and its copy
+   replaces this one for those calendars, so they don't wait for someone to open the app. The household switches (synced family-hub-push-house-v1, both on unless switched off) send parents
    each other's and the children's reminders, by widening `who` here, so the server needs nothing new. An event's
    `extra` reminders (minutes before, or 'eve' for the evening before) add to each device's own lead.
    Server setup: sync/PUSH_SETUP.md. */
@@ -21012,7 +21032,7 @@ const FHPush = (function(){
         check('evening', 'Evening heads-up at', time('eveningAt')),
         Feature.on('chores') ? choreBox : null, Feature.on('chores') ? freqs : null,
         (Feature.on('essentials') || Feature.on('meals')) ? check('shop', 'Shopping tomorrow, the evening before shop day: ' + [Feature.on('essentials') ? 'essentials running low' : '', Feature.on('meals') ? 'dinners not chosen yet' : ''].filter(Boolean).join(', ')) : null));
-      card.appendChild(h('p', { class:'ob-hint', text:'The evening heads-up covers tomorrow’s all-day plans, like bin day or a school trip. Reminders come from your household’s events and tasks, and connected calendars as of the last time someone opened the app (an event added in Google since then may be missed). They are sent through your phone or browser’s own notification service, encrypted so only this device can read them.' }));
+      card.appendChild(h('p', { class:'ob-hint', text:'The evening heads-up covers tomorrow’s all-day plans, like bin day or a school trip. Reminders come from your household’s events and tasks, and connected calendars, which our server checks about once an hour. They are sent through your phone or browser’s own notification service, encrypted so only this device can read them.' }));
       card.appendChild(h('button', { type:'button', class:'btn secondary', text:'Turn off on this device', onClick:function(){ disable().then(rerender); } }));
       card.appendChild(err);
     });
