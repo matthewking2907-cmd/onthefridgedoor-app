@@ -13619,7 +13619,12 @@ const FHCal = (function(){
           f.mine ? h('div', { class:'fhc-btns' },
             recon ? h('button', { type:'button', class:'ob-btn', 'data-recon':f.id, text:'Sign in to Google again', onClick:function(){ googleStart().catch(function(e){ alert(e.message); }); } }) : null,
             h('button', { type:'button', class:'ob-btn ghost', text:f.busy_only ? 'Show titles' : 'Busy only', onClick:function(){ updateFeed(f.id, f.label, f.who, !f.busy_only).catch(function(e){ alert(e.message); }); } }),
-            h('button', { type:'button', class:'ob-btn ghost', text:'Remove', onClick:function(){ if(confirm('Remove “' + (f.label || 'this calendar') + '”? Your original calendar is not changed.')) removeFeed(f.id).catch(function(e){ alert(e.message); }); } })) : null);
+            h('button', { type:'button', class:'ob-btn ghost', text:'Remove', onClick:function(){ if(confirm('Remove “' + (f.label || 'this calendar') + '”? Your original calendar is not changed.')) removeFeed(f.id).catch(function(e){ alert(e.message); }); } }))
+          // any grown-up can take a calendar off, whoever added it (an old sign-in, a partner's); changing it stays with them
+          : grownUp() ? h('div', { class:'fhc-btns' },
+            h('button', { type:'button', class:'ob-btn ghost', 'data-remove':f.id, text:'Remove', onClick:function(){
+              if(confirm('Remove “' + (f.label || 'this calendar') + '”? It was added from another sign-in, so it leaves FridgeDoor for everyone. The calendar itself is not changed.')) removeFeed(f.id).catch(function(e){ alert(e.message); });
+            } })) : null);
         box.appendChild(row);
       });
       if(grownUp()){
@@ -13731,6 +13736,12 @@ const FHCal = (function(){
     const p = ps.find(function(x){ return x.id === id && x.role === 'parent'; }) || ps.find(function(x){ return x.role === 'parent'; });
     return p ? p.id : '';
   }
+  /* Google names someone's main calendar after their email address: the family sees "Dad's calendar" instead */
+  function niceName(name, who, ps){
+    if(!/@/.test(name || '')) return name;
+    const p = (ps || []).find(function(x){ return x.id === who; });
+    return p ? p.name + '’s calendar' : 'Google calendar';
+  }
   async function chooser(){
     if(document.getElementById('fhcgSheet')) return;
     const close = function(){ const x = document.getElementById('fhcgSheet'); if(x) x.remove(); try{ refreshCurrentPage(); }catch(e){} };
@@ -13760,7 +13771,7 @@ const FHCal = (function(){
         const fresh = !a.calendars.some(function(c){ return c.feed; });   // just connected: the main calendar starts ticked
         a.calendars.forEach(function(c){
           const pick = picks[a.id + '|' + c.id] = { account:a.id, gcal_id:c.id, on:!!c.feed || (fresh && c.primary),
-            label:(c.feed && c.feed.label) || c.name, who:c.feed ? c.feed.who : mine, busy_only:!!(c.feed && c.feed.busy_only) };
+            label:(c.feed && c.feed.label) || niceName(c.name, mine, ps), who:c.feed ? c.feed.who : mine, busy_only:!!(c.feed && c.feed.busy_only) };
           const opts = h('div', { class:'fhcg-opts' });
           const drawOpts = function(){
             opts.innerHTML = ''; if(!pick.on) return;
