@@ -2383,7 +2383,7 @@ body.kid-locked #manageChores{ display:none !important; }
 .fho2 summary{ cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; gap:6px; align-items:baseline; }
 .fho2 summary::-webkit-details-marker{ display:none; }
 .fho2-body{ margin-top:10px; }
-.fho2-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin-bottom:8px; }
+.fho2-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:8px; margin-bottom:8px; }
 .fho2-stat{ border:1px solid var(--panel-line,#ddd); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:2px; }
 .fho2-stat b{ font-size:1.5rem; }
 .fho2-stat span{ font-size:0.85rem; }
@@ -2393,9 +2393,16 @@ body.kid-locked #manageChores{ display:none !important; }
 .fho2-track{ height:10px; background:var(--panel,#eee); border-radius:6px; overflow:hidden; }
 .fho2-fill{ display:block; height:100%; background:var(--accent,#6C4F8A); border-radius:6px; }
 .fho2-n{ text-align:right; font-weight:700; }
-.fho2-fb{ border-top:1px solid var(--panel-line,#eee); padding:6px 0; }
+.fho2-fb{ border-top:1px solid var(--panel-line,#eee); padding:2px 0; }
+.fho2-fb summary{ cursor:pointer; list-style:none; display:flex; flex-direction:column; gap:1px; padding:8px 26px 8px 0; position:relative; }
+.fho2-fb summary::-webkit-details-marker{ display:none; }
+.fho2-fb summary::after{ content:'▾'; position:absolute; right:4px; top:9px; color:var(--muted,#777); transition:transform .15s; }
+.fho2-fb[open] summary::after{ transform:rotate(180deg); }
+.fho2-fbt{ font-weight:700; overflow-wrap:anywhere; }
 .fho2-fb small{ color:var(--muted,#777); }
-.fho2-fb p{ margin:2px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.fho2-fb p{ margin:2px 0 8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.fho2-meta{ margin:0 0 8px; padding:8px; border-radius:8px; background:var(--panel,#f3f0f7); font:0.75rem/1.4 ui-monospace, Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted,#666); }
+.fho2-fb .btn{ margin-bottom:8px; }
 /* put a changed built-in meal back to the app's recipe (recipe viewer and meal library) */
 .fhr-ch-reset{ margin-top:8px; border:1px solid var(--accent,#6C4F8A); background:transparent; color:var(--accent,#6C4F8A); border-radius:999px; padding:6px 12px; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; }
 .fhr-ing-reset{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 10px; }
@@ -3447,6 +3454,34 @@ button.fhah-row{ cursor:pointer; }
 @media (min-width:620px){ .fhpet-kinds{ grid-template-columns:repeat(8, minmax(0, 1fr)); } }
 .fhpet-allow{ display:block; margin:2px 0 6px; font-size:13.5px; }
 .fhpet-kind small{ font-size:11.5px; overflow-wrap:anywhere; line-height:1.2; text-align:center; }
+
+/* ★ meal ratings (ob_ratings.js) */
+.fhrt{ margin:16px 0 8px; padding:12px 14px; border:1px solid var(--panel-line,#ddd); border-radius:14px; background:var(--white,#fff); display:flex; flex-direction:column; gap:8px; }
+.fhrt-q{ font-weight:700; }
+.fhrt-stars{ display:flex; align-items:center; gap:2px; flex-wrap:wrap; }
+.fhrt-star{ border:0; background:none; font-size:1.9rem; line-height:1; padding:4px 3px; min-width:40px; min-height:40px; cursor:pointer; color:#C9A227; }
+.fhrt-star:not(.on){ color:var(--muted,#999); }
+.fhrt-star:focus-visible{ outline:2px solid var(--accent,#6C4F8A); border-radius:8px; }
+.fhrt-word{ margin-left:8px; color:var(--muted,#777); }
+.fhrt-what{ margin:0; }
+.fhrt-note{ width:100%; box-sizing:border-box; border:1px solid var(--panel-line,#ddd); border-radius:10px; padding:8px; font:inherit; resize:vertical; }
+.fhrt-tell{ display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
+.fhrt-tell input{ margin-top:4px; width:18px; height:18px; flex:0 0 auto; }
+.fhrt-tell span{ display:flex; flex-direction:column; }
+.fhrt-tell small{ color:var(--muted,#777); }
+.fhrt-btns{ flex-wrap:wrap; gap:8px; }
+.fhrt-msg{ margin:0; }
+.fhrt-msg:empty{ display:none; }
+.fhrt-ro{ display:flex; align-items:baseline; gap:8px; }
+.fhrt-ro-s{ color:#C9A227; font-size:1.3rem; letter-spacing:2px; }
+.fhrt-note-ro{ margin:0; white-space:pre-wrap; color:var(--muted,#666); }
+.fhbk-stars{ color:#B08A12; letter-spacing:1px; }
+.fhm-stars{ font-size:.8rem; font-weight:700; color:#B08A12; margin-left:6px; white-space:nowrap; }
+.fhm-stars.low{ color:var(--muted,#999); font-weight:500; }
+
+.fho2-notes p{ margin:0 0 6px; }
+.fho2-notes b{ color:#B08A12; }
+.fho2-notes small{ color:var(--muted,#777); }
 
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
@@ -5685,6 +5720,8 @@ const FHRecipes = (function(){
     if(!r.long.length) right.appendChild(h('p', { class:'ob-hint', text:'No method saved yet.' + (locked() ? '' : ' Tap ✏️ Edit to add the steps.') }));
     right.appendChild(addHosts.bottom);
     if(meal.link) right.appendChild(h('p', {}, h('a', { class:'meal-link', href:meal.link, target:'_blank', rel:'noopener', text:'🔗 Your own recipe link' })));
+    // ★ How was it? (ob_ratings.js): the household's stars and a note, optionally sent to us for the app's meals
+    const rate = typeof FHRate !== 'undefined' ? FHRate.block(meal) : null; if(rate) right.appendChild(rate);
     // ✨ Adapt this recipe (owner's account only): slow cooker, air fryer, vegetarian… as a new recipe
     if(typeof FHAdapt !== 'undefined' && FHAdapt.available() && (meal.ingredients || []).length) right.appendChild(h('button', { type:'button', class:'fhr-adapt', id:'fhrAdapt', onClick:() => FHAdapt.open(meal.id, date) },
       h('b', { text:'✨ Adapt this recipe' }), h('small', { text:'Slow cooker, air fryer, vegetarian, quicker…' })));
@@ -5734,6 +5771,90 @@ const FHRecipes = (function(){
   return { versions, ingLines, changesFor, countName, plural, niceQty, get, recipeFor, total, hands, fmtMin, dietTags, passes, state, filterBar, mountFilter, activeCount, reset, timeSuffix, badges, cardBits, open, close, startTimer };
 })();
 FHLocale.applyRecipes();
+
+/* ==================== MEAL RATINGS: "How was it?" ====================
+   One rating per household per meal (synced brick-bites-meal-ratings-v1: { mealId:{ stars:1..5, note, at, sent? } }),
+   given under the method in the recipe viewer. 4 and 5 stars make Our favourites (Recipes filter, a chooser section);
+   1 and 2 stars keep a meal out of the plans the app makes (setup's plan and its starting pick) and out of
+   "Not had for a while". Never on a child's device or a locked screen (they see the household's stars read-only).
+   For the app's own meals, "Tell the FridgeDoor team too" (unticked each time) sends the stars, the note and the
+   meal's id and name to the send-reminders action 'mealrating' (sync/supabase_ratings.sql): never names. */
+const FHRate = (function(){
+  const KEY = 'brick-bites-meal-ratings-v1';
+  const WORDS = ['', 'Not for us', 'Not keen', 'It was OK', 'Liked it', 'Loved it'];
+  function all(){ let v = null; try{ v = JSON.parse(fhRawGet(KEY) || 'null'); }catch(e){} return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+  function get(id){ const r = all()[id]; return r && r.stars >= 1 && r.stars <= 5 ? r : null; }
+  function stars(id){ const r = get(id); return r ? r.stars : 0; }
+  function fav(id){ return stars(id) >= 4; }
+  function low(id){ const s = stars(id); return s > 0 && s <= 2; }
+  function set(id, n, note){
+    const a = all(), old = a[id] || {};
+    if(!n) delete a[id];
+    else a[id] = Object.assign({}, old, { stars:Math.max(1, Math.min(5, Math.round(n))), note:note == null ? (old.note || '') : String(note).trim().slice(0, 500), at:Date.now() });
+    fhSaveJSON(KEY, a);
+  }
+  function markSent(id){ const a = all(); if(a[id]){ a[id].sent = Date.now(); fhSaveJSON(KEY, a); } }
+  function locked(){ try{ return FHLock.isLocked(); }catch(e){ return false; } }
+  function canRate(){ return !locked() && !(typeof fhChildDevice === 'function' && fhChildDevice()); }
+  function signedIn(){ try{ const s = FHSync.summary(); return !!(s.configured && s.mode === 'ok'); }catch(e){ return false; } }
+  function appMeal(meal){ return !!meal && !meal.isCustom && !meal.isSide; }
+  function starText(n){ return '★'.repeat(n) + '☆'.repeat(5 - n); }
+  /* sends one rating to the FridgeDoor team: the meal's id and name, the stars and the note */
+  function send(meal){
+    const r = get(meal.id); if(!r) return Promise.reject(new Error('Rate it first.'));
+    return FHSync.fn('send-reminders', { action:'mealrating', meal:meal.id, name:meal.name, stars:r.stars, note:r.note || '' }).then(x => { markSent(meal.id); return x; });
+  }
+
+  /* the block under the method: stars to tap, then a note, the tick for the team and Save */
+  function block(meal){
+    if(!meal || meal.isSide) return null;
+    const box = h('div', { class:'fhrt', id:'fhrtBox' });
+    let draft = null, tell = false, msg = '';
+    const draw = () => {
+      const r = get(meal.id), n = r ? r.stars : 0;
+      box.innerHTML = '';
+      if(!canRate()){
+        if(!r){ box.hidden = true; return; }
+        box.appendChild(h('div', { class:'fhrt-q', text:'Our rating' }));
+        box.appendChild(h('div', { class:'fhrt-ro', 'aria-label':n + ' out of 5 stars' }, h('span', { class:'fhrt-ro-s', text:starText(n) }), h('small', { text:WORDS[n] })));
+        if(r.note) box.appendChild(h('p', { class:'fhrt-note-ro', text:r.note }));
+        return;
+      }
+      box.appendChild(h('div', { class:'fhrt-q', text:n ? 'Your rating' : 'How was it?' }));
+      const row = h('div', { class:'fhrt-stars', role:'radiogroup', 'aria-label':'Rate ' + meal.name });
+      for(let i = 1; i <= 5; i++) row.appendChild(h('button', { type:'button', class:'fhrt-star' + (i <= n ? ' on' : ''), role:'radio', 'aria-checked':i === n ? 'true' : 'false',
+        'aria-label':i + (i === 1 ? ' star: ' : ' stars: ') + WORDS[i], 'data-star':i, text:i <= n ? '★' : '☆',
+        onClick:() => { set(meal.id, i, draft != null ? draft : null); msg = ''; draw(); refresh(); } }));
+      row.appendChild(h('small', { class:'fhrt-word', text:n ? WORDS[n] : 'Tap the stars' }));
+      box.appendChild(row);
+      if(!n) return;
+      box.appendChild(h('p', { class:'ob-hint fhrt-what', text:n >= 4 ? 'It’s in Our favourites, on Recipes and when you choose a meal.' : n <= 2 ? 'The app will leave it out when it plans meals for you. You can still choose it yourself.' : 'Thanks. Add a note for next time if you like.' }));
+      const ta = h('textarea', { class:'fhrt-note', id:'fhrtNote', rows:'2', maxlength:'500', 'aria-label':'A note about ' + meal.name, placeholder:'A note for next time, e.g. too spicy for the children, or needed longer in the oven' });
+      ta.value = draft != null ? draft : (r.note || '');
+      ta.addEventListener('input', () => { draft = ta.value; });
+      box.appendChild(ta);
+      const app = appMeal(meal) && signedIn();
+      const cb = h('input', { type:'checkbox', id:'fhrtTell', checked:tell, onChange:e => { tell = e.target.checked; save.textContent = tell ? 'Save and send' : 'Save'; } });
+      if(app) box.appendChild(h('label', { class:'fhrt-tell' }, cb, h('span', {}, h('b', { text:'Tell the FridgeDoor team too' }), h('small', { text:'Sends the stars, your note and which meal, so we can improve the recipe. Never names.' }))));
+      const out = h('p', { class:'ob-hint fhrt-msg', id:'fhrtMsg', role:'status', text:msg || (r.sent && app ? 'Sent to the FridgeDoor team ' + new Date(r.sent).toLocaleDateString(undefined, { day:'numeric', month:'short' }) + '. Thank you.' : '') });
+      const save = h('button', { type:'button', class:'ob-btn primary fhrt-save', id:'fhrtSave', text:tell ? 'Save and send' : 'Save', onClick:() => {
+        set(meal.id, n, ta.value); draft = null;
+        if(!(app && tell)){ msg = 'Saved.'; draw(); return; }
+        save.disabled = true; out.textContent = 'Sending…';
+        send(meal).then(() => { tell = false; msg = 'Saved and sent. Thank you, we read every one.'; draw(); },
+          e => { save.disabled = false; out.textContent = 'Saved here, but it couldn’t be sent: ' + ((e && e.message) || 'check the connection and try again.'); });
+      } });
+      box.appendChild(h('div', { class:'ob-row fhrt-btns' }, save,
+        h('button', { type:'button', class:'ob-btn ghost fhrt-clear', id:'fhrtClear', text:'Remove rating', onClick:() => { set(meal.id, 0); draft = null; tell = false; msg = ''; draw(); refresh(); } })));
+      box.appendChild(out);
+    };
+    // the Recipes cards behind the viewer show the stars too
+    const refresh = () => { try{ if(typeof FHBook !== 'undefined' && document.getElementById('recipesContent')) FHBook.render(); }catch(e){} };
+    draw();
+    return box;
+  }
+  return { KEY, WORDS, all, get, stars, fav, low, set, send, block, starText, canRate };
+})();
 
 /* ==================== FROM-SCRATCH versions of shop-bought pastes, sauces and bases ==================== */
 /* generated by lib/apply_scratch.py from lib/scratch.json + lib/scratch_checks.json: don't edit by hand */
@@ -12561,6 +12682,7 @@ function fhMealSheet(date, info, onPick){
     return h('button', { type:'button', class:'fhm-row' + (id === cur ? ' sel' : ''), onClick:function(){ pick(id); } },
       h('span', { class:'fhm-name', text:name }),
       nf(id) ? h('span', { class:'fhnd-flag', text:nf(id) }) : null,
+      FHRate.stars(id) ? h('span', { class:'fhm-stars' + (FHRate.low(id) ? ' low' : ''), 'aria-label':FHRate.stars(id) + ' out of 5 stars', text:'★' + FHRate.stars(id) }) : null,
       mark ? h('span', { class:'fhm-mark' + (/^planned/.test(mark) ? ' fhm-planned' : ''), text:mark }) : (meta ? h('span', { class:'fhm-meta', text:meta }) : null),
       id === cur ? h('span', { class:'fhm-tick', text:'✓' }) : null);
   };
@@ -12580,8 +12702,14 @@ function fhMealSheet(date, info, onPick){
         list.appendChild(h('div', { class:'fhm-cat', id:'fhmUsual', text:'⭐ Your usual meals' }));
         usual.forEach(function(m){ list.appendChild(row(m.id, m.name, m.isCustom && !time(m.id) ? 'your recipe' : time(m.id), marks[m.id])); });
       }
+      // ★ Our favourites (4 and 5 stars, ob_ratings.js)
+      const favs = all.filter(function(m){ return FHRate.fav(m.id) && ok(m.id); }).sort(function(a, b){ return FHRate.stars(b.id) - FHRate.stars(a.id) || a.name.localeCompare(b.name); });
+      if(favs.length){
+        list.appendChild(h('div', { class:'fhm-cat', id:'fhmFavs', text:'★ Our favourites' }));
+        favs.forEach(function(m){ list.appendChild(row(m.id, m.name, time(m.id), marks[m.id])); });
+      }
       let lately = []; try{ lately = FHDays.notLately(all, date); }catch(e){}
-      lately = lately.filter(function(x){ return ok(x.meal.id); });
+      lately = lately.filter(function(x){ return ok(x.meal.id) && !FHRate.low(x.meal.id); });
       if(lately.length){
         list.appendChild(h('div', { class:'fhm-cat', id:'fhmLately', text:'🕰️ Not had for a while' }));
         lately.forEach(function(x){
@@ -12614,7 +12742,7 @@ function fhMealSheet(date, info, onPick){
   document.addEventListener('keydown', onKey);
   draw();
   // with Your usual meals at the top, start at the top; otherwise show tonight's meal
-  const sel = list.querySelector('.sel'); if(sel && sel.scrollIntoView && !document.getElementById('fhmUsual')) sel.scrollIntoView({ block:'center' });
+  const sel = list.querySelector('.sel'); if(sel && sel.scrollIntoView && !document.getElementById('fhmUsual') && !document.getElementById('fhmFavs')) sel.scrollIntoView({ block:'center' });
 }
 
 /* Things added to the shopping list by hand. Each has an aisle and is either for one shop week or every week.
@@ -17702,18 +17830,19 @@ const FHBook = (function(){
     const catSel = h('select', { class:'ob-input fhbk-cat', 'aria-label':'Main ingredient' }, h('option', { value:'', text:'Any main ingredient' }),
       cats().map(c => h('option', { value:c.id, text:(c.emoji ? c.emoji + ' ' : '') + c.label })));
     catSel.value = catF; catSel.addEventListener('change', () => { catF = catSel.value; render(); });
-    root.appendChild(h('div', { class:'ob-chips fhbk-filters' }, chip('all', 'All'), chip('usual', 'Our usual'), chip('ours', 'Ours'), chip('changed', 'Changed'), chip('quick', 'Under 30 min'), catSel));
+    root.appendChild(h('div', { class:'ob-chips fhbk-filters' }, chip('all', 'All'), chip('usual', 'Our usual'), chip('ours', 'Ours'), chip('fav', '★ Our favourites'), chip('changed', 'Changed'), chip('quick', 'Under 30 min'), catSel));
     const us = usual(), plan = plannedMap(), qq = q.trim().toLowerCase();
     const shown = list.filter(m => {
       if(qq && (m.name + ' ' + (m.cuisine || '') + ' ' + ((catOf(m.cat) || {}).label || '') + ' ' + (m.ingredients || []).map(i => i.name).join(' ')).toLowerCase().indexOf(qq) < 0) return false;
       if(catF && m.cat !== catF) return false;
       if(filt === 'usual') return us.indexOf(m.id) >= 0;
       if(filt === 'ours') return !!m.isCustom;
+      if(filt === 'fav') return FHRate.fav(m.id);
       if(filt === 'changed') return changed(m);
       if(filt === 'quick'){ const n = mins(m); return n != null && n <= 30; }
       return true;
     }).sort((a, b) => (plan[b.id] ? 1 : 0) - (plan[a.id] ? 1 : 0) || (us.indexOf(b.id) >= 0 ? 1 : 0) - (us.indexOf(a.id) >= 0 ? 1 : 0) || a.name.localeCompare(b.name));
-    if(!shown.length){ root.appendChild(h('p', { class:'ob-hint fhbk-none', text:filt === 'ours' && !qq ? 'No recipes of your own yet. Tap “Add a recipe”, or paste one from a website.' : 'Nothing matches. Try another word or filter.' })); return; }
+    if(!shown.length){ root.appendChild(h('p', { class:'ob-hint fhbk-none', text:filt === 'ours' && !qq ? 'No recipes of your own yet. Tap “Add a recipe”, or paste one from a website.' : filt === 'fav' && !qq && !catF ? 'No favourites yet. Open a recipe and tap the stars under the method: 4 or 5 stars puts it here.' : 'Nothing matches. Try another word or filter.' })); return; }
     const box = h('div', { class:'fhbk-list' });
     shown.forEach(m => box.appendChild(card(m, plan, us)));
     root.appendChild(box);
@@ -17729,7 +17858,7 @@ const FHBook = (function(){
     const badge = m.isCustom ? h('span', { class:'fhbk-badge ours', text:'Ours' }) : changed(m) ? h('span', { class:'fhbk-badge changed', text:'Changed' }) : null;
     return h('button', { type:'button', class:'fhbk-card', 'data-meal':m.id, style:'--fhbk-h:' + (c && c.hue != null ? c.hue : 270), onClick:() => openMeal(m.id) },
       h('span', { class:'fhbk-ico', 'aria-hidden':'true', text:c && c.emoji ? c.emoji : '🍽️' }),
-      h('span', { class:'fhbk-txt' }, h('b', { text:m.name }), h('small', { text:bits.join(' · ') })),
+      h('span', { class:'fhbk-txt' }, h('b', { text:m.name }), h('small', {}, FHRate.stars(m.id) ? h('span', { class:'fhbk-stars', 'aria-label':FHRate.stars(m.id) + ' out of 5 stars', text:'★'.repeat(FHRate.stars(m.id)) + ' ' }) : null, bits.join(' · '))),
       badge);
   }
   function openMeal(id){
@@ -18804,7 +18933,8 @@ function obGeneratePlan(S, seed){
   const allowedSet = {}; obAllowedMeals(S.diets).forEach(p=>allowedSet[p.id]=true);
   const pins = (S.pins || []).filter(r=> info[r.mealId] && allowedSet[r.mealId]);
   const own = S.planMode === 'repeat' || S.planMode === 'week';   // the household chooses: only fixed nights are filled
-  const pool = own ? [] : S.selectedMeals.filter(id=>info[id] && (allowedSet[id] || info[id].custom));
+  // meals the household rated 1 or 2 stars (ob_ratings.js) stay out of a plan the app makes, unless pinned to a night
+  const pool = own ? [] : S.selectedMeals.filter(id=>info[id] && (allowedSet[id] || info[id].custom) && !(typeof FHRate !== 'undefined' && FHRate.low(id)));
   pins.forEach(r=>{ if(r.every>0 && pool.indexOf(r.mealId)<0) pool.push(r.mealId); });
   let N = [1,2,4].indexOf(S.weeks) >= 0 ? S.weeks : 4;
   const needW = pins.reduce((m,r)=>Math.max(m, obPinNeedsWeeks(r)), 1);
@@ -19094,7 +19224,7 @@ const OBW = (function(){
   function freshSelection(allowed){
     const f = fixedIds();
     const cust = S.customMeals.map(m=>m.id).filter(id=>!f[id] && allowed.some(p=>p.id===id));
-    const rest = obDefaultSelection(allowed.filter(p=>!p.custom && !f[p.id]), Math.max(0, defaultCount()-cust.length));
+    const rest = obDefaultSelection(allowed.filter(p=>!p.custom && !f[p.id] && !(typeof FHRate !== 'undefined' && FHRate.low(p.id))), Math.max(0, defaultCount()-cust.length));
     return Object.keys(f).filter(id=>allowed.some(p=>p.id===id)).concat(cust.concat(rest).slice(0, freeCap()));
   }
   function ensureMeals(){
@@ -20043,22 +20173,69 @@ function fhOwnerCard(){
     h('span',{class:'fho2-track'}, h('span',{class:'fho2-fill',style:'width:' + (max ? Math.round(r[1] * 100 / max) : 0) + '%'})), h('span',{class:'fho2-n',text:String(r[1])}))));
   const load = ()=> FHSync.rpc('fh_admin_stats').then(d=>{
     body.innerHTML = '';
-    const H = d.households || 0, f = d.features || {};
+    const H = d.households || 0, f = d.features || {}, u = d.using || {}, w = d.mealWays || null, c = d.cal || null, ai = d.ai || null;
+    const label = t => body.appendChild(h('p',{class:'ob-label',text:t}));
     body.appendChild(h('div',{class:'fho2-grid'},
-      stat(H, 'households'), stat(d.active7 || 0, 'active this week', pct(d.active7 || 0, H)), stat(d.active30 || 0, 'active this month', pct(d.active30 || 0, H)),
+      stat(H, 'households'), d.active1 != null ? stat(d.active1, 'active today', pct(d.active1, H)) : null,
+      stat(d.active7 || 0, 'active this week', pct(d.active7 || 0, H)), stat(d.active30 || 0, 'active this month', pct(d.active30 || 0, H)),
       stat(d.shared || 0, 'sharing the load', pct(d.shared || 0, H) + ' have a 2nd parent or a child’s device')));
     body.appendChild(h('p',{class:'ob-hint',text:(d.parents || 0) + ' parent accounts · ' + (d.devices || 0) + ' children’s devices · ' + (d.twoParents || 0) + ' households with two parents · ' + (d.withDevices || 0) + ' with a child’s device'}));
-    body.appendChild(h('p',{class:'ob-label',text:'Switched on'}));
-    body.appendChild(bars([['Meal plan', f.meals || 0], ['Shopping list', f.shopping || 0], ['Essentials', f.essentials || 0], ['Chores', f.chores || 0], ['Rewards', f.rewards || 0], ['Tasks', f.tasks || 0]], H));
-    body.appendChild(h('p',{class:'ob-label',text:'Also using'}));
-    body.appendChild(bars([['Reminders', d.reminderHouseholds || 0], ['Occasions', d.occasions || 0], ['Who’s cooking', d.cooking || 0], ['Bin day', d.bins || 0], ['Calendars', d.calendars || 0]], H));
+    label('Switched on');
+    const on = [['Meal plan', f.meals || 0], ['Shopping list', f.shopping || 0], ['Essentials', f.essentials || 0], ['Chores', f.chores || 0], ['Rewards', f.rewards || 0], ['Tasks', f.tasks || 0]];
+    if(f.routines != null) on.push(['Routines', f.routines || 0], ['Occasions', f.occasions || 0], ['Paperwork', f.paperwork || 0]);
+    body.appendChild(bars(on, H));
+    label('Actually using');
+    body.appendChild(bars([['Reminders', d.reminderHouseholds || 0], ['Calendars', d.calendars || 0], ['Own recipes', u.ownRecipes || 0], ['Routines', u.routines || 0],
+      ['Occasions', u.occasions != null ? u.occasions : (d.occasions || 0)], ['Paperwork', u.paperwork || 0], ['Food needs', u.foodNeeds || 0], ['Pets', u.pets || 0],
+      ['Extra rewards', u.extraRewards || 0], ['Shops & aisles', u.shops || 0], ['Who’s cooking', u.cooking != null ? u.cooking : (d.cooking || 0)], ['Bin day', u.bins != null ? u.bins : (d.bins || 0)]].concat(u.ratings != null ? [['Meal ratings', u.ratings]] : []), H));
     body.appendChild(h('p',{class:'ob-hint',text:(d.reminderDevices || 0) + ' devices with reminders on · ' + (d.nudges7 || 0) + ' nudges sent in the last 7 days'}));
+    if(w){
+      const W = (w.shuffle || 0) + (w.repeat || 0) + (w.week || 0);
+      label('How they plan dinners');
+      body.appendChild(bars([['App plans it', w.shuffle || 0], ['Same each week', w.repeat || 0], ['Week by week', w.week || 0]], W));
+    }
+    if(c){
+      label('Calendars');
+      body.appendChild(h('p',{class:'ob-hint',id:'fho2Cal',text:(c.linked || 0) + ' linked · ' + (c.google || 0) + ' from Google sign-in (' + (c.googleAccounts || 0) + ' Google accounts' +
+        (c.reconnect ? ', ' + c.reconnect + ' need signing in again' : '') + ') · read by the server in the last 3 hours: ' + (c.serverOk || 0) + ' fine' + (c.serverErr ? ', ' + c.serverErr + ' with problems' : '')}));
+    }
+    if(ai){
+      const us = ai.uses7 || {}, n = (us.quickadd || 0) + (us.adapt || 0) + (us.bringin || 0);
+      label('AI helpers, last 7 days');
+      body.appendChild(h('p',{class:'ob-hint',id:'fho2Ai',text:n + ' uses by ' + (ai.households7 || 0) + ' households: Quick add ' + (us.quickadd || 0) + ' · Adapt ' + (us.adapt || 0) + ' · Bring in ' + (us.bringin || 0) +
+        ' · ' + Math.round(((ai.tokensIn7 || 0) + (ai.tokensOut7 || 0)) / 1000) + 'k tokens · ' + (ai.agreed || 0) + ' people have agreed'}));
+    }
+    // ★ meal ratings sent to us (sync/supabase_ratings.sql): lowest first, each meal folded with its notes
+    const rt = h('div',{id:'fho2Ratings'}); body.appendChild(rt);
+    FHSync.rpc('fh_admin_ratings').then(x=>{
+      if(!x) return;
+      const ms = x.meals || [];
+      rt.appendChild(h('p',{class:'ob-label',text:'Meal ratings sent to us'}));
+      rt.appendChild(h('p',{class:'ob-hint',text:(x.total || 0) + ' ratings from ' + (x.households || 0) + ' households · ' + (x.week || 0) + ' in the last 7 days. Lowest first.'}));
+      ms.forEach(m=>{
+        const notes = m.notes || [];
+        rt.appendChild(h('details',{class:'fho2-fb fho2-rate'},
+          h('summary',{}, h('span',{class:'fho2-fbt',text:(m.name || m.id) + '  ★ ' + m.avg}),
+            h('small',{text:m.n + (m.n === 1 ? ' household' : ' households') + ' · ' + (notes.length ? notes.length + (notes.length === 1 ? ' note' : ' notes') : 'no notes')})),
+          notes.length ? h('div',{class:'fho2-notes'}, ...notes.map(n=> h('p',{}, h('b',{text:'★'.repeat(n.stars) + ' '}), n.note,
+            h('small',{text:' · ' + new Date(n.at).toLocaleDateString(undefined,{ day:'numeric', month:'short' })})))) : h('p',{class:'ob-hint',text:'Stars only, no notes.'})));
+      });
+    }, ()=>{});   // not set up yet (supabase_ratings.sql not run): leave the section out
     const wk = d.weekly || [];
-    if(wk.length){ body.appendChild(h('p',{class:'ob-label',text:'New households by week'})); body.appendChild(bars(wk.map(w=>[new Date(w.week + 'T00:00:00').toLocaleDateString(undefined,{ day:'numeric', month:'short' }), w.n]), Math.max.apply(null, wk.map(w=>w.n)))); }
-    body.appendChild(h('p',{class:'ob-label',text:'Latest feedback'}));
+    if(wk.length){ label('New households by week'); body.appendChild(bars(wk.map(x=>[new Date(x.week + 'T00:00:00').toLocaleDateString(undefined,{ day:'numeric', month:'short' }), x.n]), Math.max.apply(null, wk.map(x=>x.n)))); }
     const fb = d.feedback || [];
+    label('Feedback' + (d.feedback7 != null ? ' (' + d.feedback7 + ' in the last 7 days)' : ''));
     if(!fb.length) body.appendChild(h('p',{class:'ob-hint',text:'None yet.'}));
-    fb.forEach(x=> body.appendChild(h('div',{class:'fho2-fb'}, h('small',{text:new Date(x.at).toLocaleString(undefined,{ day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + (x.email ? ' · ' + x.email : '')}), h('p',{text:x.message}))));
+    // each one folded: the opening words, when and who; open it for the whole message and the device note sent with it
+    fb.forEach(x=>{
+      const msg = String(x.message || ''), first = msg.replace(/\s+/g, ' ').trim();
+      body.appendChild(h('details',{class:'fho2-fb'},
+        h('summary',{}, h('span',{class:'fho2-fbt',text:first.length > 90 ? first.slice(0, 88) + '…' : first}),
+          h('small',{text:new Date(x.at).toLocaleString(undefined,{ day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + (x.email ? ' · ' + x.email : '')})),
+        h('p',{text:msg}),
+        x.meta ? h('pre',{class:'fho2-meta',text:x.meta}) : null,
+        x.email ? h('a',{class:'btn small secondary',href:'mailto:' + x.email + '?subject=' + encodeURIComponent('Your FridgeDoor feedback'),text:'Reply by email'}) : null));
+    });
     body.appendChild(h('div',{class:'ob-row'}, h('button',{type:'button',class:'ob-btn ghost',id:'stOwnerRefresh',text:'Refresh',onClick:load})));
   }, e=>{ body.innerHTML = ''; body.appendChild(h('p',{class:'ob-hint',text:'Couldn’t load the numbers: ' + ((e && e.message) || 'try again')})); });
   const card = h('details',{class:'st-card fho2',id:'stOwner'}, h('summary',{}, h('b',{text:'📊 Owner dashboard'}), h('span',{class:'ob-hint',text:' Only you can see this. Totals only, never names or plans.'})), body);
