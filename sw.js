@@ -1,8 +1,8 @@
 // Minimal offline cache for On the FridgeDoor — caches the app shell on install so
 // it still opens (with whatever data localStorage already has) with no
 // signal, and always tries the network first for a fresh copy when online.
-const CACHE_NAME = 'family-hub-onboarding-v112';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'family-hub-onboarding-v113';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 const SHARE_CACHE = 'fh-share';   // what another app shared, until the app picks it up (src/ob_quickadd.js)
 
 self.addEventListener('install', (event) => {
@@ -65,7 +65,8 @@ self.addEventListener('push', (event) => {
   const urgent = !!(d.reply && d.urgent);
   const actions = !d.reply ? [] : urgent ? [{ action: 'r:Got it', title: 'Got it ✓' }]
     : [{ action: 'r:OK 👍', title: 'OK 👍' }, { action: 'r:On my way', title: 'On my way' }];
-  const opts = { body: d.body || '', tag: d.tag || undefined, icon: 'icon-192.png', badge: 'icon-192.png', actions: actions,
+  const opts = { body: d.body || '', tag: d.tag || undefined, icon: 'icon-192.png', badge: 'badge-96.png',   // the status bar's small icon: Android uses only its shape, so it's white on clear
+    actions: actions,
     data: { url: d.url || './', reply: d.reply || null, urgent: urgent } };
   if (urgent) { opts.requireInteraction = true; opts.renotify = !!d.tag; opts.vibrate = [400, 200, 400, 200, 400]; }
   // an open app (the kitchen display, say) shows a nudge full screen too
