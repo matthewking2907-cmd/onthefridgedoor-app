@@ -3583,6 +3583,9 @@ button.fhah-row{ cursor:pointer; }
 .fhlb-yours summary::-webkit-details-marker{ display:none; }
 .fhlb-yours summary small{ color:var(--muted); }
 .fhlb-yours .fhlb-mine{ padding:10px 14px; }
+.fhhd-tabs{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+.fhlb-yours summary{ justify-content:flex-start; }
+.fhlb-yours summary small{ margin-right:auto; }
 
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
@@ -20058,7 +20061,9 @@ function applyFeatureGating(){
   // Your pet: only on a child's own device that has one (ob_pet.js)
   { const pb = document.querySelector('.nav-item[data-page="pet"]'), mine = typeof FHPet !== 'undefined' && !!FHPet.mine(); if(pb) pb.style.display = mine ? '' : 'none'; if(!mine) hidden.pet = true; }
   // Neighbourhood: a signed-in grown-up (ob_hoods.js)
-  { const hb = document.querySelector('.nav-item[data-page="hood"]'), on = typeof FHHood !== 'undefined' && FHHood.available(); if(hb) hb.style.display = on ? '' : 'none'; if(!on) hidden.hood = true; }
+  { const hb = document.querySelector('.nav-item[data-page="hood"]'), on = typeof FHHood !== 'undefined' && FHHood.available(); if(hb) hb.style.display = on ? '' : 'none';
+    // a shared family screen hides only the menu item: the page stays to say why (ob_hoods.js)
+    if(!on && !(typeof FHHood !== 'undefined' && FHHood.sharedHidden())) hidden.hood = true; }
   // hide a menu heading when everything under it is hidden
   document.querySelectorAll('#sidebar .nav-label-grp').forEach(function(lab){
     let any = false, n = lab.nextElementSibling;
@@ -20322,6 +20327,8 @@ function feedbackCard(){
              : h('div',{class:'ob-row'}, h('a',{class:'ob-btn primary',id:'stFeedbackMail',href:mail,text:'Email us'}), h('button',{type:'button',class:'ob-btn ghost',id:'stFeedback',text:'📋 Copy message and details',onClick:copy})),
     h('p',{class:'ob-hint',text: signedIn ? 'Sends your message with a few device details (app version, phone type, settings). Never names, meals or chores.' : 'Email: hello@onthefridgedoor.com. The copy button adds a few device details (app version, phone type, settings), never names, meals or chores.'}),
     out,
+    h('p',{class:'ob-hint',id:'stWorry'}, h('b',{text:'Worried about something? '}),
+      'Email hello@onthefridgedoor.com about anything in the app that worries you, including how someone in your own household is using it. We reply to complaints within 5 working days. If anyone is in danger, call 999.'),
     h('p',{class:'ob-hint',id:'stLegal'}, 'Questions about your data: hello@onthefridgedoor.com · ',
       h('a',{href:'privacy.html',target:'_blank',rel:'noopener',text:'Privacy'}), ' · ', h('a',{href:'terms.html',target:'_blank',rel:'noopener',text:'Terms'})));
 }
@@ -23688,7 +23695,9 @@ const FHSend = (function(){
     inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); go(); } });
     return h('div', { class:'st-card', id:'stFriend' }, h('h3', { text:'Send to a friend' }),
       h('p', { class:'ob-hint', text:'Send another family a copy of a recipe you wrote, a routine or some of your chores: open it and tap 📤 Send to a friend (for chores, Chores › ✏️ Jobs). Names are taken out first, and it goes as a link or a QR code.' }),
-      typeof FHHood !== 'undefined' ? h('p', { class:'ob-hint', id:'stFriendHood', text:FHHood.available() ? 'Or find what other families have shared, and share with families you know: menu › Sharing (the library and neighbourhoods).' : 'The library and neighbourhoods (sharing with other families) need sync: sign in above.' }) : null,
+      typeof FHHood !== 'undefined' ? h('p', { class:'ob-hint', id:'stFriendHood', text:FHHood.available() ? 'Or find what other families have shared, and share with families you know: menu › Sharing (the library and neighbourhoods).'
+        : FHHood.sharedHidden() ? 'This is a shared family screen, so Sharing (the library and neighbourhoods) is hidden here until a grown-up unlocks it with the parent PIN (Settings › This device).'
+        : 'The library and neighbourhoods (sharing with other families) need sync: sign in above.' }) : null,
       h('p', { class:'ob-label', text:'Got a link from a friend?' }),
       h('div', { class:'fhsd-paste' }, inp, h('button', { type:'button', class:'btn small', id:'stFriendGo', text:'Open', onClick:go })), err);
   }
@@ -23722,7 +23731,16 @@ const FHHood = (function(){
   function pref(k, v){ try{ if(v === undefined) return fhRawGet(k) || ''; fhRawSet(k, v); }catch(e){} return ''; }
   function signedIn(){ try{ const s = FHSync.summary(); return !!(s.configured && s.mode === 'ok' && !(FHSync.isDevice && FHSync.isDevice())); }catch(e){ return false; } }
   function grownUp(){ try{ return FHSend.canSend(); }catch(e){ return false; } }
-  function available(){ return signedIn() && grownUp(); }
+  /* a shared family screen (a kitchen tablet): other families' shares stay off it unless a grown-up has unlocked it
+     with the parent PIN (children's risk assessment, 1 Dec 2026). A device with its reminder person set is someone's
+     own; one with none is asked once on the Sharing page (per device family-hub-share-device: mine | shared). */
+  const DEVKIND = 'family-hub-share-device';
+  function personSet(){ try{ return !!FHPush.prefs().person; }catch(e){ return false; } }
+  function deviceKind(){ if(personSet()) return 'mine'; const v = pref(DEVKIND); return v === 'mine' || v === 'shared' ? v : ''; }
+  function pinUnlocked(){ try{ return FHLock.isSet() && !FHLock.isLocked(); }catch(e){ return false; } }
+  function sharedHidden(){ return deviceKind() === 'shared' && !pinUnlocked(); }
+  function available(){ return signedIn() && grownUp() && !sharedHidden(); }
+  function setDeviceKind(k){ pref(DEVKIND, k); gate(); try{ applyFeatureGating(); }catch(e){} }
   function mine(){ return available() ? hoods : []; }
   function current(){ const id = pref(CUR); return hoods.find(x => x.id === id) || hoods[0] || null; }
   function rpc(name, args){ return FHSync.rpc(name, args || {}); }
@@ -23898,7 +23916,7 @@ const FHHood = (function(){
     const more = h('textarea', { class:'fhe-in', id:'fhhdWhyMore', rows:'2', maxlength:'200', placeholder:'Anything else we should know (optional)', 'aria-label':'More about it' });
     const go = h('button', { type:'button', class:'btn', id:'fhhdReportGo', text:'Send report' });
     sheet('fhhdReport', '⚑ Report “' + s.title + '”', h('div', {},
-      h('p', { class:'ob-hint', text:'Reports go to the FridgeDoor team, who look at every one and can take it down. The household that shared it isn’t told who reported it.' }),
+      h('p', { class:'ob-hint', text:'Reports go to the FridgeDoor team, who look at every one within 2 working days (the same day if it involves a child) and can take it down. Nobody is told who reported it.' }),
       chips, more, msg), close => {
       go.onclick = busyRun(go, msg, async () => {
         if(!why){ msg.textContent = 'Pick what’s wrong with it.'; return; }
@@ -23983,6 +24001,23 @@ const FHHood = (function(){
       root.appendChild(h('div', { class:'fhhd-intro', id:'fhhdSignIn' },
         h('p', { text:'The library and neighbourhoods need sync, so your household is on our server and can share with other households.' }),
         h('button', { type:'button', class:'btn', text:'Open Settings › Sync & sharing', onClick:() => { try{ showPage('settings'); fhSettingsOpen('stSync'); }catch(e){} } })));
+      return;
+    }
+    // which kind of device, asked once where the reminder settings don't say
+    if(!deviceKind()){
+      root.appendChild(h('div', { class:'fhhd-intro', id:'fhhdWhichDevice' },
+        h('p', { text:'Is this a grown-up’s own phone, or a shared family screen like a kitchen tablet? Other families’ recipes, routines and chores aren’t shown on shared screens unless a grown-up unlocks them with the parent PIN.' }),
+        h('div', { class:'fhhd-row' },
+          h('button', { type:'button', class:'btn', id:'fhhdMine', text:'A grown-up’s own phone', onClick:() => { setDeviceKind('mine'); render(); } }),
+          h('button', { type:'button', class:'btn secondary', id:'fhhdShared', text:'A shared family screen', onClick:() => { setDeviceKind('shared'); render(); } }))));
+      return;
+    }
+    if(sharedHidden()){
+      root.appendChild(h('div', { class:'fhhd-intro', id:'fhhdSharedScreen' },
+        h('p', { text:'This is a shared family screen, so Sharing is hidden here. To use it on this screen, set a parent PIN in Settings › This device, then unlock it.' }),
+        h('div', { class:'fhhd-row' },
+          h('button', { type:'button', class:'btn', text:'Open Settings › This device', onClick:() => { try{ showPage('settings'); fhSettingsOpen('stLock'); }catch(e){} } }),
+          h('button', { type:'button', class:'fhhd-link', id:'fhhdNotShared', text:'It’s a grown-up’s own phone', onClick:() => { setDeviceKind('mine'); render(); } }))));
       return;
     }
     const status = h('p', { class:'fhsd-status', id:'fhhdStatus', role:'status' });
@@ -24071,7 +24106,7 @@ const FHHood = (function(){
   window.addEventListener('hashchange', fromHash);
   window.addEventListener('load', () => { fromHash(); gate(); wasIn = available(); if(wasIn) load(); });
   if(document.readyState === 'complete') setTimeout(() => { fromHash(); gate(); }, 0);
-  return { available, mine, load, share, render:pageRender, gate, pageLink, joinSheet, startSheet, showPending, reportSheet, goPage, _feeds:() => feeds };
+  return { available, mine, load, share, render:pageRender, gate, pageLink, joinSheet, startSheet, showPending, reportSheet, goPage, sharedHidden, deviceKind, setDeviceKind, _feeds:() => feeds };
 })();
 
 /* ==================== THE LIBRARY (specs/communities-and-ratings.md, Level 2; 1 Dec 2026) ====================
