@@ -1,7 +1,7 @@
 // Minimal offline cache for On the FridgeDoor — caches the app shell on install so
 // it still opens (with whatever data localStorage already has) with no
 // signal, and always tries the network first for a fresh copy when online.
-const CACHE_NAME = 'family-hub-onboarding-v120';
+const CACHE_NAME = 'family-hub-onboarding-v121';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 const SHARE_CACHE = 'fh-share';   // what another app shared, until the app picks it up (src/ob_quickadd.js)
 
@@ -57,6 +57,16 @@ self.addEventListener('fetch', (event) => {
 });
 
 // Reminders: the server sends { title, body, tag, url }; show it, and open (or focus) the app when tapped.
+// the push service gave this device a new address (or dropped the old one): subscribe again with the same key, and
+// tell an open app, which sends the new address to the server (FHPush.heal; it also checks each time the app opens)
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const old = event.oldSubscription, key = old && old.options && old.options.applicationServerKey;
+  event.waitUntil((key ? self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }) : Promise.resolve(null))
+    .catch(() => null)
+    .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+    .then((list) => list.forEach((c) => { try { c.postMessage({ type: 'fh-pushsub' }); } catch (e) {} }))
+    .catch(() => {}));
+});
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }

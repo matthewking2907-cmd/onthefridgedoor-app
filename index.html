@@ -2486,6 +2486,8 @@ body.kid-locked #manageChores{ display:none !important; }
 .fhpush-house small{ color:var(--muted,#777); font-size:0.82rem; }
 .fhpush-group{ display:flex; flex-direction:column; gap:4px; }
 .fhpush-group > .ob-hint{ margin:0 0 0 26px; font-size:0.85rem; }
+.fhpush-lost{ margin:0 0 12px; }
+.fhpush-lost .fhe-err[hidden]{ display:none; }
 .fhpush-quiet{ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .fhpush-quiet[hidden], .fhpush-group > .ob-hint[hidden]{ display:none; }
 .fhpush-cals{ margin:4px 0 6px 26px; display:flex; flex-direction:column; gap:4px; }
@@ -15022,6 +15024,7 @@ function fhDayPage(root, page, base){
     n !== 0 ? h('button', { type:'button', class:'fhday-today', text:'↩ Today', onClick:home }) : null,
     h('button', { type:'button', class:'fhday-arrow', 'aria-label':'Next day', text:'›', onClick:function(){ go(1); } }),
     FHLayout.editButton(function(){ fhDayPage(root, page, base); })));
+  if(n === 0 && typeof FHPush !== 'undefined' && FHPush.stoppedCard){ const rs = FHPush.stoppedCard(date); if(rs) root.appendChild(rs); }   // reminders stopped on this phone: above everything
   if(n === 0 && typeof FHQuick !== 'undefined'){ const q = FHQuick.bar(); if(q) root.appendChild(q); }   // owner's account only
   const dash = fhDayDash(date, { layout:true, redraw:function(){ fhDayPage(root, page, base); } });
   if(root.dataset.slide){ dash.classList.add('fhday-in-' + root.dataset.slide); delete root.dataset.slide; }
@@ -21815,6 +21818,14 @@ const FHPush = (function(){
   const DAYS = 14;
   const HOUSE_KEY = 'family-hub-push-house-v1';   // synced: { parents:bool, children:bool }, missing = both on
   const CAL_MAX = 400;                            // imported calendar reminders, nearest first
+  /* Reminders that switch themselves off (Matthew, 1 Dec 2026, on a Pixel): the phone or browser can drop the push
+     address (sw.js resubscribes on pushsubscriptionchange) or take the notification permission away (Android's unused
+     apps, Chrome's notification clean-up). heal() runs on opening and on coming back to the app: with permission it
+     quietly subscribes again and tells the server (every 12 h, or when the address changes, as the server forgets a
+     device whose address stops working); without it, Today says reminders have stopped (stoppedCard). Per device. */
+  const ON_KEY = 'family-hub-push-on';            // reminders were turned on here
+  const SENT_KEY = 'family-hub-push-sent-sub';    // { e: endpoint, at } last told to the server
+  const LOST_KEY = 'family-hub-push-lost-later';  // the date "Not now" was tapped on the stopped card
   /* person = whose device this is ('' = shared/family device). Chores are off unless turned on, and then only the kinds ticked. */
   const DEFAULTS = { events:true, lead:30, morning:true, morningAt:'07:30', evening:true, eveningAt:'19:00', person:'',
                      chores:false, choresAt:'16:00', choreFreqs:['weekly', 'fortnightly', 'monthly'], shop:true, name:'',
@@ -21961,8 +21972,55 @@ const FHPush = (function(){
     const reg = await registration();
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToBytes(vapid()) });
     await sendSub(sub); await upload(true);
+    fhRawSet(ON_KEY, '1'); fhSaveJSON(SENT_KEY, { e:sub.endpoint, at:Date.now() }); lost = false;
+  }
+  /* put reminders back if the phone dropped them; returns 'ok' | 'lost' | '' (nothing to do) */
+  let lost = false, healing = null, lastHeal = 0;
+  function perm(){ try{ return Notification.permission; }catch(e){ return 'default'; } }
+  async function heal(force){
+    if(!vapid() || !synced() || !supported()) return '';
+    if(healing) return healing;
+    if(!force && Date.now() - lastHeal < 10 * 60000) return lost ? 'lost' : '';
+    lastHeal = Date.now();
+    const was = lost;
+    healing = (async function(){
+      let sub = await current();
+      if(sub && !fhRawGet(ON_KEY)) fhRawSet(ON_KEY, '1');   // turned on before this check existed
+      if(!fhRawGet(ON_KEY)) return '';
+      if(perm() !== 'granted'){ lost = true; return 'lost'; }
+      try{
+        if(!sub) sub = await (await registration()).pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToBytes(vapid()) });
+        let last = null; try{ last = JSON.parse(fhRawGet(SENT_KEY) || 'null'); }catch(e){}
+        if(force || !last || last.e !== sub.endpoint || Date.now() - last.at > 12 * 3600000){
+          await sendSub(sub); fhSaveJSON(SENT_KEY, { e:sub.endpoint, at:Date.now() });
+          if(!last || last.e !== sub.endpoint) upload(true);
+        }
+        lost = false; return 'ok';
+      }catch(e){ return ''; }   // offline: try again next time
+    })();
+    try{ return await healing; }finally{ healing = null; try{ if(lost !== was && currentPage === 'today') refreshCurrentPage(); }catch(e){} }
+  }
+  /* Today: reminders have stopped on this phone (the permission was taken away) */
+  function stoppedCard(date){
+    const t = new Date();
+    if(!lost || !date || date.toDateString() !== t.toDateString() || fhRawGet(LOST_KEY) === t.toDateString()) return null;
+    const err = h('p', { class:'fhe-err', id:'fhpushLostErr', hidden:true });
+    const android = /Android/i.test(navigator.userAgent || '');
+    return h('section', { class:'fhd-sec fhs-card fhpush-lost', id:'fhpushLost' },
+      h('div', { class:'fhs-card-t' }, h('b', { text:'🔔 Reminders have stopped on this phone' }),
+        h('span', { text:'Your phone or browser switched off notifications for FridgeDoor, so reminders and nudges aren’t getting through.' }),
+        h('small', { class:'ob-hint', text:android ? 'To stop it happening again: Settings › Apps › On the FridgeDoor (or Chrome, if you added it from Chrome): Notifications on, turn off Pause app activity if unused, and Battery › Unrestricted.' : 'To stop it happening again, check notifications are allowed for FridgeDoor in your phone or browser settings.' })),
+      err,
+      h('div', { class:'fhs-card-b' },
+        h('button', { type:'button', class:'btn small', id:'fhpushLostOn', text:'Turn back on', onClick:function(e){
+          e.currentTarget.disabled = true; err.textContent = ''; err.hidden = true;
+          enable().then(function(){ try{ refreshCurrentPage(); }catch(x){} }, function(x){ e.target.disabled = false; err.hidden = false;
+            err.textContent = perm() === 'denied' ? 'Notifications are blocked for FridgeDoor. Allow them in your phone settings (above), then come back.' : (x.message || 'Could not turn reminders back on.'); });
+        } }),
+        h('button', { type:'button', class:'btn small secondary', id:'fhpushLostLater', text:'Not now', onClick:function(){ fhRawSet(LOST_KEY, new Date().toDateString()); try{ refreshCurrentPage(); }catch(x){} } })));
   }
   async function disable(){
+    fhRawRemove(ON_KEY); fhRawRemove(SENT_KEY); lost = false;
     const sub = await current(); if(!sub) return;
     try{ await FHSync.rpc('remove_push_sub', { p_endpoint:sub.endpoint }); }catch(e){}
     try{ await sub.unsubscribe(); }catch(e){}
@@ -21982,7 +22040,7 @@ const FHPush = (function(){
     card.appendChild(status);
     current().then(function(sub){
       if(!sub){
-        status.textContent = 'Get a nudge before events and timed tasks, a morning summary of the day, and a heads-up the evening before all-day plans like bin day.';
+        status.textContent = fhRawGet(ON_KEY) ? 'Reminders were on here, but your phone or browser switched them off. Turn them back on below.' : 'Get a nudge before events and timed tasks, a morning summary of the day, and a heads-up the evening before all-day plans like bin day.';
         card.appendChild(h('button', { type:'button', class:'btn', text:'Turn on reminders', onClick:function(e){
           err.textContent = ''; if(e && e.currentTarget) e.currentTarget.disabled = true;
           enable().then(rerender, function(e){ err.textContent = e.message || 'Could not turn reminders on.'; rerender && setTimeout(rerender, 3000); });
@@ -22192,17 +22250,19 @@ const FHPush = (function(){
           d.urgent ? null : h('button', { type:'button', class:'fhnin-btn quiet', text:'Close', onClick:close })))));
     try{ if(navigator.vibrate) navigator.vibrate(d.urgent ? [400, 200, 400] : 200); }catch(e){}
   }
-  try{ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.type === 'fh-nudge') showIncoming(e.data); }); }catch(e){}
+  try{ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.type === 'fh-nudge') showIncoming(e.data); if(e.data && e.data.type === 'fh-pushsub') heal(true); }); }catch(e){}
 
   function init(){
     if(!vapid()) return;
     setTimeout(function(){ upload(false); }, 8000);
     setInterval(function(){ upload(false); }, 30 * 60000);
+    setTimeout(function(){ heal(true); }, 5000);
+    try{ document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') heal(false); }); }catch(e){}
     try{ FHSync.onChange(soon); }catch(e){}
     try{ FHCal.onChange(soon); }catch(e){}   // a calendar just read: its events go up soon, not at the next half hour
   }
   function available(){ return !!vapid() && synced(); }
-  return { available:available, house:house, setHouse:setHouse, houseCard:houseCard, nudgeTo:nudgeTo, savePrefs:savePrefs, buildSchedule:buildSchedule, upload:upload, soon:soon, settingsCard:settingsCard, prefs:prefs, init:init, canNudge:canNudge, openNudge:openNudge, showIncoming:showIncoming, quick:quick, disable:disable, DEFAULTS:DEFAULTS };
+  return { available:available, house:house, setHouse:setHouse, houseCard:houseCard, nudgeTo:nudgeTo, savePrefs:savePrefs, buildSchedule:buildSchedule, upload:upload, soon:soon, heal:heal, stoppedCard:stoppedCard, settingsCard:settingsCard, prefs:prefs, init:init, canNudge:canNudge, openNudge:openNudge, showIncoming:showIncoming, quick:quick, disable:disable, DEFAULTS:DEFAULTS };
 })();
 
 /* ==================== SHARE THE LOAD: bring everyone in, who's cooking, hand it over ====================
