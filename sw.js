@@ -1,7 +1,7 @@
 // Minimal offline cache for On the FridgeDoor — caches the app shell on install so
 // it still opens (with whatever data localStorage already has) with no
 // signal, and always tries the network first for a fresh copy when online.
-const CACHE_NAME = 'family-hub-onboarding-v119';
+const CACHE_NAME = 'family-hub-onboarding-v120';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 const SHARE_CACHE = 'fh-share';   // what another app shared, until the app picks it up (src/ob_quickadd.js)
 
@@ -69,6 +69,7 @@ self.addEventListener('push', (event) => {
     actions: actions,
     data: { url: d.url || './', reply: d.reply || null, urgent: urgent } };
   if (urgent) { opts.requireInteraction = true; opts.renotify = !!d.tag; opts.vibrate = [400, 200, 400, 200, 400]; }
+  else if (d.silent) opts.silent = true;   // an ordinary nudge during this phone's quiet hours: no sound or buzz
   // an open app (the kitchen display, say) shows a nudge full screen too
   const tell = d.reply ? self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => list.forEach((c) => {
     try { c.postMessage({ type: 'fh-nudge', title: d.title || '', body: d.body || '', tag: d.tag || '', urgent: urgent, reply: d.reply }); } catch (e) {}
