@@ -25213,6 +25213,34 @@ try{ FHPush.init(); }catch(e){}
 try{ MealApp.ready.then(FHDays.init, FHDays.init); }catch(e){ FHDays.init(); }
 fhApplyDefaultCalView();
 showPage('today');
+/* Stay on the page you were on (Matthew, 2 Dec 2026): a pull-to-refresh, or the reload after another device's
+   changes arrive, puts you back on the same page and scroll. Kept for this app session only (sessionStorage), and only
+   for 30 minutes since you were last on it: opening the app fresh, or coming back later, starts on Today as before.
+   A page that's hidden now (locked screen, child's device, a feature switched off) is never restored. */
+const FH_STAY_KEY = 'family-hub-stay', FH_STAY_MINS = 30;
+function fhStaySave(){
+  if(window.__fhStayHold) return;   // tests: keep a stored stamp as written
+  try{ sessionStorage.setItem(FH_STAY_KEY, JSON.stringify({ p:currentPage, y:Math.round(window.scrollY || 0), at:Date.now() })); }catch(e){}
+}
+function fhStayVisible(pg){
+  const el = document.getElementById('page-' + pg);
+  if(!el) return false;
+  const nav = document.querySelector('.nav-item[data-page="' + pg + '"]');
+  if(!nav) return true;   // pages reached from inside another (Tomorrow, Sharing's tabs)
+  return nav.style.display !== 'none' && !nav.classList.contains('kid-hidden') && !nav.classList.contains('lock-hidden') && getComputedStyle(nav).display !== 'none';
+}
+(function(){
+  const show = showPage;
+  showPage = function(pg){ const r = show.apply(this, arguments); fhStaySave(); return r; };
+  window.addEventListener('pagehide', fhStaySave);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') fhStaySave(); });
+  let t = 0; window.addEventListener('scroll', function(){ clearTimeout(t); t = setTimeout(fhStaySave, 400); }, { passive:true });
+  if(FH_NEEDS_SETUP) return;
+  let st = null; try{ st = JSON.parse(sessionStorage.getItem(FH_STAY_KEY) || 'null'); }catch(e){}
+  if(!st || !st.p || Date.now() - (st.at || 0) > FH_STAY_MINS * 60000) return;
+  if(st.p !== 'today' && fhStayVisible(st.p)) showPage(st.p);
+  if(st.y > 0) setTimeout(function(){ window.scrollTo(0, st.y); }, 150);
+})();
 if(FH_NEEDS_SETUP){
   OBW.open('setup');
 } else {
