@@ -2487,6 +2487,34 @@ body.kid-locked #manageChores{ display:none !important; }
 .fhpush-group{ display:flex; flex-direction:column; gap:4px; }
 .fhpush-group > .ob-hint{ margin:0 0 0 26px; font-size:0.85rem; }
 .fhpush-lost{ margin:0 0 12px; }
+/* who's eating (ob_eating.js) */
+.fheat{ display:flex; flex-direction:column; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--panel-line,#ddd); }
+.fheat-who{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.fheat-l{ font-weight:700; font-size:0.85rem; color:var(--muted,#777); }
+.fheat-chip{ font:inherit; font-size:0.85rem; font-weight:600; color:inherit; display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:4px 12px; border-radius:17px;
+  border:1.5px solid var(--accent,#6C4F8A); background:var(--accent-tint,#EFEAF4); cursor:pointer; }
+.fheat-chip.out{ background:transparent; border-color:var(--panel-line,#ddd); color:var(--muted,#777); text-decoration:line-through; }
+.fheat-chip.ro{ cursor:default; }
+.fheat-chip.guest{ border-style:dashed; cursor:default; padding-right:4px; }
+.fheat-x{ font:inherit; border:0; background:none; color:inherit; cursor:pointer; padding:2px 6px; border-radius:10px; }
+.fheat-add{ font:inherit; font-size:0.85rem; font-weight:700; color:var(--accent-dark,#543A70); min-height:34px; padding:4px 12px; border-radius:17px; border:1.5px dashed var(--accent,#6C4F8A); background:transparent; cursor:pointer; }
+.fheat-portions{ color:var(--muted,#777); }
+.fheat-warn{ display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-radius:12px; background:#FDF1DC; color:#6B4300; border:1px solid #F1D19A; font-size:0.9rem; }
+.fheat-warn.severe{ background:#FBE3E3; color:#8E1F1F; border-color:#EDB4B4; }
+.fheat-warn.done{ background:#E3F1E7; color:#24613D; border-color:#BFDCC8; }
+.fheat-warn.done.severe{ background:#FBE3E3; color:#8E1F1F; border-color:#EDB4B4; }
+.fheat-warn small{ opacity:.9; }
+.fheat-acts{ display:flex; flex-wrap:wrap; gap:6px; }
+.fheat-link{ font:inherit; font-size:0.85rem; font-weight:700; color:inherit; background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; align-self:flex-start; }
+.fheat-ok{ font-weight:700; }
+.fheat-check{ align-self:flex-start; }
+.fheat-body{ overflow-y:auto; padding:4px 16px 18px; display:flex; flex-direction:column; gap:10px; }
+.fheat-sub{ font-size:0.85rem; }
+.fheat-field{ display:flex; flex-direction:column; gap:4px; }
+.fheat-tick{ display:flex; gap:8px; align-items:flex-start; font-size:0.9rem; }
+.fheat-tick input{ margin-top:3px; width:18px; height:18px; flex:0 0 auto; }
+.fheat-savedg{ display:inline-flex; align-items:center; gap:6px; }
+.fheat-shop{ display:block; color:#8E4A00; font-weight:600; }
 .fhpush-lost .fhe-err[hidden]{ display:none; }
 .fhpush-quiet{ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .fhpush-quiet[hidden], .fhpush-group > .ob-hint[hidden]{ display:none; }
@@ -5551,7 +5579,8 @@ const FHRecipes = (function(){
 
   /* ---- quantity formatting ---- */
   /* the total for everyone eating: per-person lines times people, the rest scaled from 4; eggs and one-each foods whole */
-  function lineTotal(i, size, scale){ return fhWholeQty(i.perPerson ? i.qty * size : i.qty * scale, i._n0 || i.name, i.unit); }
+  function lineTotal(i, size, scale){ return fhWholeQty(i.abs ? i.qty : i.perPerson ? i.qty * size : i.qty * scale, i._n0 || i.name, i.unit); }
+  function forWho(i){ return i._for ? ' (for ' + i._for + (i._forMeal ? ': ' + i._forMeal : '') + ')' : ''; }
   function niceQty(q, unit){
     if(unit === 'g' || unit === 'ml'){ const step = q >= 200 ? 25 : 5; return String(Math.max(step, Math.round(q/step)*step)); }
     if(unit === 'kg' || unit === 'l'){ return String(Math.round(q*20)/20); }
@@ -5761,7 +5790,8 @@ const FHRecipes = (function(){
     const meal = mealOf(id);
     if(!r || !meal) return;
     close();
-    const size = (meal.servesOverride) || (MealApp.getHouseholdSize ? MealApp.getHouseholdSize() : 4) || 4;
+    let size = (meal.servesOverride) || (MealApp.getHouseholdSize ? MealApp.getHouseholdSize() : 4) || 4;
+    if(date && typeof FHEat !== 'undefined') size = FHEat.serves(size, date);   // guests and anyone out that night
     const scale = size / 4;
     const tagsBox = h('div', { class:'fhr-tags' }), allergyBox = h('div', { class:'fhal-host' });
     // diet labels follow the extras in use: a vegan curry with raita is no longer vegan
@@ -5816,7 +5846,7 @@ const FHRecipes = (function(){
         const rawName = FHScratch.raw(i), canMake = !!FHScratch.recipeFor(i), making = canMake && FHScratch.has(rawName);
         const li = making
           ? h('li', {}, h('span', { class:'fhr-iq', text:'🥣' }), h('span', { text:' Homemade ' + i.name.toLowerCase() + ' (recipe below)' }))
-          : h('li', {}, h('span', { class:'fhr-iq', text:fmtQ(tot, i.unit) }), h('span', { text:' ' + countName(i.name, tot, i.unit, i._n0) }));
+          : h('li', {}, h('span', { class:'fhr-iq', text:fmtQ(tot, i.unit) }), h('span', { text:' ' + countName(i.name, tot, i.unit, i._n0) + forWho(i) }));
         if(canMake) li.appendChild(h('button', { type:'button', class:'fhs-btn', text: making ? 'Use a ' + i.unit : '🥣 From scratch', onClick:() => { FHScratch.set(rawName, !making); renderIngs(); renderMethod(); } }));
         ingList.appendChild(li);
         if(making){ const c = FHScratch.card(i, size, scale, fmtQ, meal); if(c) scratchHost.appendChild(c); }
@@ -5911,12 +5941,14 @@ const FHRecipes = (function(){
   function ingLines(id, date){
     const meal = (typeof MealApp !== 'undefined' && MealApp.getCatalog().find(m => m.id === id)) || null;
     if(!meal || !(meal.ingredients || []).length) return [];
-    const size = (meal.servesOverride) || (MealApp.getHouseholdSize ? MealApp.getHouseholdSize() : 4) || 4, scale = size / 4;
+    let size = (meal.servesOverride) || (MealApp.getHouseholdSize ? MealApp.getHouseholdSize() : 4) || 4;
+    if(date && typeof FHEat !== 'undefined') size = FHEat.serves(size, date);
+    const scale = size / 4;
     const fmtQ = (n, unit) => { const lc = FHLocale.qty(n, unit); const q = lc ? lc.n : niceQty(n, unit), u = lc ? lc.u : plural(FHLocale.unit(unit), n); return q + (u ? ' ' + u : ''); };
     const all = FHAddOns.lines(meal, date), cov = FHScratch.covered(meal, all), mk = FHScratch.makingIn(meal, all);
     return { size: size, lines: all.filter(i => !cov(i)).map(i => mk.indexOf(FHScratch.raw(i)) >= 0 && FHScratch.recipeFor(i)
       ? { qty:'', name:'Homemade ' + FHLocale.name(FHScratch.raw(i)).toLowerCase() }
-      : { qty: i.qty ? fmtQ(lineTotal(i, size, scale), i.unit) : '', name: countName(i.name, lineTotal(i, size, scale), i.unit, i._n0) }) };
+      : { qty: i.qty ? fmtQ(lineTotal(i, size, scale), i.unit) : '', name: countName(i.name, lineTotal(i, size, scale), i.unit, i._n0) + forWho(i) }) };
   }
   return { versions, ingLines, changesFor, countName, plural, niceQty, get, recipeFor, total, hands, fmtMin, dietTags, passes, state, filterBar, mountFilter, activeCount, reset, timeSuffix, badges, cardBits, open, close, startTimer };
 })();
@@ -6293,7 +6325,8 @@ const FHAddOns = (function(){
   function lines(meal, date){
     const on = chosen(meal.id, date), own = ownSides(meal, date);
     const out = on.length ? on.reduce((acc, a) => acc.concat(ings(a)), kept(meal, date).slice()) : (meal.ingredients || []);
-    return own.length ? out.concat(own) : out;
+    const all = own.length ? out.concat(own) : out;
+    return typeof FHEat !== 'undefined' ? FHEat.adjust(meal, date, all) : all;   // who's eating: swaps and portions for that night
   }
   /* the household's own sides with a recipe on that night (Recipes › Sides): their lines, each with _side = its name */
   function ownSides(meal, date){
@@ -6764,6 +6797,301 @@ const FHNeeds = (function(){
 
   return { KEY:KEY, LOCAL:LOCAL, load:load, of:of, any:any, has:has, allergensOf:allergensOf, check:check, clashes:clashes, forMeal:forMeal, mark:mark, suits:suits, blocksPlan:blocksPlan,
     rows:rows, settingsCard:settingsCard, editor:editor, consentSheet:consentSheet, consented:consented, usePeople:usePeople, remapPeople:remapPeople, move:move, deleteAll:deleteAll, summary:summary, canEdit:canEdit };
+})();
+
+/* ==================== WHO'S EATING each dinner (FHEat) ====================
+   specs/food-needs.md, step 3 (built 1 Dec 2026, as the spec stands). Everyone eats every dinner until someone taps:
+   the dinner card's "Eating:" line marks a person out tonight or adds a guest (a first name or just "Guest", with the
+   same food needs as a person). Synced family-hub-eating-v1:
+   { days:{ 'YYYY-MM-DD':{ out:[personId], guests:[{ id, name, needs? }], fix:{ eaterId:'swap'|'own'|'meal:<id>' }, checked } },
+     saved:[{ id, name, needs? }] }      days over 60 days old are dropped; a guest is remembered (saved) only when ticked.
+   Guests' needs are health information like a person's: asked only after FHNeeds' consent, and kept on this device
+   (family-hub-eating-local-v1, { guestId:needs }) when the household chose "Keep on this device only".
+   Portions: each guest adds one to that dinner, each person out (or having something else) takes one off, never below 1.
+   When the dinner clashes with someone eating (FHNeeds.check), the card says who and why and offers:
+   swap for everyone (the shopping list buys the swap that date), their own portion (one portion of the swap, for them),
+   or something else for them (one portion of another meal). These ride on FHAddOns.lines (adjust), so the shopping
+   list, the dinner card, allergens and the recipe all follow. A severe allergy is red until the cook taps "I've checked".
+   Also: parents' morning summary (pushLines), the shopping list's markers (shopNote, the shop week's eaters). */
+const FHEat = (function(){
+  const KEY = 'family-hub-eating-v1', LOCAL = 'family-hub-eating-local-v1', KEEP = 60;
+  const AL = ['celery', 'gluten', 'crustaceans', 'eggs', 'fish', 'lupin', 'milk', 'molluscs', 'mustard', 'nuts', 'peanuts', 'sesame', 'soya', 'sulphites'];
+  const pad = n => (n < 10 ? '0' : '') + n;
+  const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const lower = s => String(s || '').toLowerCase();
+  const list = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+  const L = a => (typeof FHAllergy !== 'undefined' && FHAllergy.LABEL[a]) || a;
+  function read(k){ try{ const v = JSON.parse(fhRawGet(k) || 'null'); return v && typeof v === 'object' ? v : null; }catch(e){ return null; } }
+  function load(){ const v = read(KEY) || {}; return { days:v.days && typeof v.days === 'object' ? v.days : {}, saved:Array.isArray(v.saved) ? v.saved : [] }; }
+  function save(v){
+    const cut = iso(new Date(Date.now() - KEEP * 864e5)), days = {};
+    Object.keys(v.days).forEach(k => { const d = v.days[k]; if(k >= cut && d && ((d.out && d.out.length) || (d.guests && d.guests.length) || (d.fix && Object.keys(d.fix).length) || d.checked)) days[k] = d; });
+    fhSaveJSON(KEY, { days:days, saved:v.saved });
+  }
+  function dayOf(v, date){ const k = typeof date === 'string' ? date : iso(date); const d = v.days[k] || {}; return { k:k, out:d.out || [], guests:d.guests || [], fix:d.fix || {}, checked:!!d.checked }; }
+  function put(v, d){ v.days[d.k] = { out:d.out, guests:d.guests, fix:d.fix, checked:d.checked || undefined }; save(v); }
+  function day(date){ return dayOf(load(), date); }
+  function people(){ try{ const v = JSON.parse(fhRawGet('chore-chart-people-v1') || '[]'); return (Array.isArray(v) ? v : []).filter(p => p && p.id && p.name); }catch(e){ return []; } }
+  function locked(){ try{ return FHLock.isLocked(); }catch(e){ return false; } }
+  function childDev(){ try{ return fhChildDevice() || !!(FHSync.isDevice && FHSync.isDevice()); }catch(e){ return false; } }
+  function canEdit(){ return !locked() && !childDev(); }
+  function deviceOnly(){ try{ return FHNeeds.load().where === 'device'; }catch(e){ return false; } }
+  function localNeeds(){ return read(LOCAL) || {}; }
+  function guestNeeds(g){ return deviceOnly() ? (localNeeds()[g.id] || null) : (g.needs || null); }
+  function hasNeeds(n){ try{ return FHNeeds.has(n); }catch(e){ return false; } }
+
+  /* who's eating that night: [{ id, name, needs, guest }] */
+  function eaters(date){
+    const d = day(date), nd = (() => { try{ return FHNeeds.load().people || {}; }catch(e){ return {}; } })();
+    return people().filter(p => d.out.indexOf(p.id) < 0).map(p => ({ id:p.id, name:p.name, needs:nd[p.id] || null, guest:false }))
+      .concat(d.guests.map(g => ({ id:g.id, name:g.name || 'Guest', needs:guestNeeds(g), guest:true })));
+  }
+  /* portions that night: the usual, plus a guest each, less each person out or having something else */
+  function delta(date){
+    if(!date) return 0;
+    const d = day(date), ids = people().map(p => p.id);
+    const other = Object.keys(d.fix).filter(id => /^meal:/.test(d.fix[id]) && (d.guests.some(g => g.id === id) || (ids.indexOf(id) >= 0 && d.out.indexOf(id) < 0))).length;
+    return d.guests.length - d.out.filter(id => ids.indexOf(id) >= 0).length - other;
+  }
+  function serves(base, date){ return Math.max(1, (+base || 4) + delta(date)); }
+
+  /* the lines to swap for someone's needs: [{ i, a, swap }] (only allergens; the swap comes from the allergen data) */
+  function swapsFor(lines, n){
+    const out = []; if(!hasNeeds(n) || typeof FHAllergy === 'undefined') return out;
+    const al = FHNeeds.allergensOf(n);
+    lines.forEach((l, i) => {
+      const r = FHAllergy.forName(l._n0 || l.name || '');
+      al.forEach(a => { if(r.has.indexOf(a) >= 0 && r.swaps && r.swaps[a] && !out.some(x => x.i === i)) out.push({ i:i, a:a, swap:r.swaps[a] }); });
+    });
+    return out;
+  }
+  let busy = false;
+  /* the night's fixes on top of what's cooked (called at the end of FHAddOns.lines) */
+  function adjust(meal, date, lines){
+    if(busy || !date || !meal || meal.isSide) return lines;
+    const d = day(date), ids = Object.keys(d.fix); if(!ids.length) return lines;
+    busy = true;
+    try{
+      const es = eaters(date), base = lines.slice(), out = lines.slice(), extra = [];
+      ids.forEach(id => {
+        const e = es.find(x => x.id === id), f = d.fix[id]; if(!e) return;
+        if(f === 'swap' || f === 'own'){
+          swapsFor(base, e.needs).forEach(s => {
+            const l = base[s.i];
+            if(f === 'swap'){ const j = out.indexOf(l); if(j >= 0) out[j] = Object.assign({}, l, { name:s.swap, _n0:s.swap, _eatSwap:1 }); }
+            else extra.push(Object.assign({}, l, { name:s.swap, _n0:s.swap, qty:portion(l), abs:true, perPerson:false, _for:e.name }));
+          });
+        } else if(/^meal:/.test(f)){
+          const m = mealOf(f.slice(5)); if(!m) return;
+          (m.ingredients || []).forEach(l => extra.push(Object.assign({}, l, { qty:portion(l), abs:true, perPerson:false, _for:e.name, _forMeal:m.name })));
+        }
+      });
+      return out.concat(extra);
+    } finally { busy = false; }
+  }
+  function portion(l){ return l.perPerson ? (+l.qty || 0) : (+l.qty || 0) / 4; }
+  function mealOf(id){ try{ return (MealApp.getAllMeals() || []).find(m => m.id === id) || null; }catch(e){ return null; } }
+
+  /* how the night's dinner sits with each eater, after the fixes: [{ e, r, fix, fixable }] */
+  function clashes(meal, date){
+    if(!meal) return [];
+    const d = day(date), out = [];
+    eaters(date).forEach(e => {
+      if(!hasNeeds(e.needs)) return;
+      const f = d.fix[e.id] || '';
+      let r;
+      try{ r = /^meal:/.test(f) && mealOf(f.slice(5)) ? FHNeeds.check(mealOf(f.slice(5)), e.needs, null) : FHNeeds.check(meal, e.needs, date); }catch(x){ return; }
+      const own = f === 'own';
+      // a hard clash (an allergen in it, not vegetarian, a word to avoid); label checks alone are for a severe allergy, below
+      const bad = own ? !!(r.other.length || r.hits.some(x => !x.swap)) : !!(r.hits.length || r.other.length);
+      const label = r.severe && r.checks.length;
+      if(bad || f || label) out.push({ e:e, r:r, fix:f, bad:bad, fixable:!r.other.length && r.hits.length > 0 && r.hits.every(x => x.swap) });
+    });
+    return out;
+  }
+  function needsWords(n){ return list(FHNeeds.allergensOf(n).map(a => 'no ' + L(a)).concat(n.diet ? [n.diet] : []).concat((n.avoid || []).map(w => 'no ' + w))); }
+
+  /* ---- changes ---- */
+  function toggleOut(date, pid){ const v = load(), d = dayOf(v, date); d.out = d.out.indexOf(pid) >= 0 ? d.out.filter(x => x !== pid) : d.out.concat([pid]); delete d.fix[pid]; put(v, d); }
+  function addGuest(date, g, remember){
+    const v = load(), d = dayOf(v, date), id = g.id || ('g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+    const name = String(g.name || '').trim().slice(0, 30) || 'Guest', needs = hasNeeds(g.needs) ? g.needs : null;
+    const local = deviceOnly();
+    if(local){ const ln = localNeeds(); if(needs) ln[id] = needs; else delete ln[id]; fhSaveJSON(LOCAL, ln); }
+    const rec = { id:id, name:name }; if(needs && !local) rec.needs = needs;
+    if(d.guests.some(x => x.id === id)) return id;
+    d.guests = d.guests.concat([rec]);
+    if(remember){ v.saved = v.saved.filter(x => x.id !== id).concat([rec]).slice(-20); }
+    put(v, d); return id;
+  }
+  function removeGuest(date, id){ const v = load(), d = dayOf(v, date); d.guests = d.guests.filter(g => g.id !== id); delete d.fix[id]; put(v, d); }
+  function forget(id){ const v = load(); v.saved = v.saved.filter(g => g.id !== id); save(v); const ln = localNeeds(); if(ln[id] && !Object.keys(v.days).some(k => (v.days[k].guests || []).some(g => g.id === id))){ delete ln[id]; fhSaveJSON(LOCAL, ln); } }
+  function setFix(date, id, f){ const v = load(), d = dayOf(v, date); if(f) d.fix[id] = f; else delete d.fix[id]; put(v, d); }
+  function setChecked(date, yes){ const v = load(), d = dayOf(v, date); d.checked = !!yes; put(v, d); }
+  function changed(){ try{ refreshCurrentPage(); }catch(e){} try{ if(FHKitchen.isOpen()) FHKitchen.refresh(); }catch(e){} }
+
+  /* ---- the dinner card: "Eating: Mum · Dad · Ivy · Sam · ＋ Guest", and any clashes ---- */
+  function row(date, info){
+    if(!info || !info.mealId || !people().length) return null;
+    const meal = mealOf(info.mealId); if(!meal) return null;
+    const d = day(date), edit = canEdit(), es = eaters(date), cs = clashes(meal, date);
+    const box = h('div', { class:'fheat', 'data-date':d.k });
+    box.addEventListener('click', e => e.stopPropagation());
+    if(edit || d.out.length || d.guests.length){
+      const chips = h('div', { class:'fheat-who', role:'group', 'aria-label':'Who’s eating ' + meal.name }, h('span', { class:'fheat-l', text:'Eating:' }));
+      people().forEach(p => {
+        const out = d.out.indexOf(p.id) >= 0;
+        chips.appendChild(edit ? h('button', { type:'button', class:'fheat-chip' + (out ? ' out' : ''), 'data-pid':p.id, 'aria-pressed':out ? 'false' : 'true',
+          'aria-label':p.name + (out ? ' is out tonight. Tap to add them back' : ' is eating. Tap if they’re out'), text:p.name, onClick:() => { toggleOut(date, p.id); changed(); } })
+          : h('span', { class:'fheat-chip ro' + (out ? ' out' : ''), text:p.name }));
+      });
+      d.guests.forEach(g => chips.appendChild(h('span', { class:'fheat-chip guest', 'data-guest':g.id }, h('span', { text:g.name || 'Guest' }),
+        edit ? h('button', { type:'button', class:'fheat-x', 'aria-label':'Remove ' + (g.name || 'Guest'), text:'✕', onClick:() => { removeGuest(date, g.id); changed(); } }) : null)));
+      if(edit) chips.appendChild(h('button', { type:'button', class:'fheat-add', id:'fheatAdd', text:'＋ Guest', onClick:() => guestSheet(date) }));
+      box.appendChild(chips);
+      const dl = delta(date);
+      if(dl) box.appendChild(h('small', { class:'fheat-portions', text:'Cooking for ' + serves((meal.servesOverride || MealApp.getHouseholdSize() || 4), date) + ' tonight' + (dl > 0 ? ' (' + dl + ' more)' : '') + ': the shopping list follows.' }));
+    }
+    cs.forEach(c => box.appendChild(clashEl(date, meal, c, edit, d)));
+    return box.childNodes.length ? box : null;
+  }
+  function clashEl(date, meal, c, edit, d){
+    const e = c.e, r = c.r, nm = e.name;
+    const why = r.hits.map(x => L(x.a) + ': ' + lower(x.name)).concat(r.other);
+    const chk = r.checks.length ? 'check the label: ' + list(r.checks.map(x => lower(x.name))) : '';
+    const swaps = r.hits.filter(x => x.swap).map(x => lower(x.swap));
+    const severe = r.severe;
+    if(c.fix && !c.bad){
+      const other = /^meal:/.test(c.fix) ? mealOf(c.fix.slice(5)) : null;
+      const what = c.fix === 'swap' ? 'Swapped for everyone tonight' : c.fix === 'own' ? nm + '’s own portion with ' + list(uniq(swapsFromFix(meal, date, e))) + ': cook it separately' : other ? nm + '’s having ' + other.name : '';
+      return h('div', { class:'fheat-warn done' + (severe && chk && !d.checked ? ' severe' : ''), 'data-eater':e.id }, h('span', { text:'✓ ' + what + (chk ? '. Still ' + chk + (severe ? ' (' + nm + '’s allergy is severe)' : '') : '') + '.' }),
+        edit ? h('button', { type:'button', class:'fheat-link', 'data-undo':e.id, text:'Undo', onClick:() => { setFix(date, e.id, ''); changed(); } }) : null,
+        severe && chk ? checkedEl(date, d, edit) : null);
+    }
+    if(!c.bad) return h('div', { class:'fheat-warn' + (severe && !d.checked ? ' severe' : ''), 'data-eater':e.id },
+      h('span', { text:meal.name + ': ' + nm + '’s allergy is severe, so ' + chk + '.' }), checkedEl(date, d, edit));
+    const text = meal.name + ': not for ' + nm + ' (' + (why.length ? why.join('; ') : '') + (chk ? (why.length ? '; ' : '') + chk : '') + ').';
+    const acts = edit ? h('div', { class:'fheat-acts' },
+      c.fixable ? h('button', { type:'button', class:'btn small secondary', 'data-fix':'swap', text:'Swap for everyone', title:'Buy ' + list(swaps) + ' instead tonight', onClick:() => { setFix(date, e.id, 'swap'); changed(); } }) : null,
+      c.fixable ? h('button', { type:'button', class:'btn small secondary', 'data-fix':'own', text:'Their own portion', title:'One portion of ' + list(swaps) + ' for ' + nm, onClick:() => { setFix(date, e.id, 'own'); changed(); } }) : null,
+      h('button', { type:'button', class:'btn small secondary', 'data-fix':'meal', text:'Something else for ' + nm, onClick:() => pickFor(date, e) })) : null;
+    return h('div', { class:'fheat-warn' + (severe ? ' severe' : ''), 'data-eater':e.id }, h('span', { text:text }),
+      c.fixable ? h('small', { text:'Swap: ' + list(swaps) + '.' }) : null, acts, severe && chk ? checkedEl(date, d, edit) : null);
+  }
+  function uniq(a){ return a.filter((x, i) => a.indexOf(x) === i); }
+  function swapsFromFix(meal, date, e){ busy = true; try{ const ls = FHAddOns.lines(meal, date); return swapsFor(ls, e.needs).map(s => lower(s.swap)); } finally { busy = false; } }
+  function checkedEl(date, d, edit){
+    if(d.checked) return h('span', { class:'fheat-ok', text:'Checked ✓' });
+    return edit || !locked() ? h('button', { type:'button', class:'btn small fheat-check', 'data-checked':'1', text:'I’ve checked', onClick:() => { setChecked(date, true); changed(); } }) : null;
+  }
+
+  /* ＋ Guest: a name (or just Guest), their needs if any, and whether to remember them */
+  function guestSheet(date){
+    if(document.getElementById('fheatGuest')) return;
+    const v = load(), d = dayOf(v, date), st = { name:'', al:[], severe:false, coeliac:false, diet:null, remember:false };
+    const close = () => { m.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = e => { if(e.key === 'Escape') close(); };
+    const body = h('div', { class:'fheat-body' });
+    const draw = () => {
+      body.innerHTML = '';
+      const saved = v.saved.filter(g => !d.guests.some(x => x.id === g.id));
+      if(saved.length) body.appendChild(h('div', { class:'fheat-saved' }, h('b', { class:'fheat-sub', text:'Guests you’ve had before' }),
+        h('div', { class:'ob-chips' }, saved.map(g => h('span', { class:'fheat-savedg' },
+          h('button', { type:'button', class:'ob-chip', 'data-saved':g.id, text:'＋ ' + g.name + (hasNeeds(guestNeeds(g)) ? ' · ' + needsWords(guestNeeds(g)) : ''), onClick:() => { addGuest(date, Object.assign({}, g, { needs:guestNeeds(g) })); close(); changed(); } }),
+          h('button', { type:'button', class:'fheat-link', 'data-forget':g.id, text:'Forget', onClick:() => { forget(g.id); v.saved = load().saved; draw(); } }))))));
+      const name = h('input', { type:'text', class:'ob-input', id:'fheatName', maxlength:'30', placeholder:'Guest', 'aria-label':'Guest’s first name', value:st.name, onInput:e => { st.name = e.target.value; } });
+      body.appendChild(h('label', { class:'fheat-field' }, h('b', { class:'fheat-sub', text:'First name (or leave it as Guest)' }), name));
+      body.appendChild(h('b', { class:'fheat-sub', text:'Anything they can’t eat?' }));
+      const chip = (on, label, attr, fn) => h('button', Object.assign({ type:'button', class:'ob-chip' + (on ? ' on' : ''), 'aria-pressed':on ? 'true' : 'false', text:label, onClick:() => { fn(); draw(); } }, attr));
+      body.appendChild(h('div', { class:'ob-chips fheat-al' }, AL.map(a => chip(st.al.indexOf(a) >= 0, L(a).charAt(0).toUpperCase() + L(a).slice(1), { 'data-al':a }, () => { st.al = st.al.indexOf(a) >= 0 ? st.al.filter(x => x !== a) : st.al.concat([a]); }))));
+      body.appendChild(h('div', { class:'ob-chips' },
+        chip(st.coeliac, 'Coeliac', { 'data-coeliac':'1' }, () => { st.coeliac = !st.coeliac; }),
+        chip(st.diet === 'vegetarian', 'Vegetarian', { 'data-diet':'vegetarian' }, () => { st.diet = st.diet === 'vegetarian' ? null : 'vegetarian'; }),
+        chip(st.diet === 'vegan', 'Vegan', { 'data-diet':'vegan' }, () => { st.diet = st.diet === 'vegan' ? null : 'vegan'; })));
+      if(st.al.length || st.coeliac) body.appendChild(h('label', { class:'fheat-tick' }, h('input', { type:'checkbox', id:'fheatSevere', checked:st.severe, onChange:e => { st.severe = e.target.checked; } }), h('span', { text:'Severe: treat “check the label” items as a clash too' })));
+      body.appendChild(h('label', { class:'fheat-tick' }, h('input', { type:'checkbox', id:'fheatRemember', checked:st.remember, onChange:e => { st.remember = e.target.checked; } }), h('span', { text:'Remember them for next time' })));
+      body.appendChild(h('p', { class:'ob-hint', text:'Just a first name. Their needs are health information, used only to check tonight’s dinner' + (deviceOnly() ? ', and kept on this device as your household chose.' : ', and kept with your household’s plan.') }));
+      body.appendChild(h('button', { type:'button', class:'ob-btn primary', id:'fheatSave', text:'Add guest', onClick:() => {
+        const needs = { allergens:st.al.slice(), severe:st.severe ? st.al.concat(st.coeliac ? ['gluten'] : []) : [], coeliac:st.coeliac, noOats:false, diet:st.diet, avoid:[] };
+        const go = () => { addGuest(date, { name:st.name, needs:needs }, st.remember); close(); changed(); };
+        if(hasNeeds(needs) && !FHNeeds.consented()) FHNeeds.consentSheet(go); else go();
+      } }));
+    };
+    draw();
+    const m = h('div', { id:'fheatGuest', class:'fhm-back', onClick:e => { if(e.target === m) close(); } },
+      h('div', { class:'fhm-sheet fheat-sheet', role:'dialog', 'aria-label':'Add a guest' },
+        h('div', { class:'fhm-head' }, h('div', {}, h('div', { class:'fhm-title', text:'Add a guest' }), h('div', { class:'fhm-sub', text:new Date(d.k + 'T00:00:00').toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' }) })),
+          h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })), body));
+    document.body.appendChild(m);
+    document.addEventListener('keydown', onKey);
+  }
+
+  /* Something else for them: a meal for one, the ones that suit their needs first */
+  function pickFor(date, e){
+    if(document.getElementById('fheatPick')) return;
+    const close = () => { m.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = x => { if(x.key === 'Escape') close(); };
+    let all = []; try{ all = MealApp.getAllMeals().filter(x => !x.isSide && (x.ingredients || []).length); }catch(x){}
+    const suits = mt => { try{ return !FHNeeds.clashes(FHNeeds.check(mt, e.needs, null)); }catch(x){ return true; } };
+    const q = h('input', { type:'search', class:'fhm-search', placeholder:'Search meals', 'aria-label':'Search meals', autocomplete:'off' });
+    const listEl = h('div', { class:'fhm-list' });
+    const draw = () => {
+      const s = q.value.trim().toLowerCase(); listEl.innerHTML = '';
+      const ms = all.filter(mt => !s || mt.name.toLowerCase().indexOf(s) >= 0), good = ms.filter(suits), rest = ms.filter(mt => !suits(mt));
+      const rowOf = mt => h('button', { type:'button', class:'fhm-row', 'data-meal':mt.id, onClick:() => { setFix(date, e.id, 'meal:' + mt.id); close(); changed(); } }, h('span', { class:'fhm-name', text:mt.name }));
+      if(good.length){ listEl.appendChild(h('div', { class:'fhm-cat', id:'fheatSuits', text:'Suits ' + e.name }));
+        good.sort((a, b) => a.name.localeCompare(b.name)).forEach(mt => listEl.appendChild(rowOf(mt))); }
+      if(rest.length){ listEl.appendChild(h('div', { class:'fhm-cat', text:'Other meals (not for ' + e.name + ' as they are)' }));
+        rest.sort((a, b) => a.name.localeCompare(b.name)).forEach(mt => listEl.appendChild(rowOf(mt))); }
+    };
+    q.addEventListener('input', draw); draw();
+    const m = h('div', { id:'fheatPick', class:'fhm-back', onClick:x => { if(x.target === m) close(); } },
+      h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':'Something else for ' + e.name },
+        h('div', { class:'fhm-head' }, h('div', {}, h('div', { class:'fhm-title', text:'Something else for ' + e.name }), h('div', { class:'fhm-sub', text:'One portion goes on the shopping list' })),
+          h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })), q, listEl));
+    document.body.appendChild(m);
+    document.addEventListener('keydown', onKey);
+  }
+
+  /* parents' morning summary: "Ella's eating with you: no gluten. Check: stock cube" */
+  function pushLines(date){
+    const out = [], parents = people().filter(p => p.role !== 'child').map(p => p.id);
+    let meal = null; try{ const info = MealApp.getDayDisplay(date); meal = info && info.mealId ? mealOf(info.mealId) : null; }catch(e){}
+    const d = day(date);
+    d.guests.forEach(g => {
+      const n = guestNeeds(g); if(!hasNeeds(n)) return;
+      let chk = []; try{ if(meal) chk = FHNeeds.check(meal, n, date).checks.map(x => lower(x.name)); }catch(e){}
+      out.push({ t:'🍽️ ' + (g.name || 'A guest') + '’s eating with you: ' + needsWords(n) + (chk.length ? '. Check: ' + list(uniq(chk)) : ''), who:parents });
+    });
+    if(meal) clashes(meal, date).filter(c => c.bad && !c.e.guest).forEach(c => out.push({ t:'⚠️ ' + meal.name + ' isn’t for ' + c.e.name + ' as it is: tap the dinner to sort it', who:parents }));
+    return out;
+  }
+
+  /* the shopping list: a marker on an item that matters to someone eating that week (this shop week's nights) */
+  let noteCache = null;
+  function shopNote(name){
+    if(typeof FHAllergy === 'undefined') return '';
+    const k = iso(new Date());
+    if(!noteCache || noteCache.k !== k || Date.now() - noteCache.at > 3000){
+      const who = {};
+      let days = []; try{ days = MealApp.shopWeekDates ? MealApp.shopWeekDates() : []; }catch(e){}
+      if(!days.length) for(let i = 0; i < 7; i++) days.push(new Date(Date.now() + i * 864e5));
+      days.forEach(dt => eaters(dt).forEach(e => { if(hasNeeds(e.needs) && !who[e.id]) who[e.id] = e; }));
+      noteCache = { k:k, at:Date.now(), who:Object.keys(who).map(id => who[id]) };
+    }
+    if(!noteCache.who.length) return '';
+    const r = FHAllergy.forName(name), bits = [];
+    noteCache.who.forEach(e => {
+      const al = FHNeeds.allergensOf(e.needs), sev = e.needs.severe || [];
+      al.forEach(a => {
+        if(r.has.indexOf(a) >= 0) bits.push(L(a) + ' (' + e.name + (sev.indexOf(a) >= 0 ? ', severe' : '') + ')');
+        else if(r.often.indexOf(a) >= 0) bits.push('check for ' + L(a) + ' (' + e.name + (sev.indexOf(a) >= 0 ? ', severe' : '') + ')');
+      });
+    });
+    return uniq(bits).join(' · ');
+  }
+
+  return { KEY, LOCAL, day, eaters, delta, serves, adjust, clashes, row, toggleOut, addGuest, removeGuest, forget, setFix, setChecked, guestSheet, pickFor, pushLines, shopNote, load };
 })();
 
 // ==================== MEAL PLAN MODULE ====================
@@ -9328,7 +9656,7 @@ function shopCycleDays(anchor){
     const dayIdx = (date.getDay()+6)%7;
     const slot = FHDays.slot(date, plan[week] && plan[week][dayIdx], function(m){ return !!ruleAtSlot(m, week, dayIdx); });
     const meal = slot && slot.meal ? findMeal(slot.meal) : null;
-    const serves = meal ? (meal.servesOverride || householdSize) : householdSize;
+    const serves = typeof FHEat !== 'undefined' ? FHEat.serves(meal ? (meal.servesOverride || householdSize) : householdSize, date) : (meal ? (meal.servesOverride || householdSize) : householdSize);
     const scale = serves / MEAL_SERVES_BASE;
     out.push({ date, week, dayIdx, meal, scale, serves });
   }
@@ -14910,6 +15238,7 @@ function fhDayDash(date, opts){
     const ing = info && info.mealId && FHRecipes.ingLines ? FHRecipes.ingLines(info.mealId, date) : [];
     const sec = h('section', { class:'fhd-sec fhd-dinner' }, h('div', { class:'fhd-head' }, h('span', { class:'fhd-title', text:'Dinner' })), card);
     if(typeof FHShare !== 'undefined' && info && info.mealId){ const cr = FHShare.cookRow(date, info.mealName); if(cr) sec.appendChild(cr); }
+    if(typeof FHEat !== 'undefined' && info && info.mealId){ const er = FHEat.row(date, info); if(er) card.appendChild(er); }   // who's eating, guests, clashes
     if(info && info.mealId && !FHLock.isLocked()){ const ar = FHAddOns.dayRow(date, info.mealId, function(){ try{ refreshCurrentPage(); }catch(e){} }); if(ar) card.appendChild(ar); }
     if(ing && ing.lines && ing.lines.length){
       card.classList.add('fhd-has-ings');
@@ -18003,6 +18332,9 @@ const FHShopList = (function(){
     container._fhslRedo = redo;
     const f = FHShopTags.filter(), shops = FHShopTags.shops();
     rows.forEach(r => { r.row.dataset.fhslName = r.name; r.row.dataset.fhslSec = r.sec; if(sel && sel.names[r.name] != null) r.row.classList.add('fhsl-picked'); });
+    // who's eating this week: "check for celery (Sam)" on the items that matter to them (ob_eating.js)
+    if(typeof FHEat !== 'undefined') rows.forEach(r => { const n = !r.done && FHEat.shopNote(r.name); const info = n && r.row.querySelector('.shopping-item-info');
+      if(info && !info.querySelector('.fheat-shop')) info.appendChild(h('small', { class:'fheat-shop', text:'⚠️ ' + n })); });
     const left = rows.filter(r => !r.done), done = rows.filter(r => r.done);
     container.appendChild(h('div', { class:'fhsl-tools' },
       h('button', { type:'button', class:'btn small secondary' + (sel ? ' on' : ''), id:'fhslSelect', 'aria-pressed':sel ? 'true' : 'false', text:sel ? '☑ Selecting' : '☑ Select', onClick:() => {
@@ -20893,6 +21225,7 @@ const FHKitchen = (function(){
     card.appendChild(mk('div','fhk-meal',info.mealName));
     if(info.pinText) card.appendChild(mk('div','fhk-sub','📌 '+info.pinText));
     { const sn = FHAddOns.sideNames(date, info); if(sn.length) card.appendChild(mk('div','fhk-sub','With '+sn.join(', '))); }
+    { const er = typeof FHEat !== 'undefined' ? FHEat.row(date, info) : null; if(er) card.appendChild(er); }
     const r = (typeof FHRecipes !== 'undefined') ? FHRecipes.get(info.mealId) : null;
     if(r){
       const bits = mk('div','fhk-bits');
@@ -21175,7 +21508,7 @@ const FHSync = (function(){
   const ST_KEY  = 'fhsync:state';     // sign-in + sync bookkeeping; never exported in backups, never synced
   const BUILD = (typeof FH_SYNC_BUILD !== 'undefined' && FH_SYNC_BUILD && FH_SYNC_BUILD.url) ? FH_SYNC_BUILD : null;
   const SHARED_EXACT = { 'family-hub-config-v1':1, 'family-hub-locale-v1':1, 'family-hub-meal-rules-v1':1,
-                         'family-hub-hidden-meals-v1':1, 'family-hub-diets-v1':1, 'family-hub-needs-v1':1, 'family-hub-shop-tags-v1':1, 'family-hub-bins-v1':1, 'family-hub-occasions-v1':1, 'family-hub-paperwork-v1':1, 'family-hub-routines-v1':1, 'family-hub-nudge-quick-v1':1, 'family-hub-routine-log-v1':1, 'family-hub-cooks-v1':1, 'family-hub-meal-addons-v1':1, 'family-hub-meal-days-v1':1, 'family-hub-push-house-v1':1, 'family-hub-meal-mode-v1':1, 'family-hub-usual-meals-v1':1, 'family-hub-rotation-weeks-v1':1, 'family-hub-occ-prefs-v1':1, 'family-hub-scratch-v1':1, 'family-hub-starter-chores-v1':1, 'family-hub-starter-plan-v1':1, 'family-hub-events-v1':1, 'family-hub-tasks-v1':1 };
+                         'family-hub-hidden-meals-v1':1, 'family-hub-diets-v1':1, 'family-hub-needs-v1':1, 'family-hub-shop-tags-v1':1, 'family-hub-bins-v1':1, 'family-hub-occasions-v1':1, 'family-hub-paperwork-v1':1, 'family-hub-routines-v1':1, 'family-hub-nudge-quick-v1':1, 'family-hub-routine-log-v1':1, 'family-hub-cooks-v1':1, 'family-hub-eating-v1':1, 'family-hub-meal-addons-v1':1, 'family-hub-meal-days-v1':1, 'family-hub-push-house-v1':1, 'family-hub-meal-mode-v1':1, 'family-hub-usual-meals-v1':1, 'family-hub-rotation-weeks-v1':1, 'family-hub-occ-prefs-v1':1, 'family-hub-scratch-v1':1, 'family-hub-starter-chores-v1':1, 'family-hub-starter-plan-v1':1, 'family-hub-events-v1':1, 'family-hub-tasks-v1':1 };
   // Per-device settings (parent PIN, theme, kitchen display, running timers, setup draft) are deliberately NOT shared.
   function eligible(k){ return !!SHARED_EXACT[k] || k.indexOf('brick-bites-') === 0 || k.indexOf('chore-chart-') === 0; }
 
@@ -21912,6 +22245,7 @@ const FHPush = (function(){
       try{ if(typeof FHPaper !== 'undefined' && Feature.on('paperwork')) FHPaper.pushLines(day).forEach(function(l){ lines.push(l); }); }catch(e){}
       try{ if(typeof FHRoutines !== 'undefined' && Feature.on('routines')){ FHRoutines.pushItems(day).forEach(function(i){ items.push(i); }); FHRoutines.kitLines(day).forEach(function(l){ eve.push(l); }); } }catch(e){}
       try{ if(typeof FHShare !== 'undefined' && Feature.on('meals')) FHShare.pushLines(day).forEach(function(l){ lines.push(l); }); }catch(e){}
+      try{ if(typeof FHEat !== 'undefined' && Feature.on('meals')) FHEat.pushLines(day).forEach(function(l){ lines.push(l); }); }catch(e){}
       if(lines.length) items.push({ k:'day', key:'day:' + iso, date:iso, lines:lines.sort(function(a, b){ return a.t.localeCompare(b.t); }) });
       if(eve.length) items.push({ k:'eve', key:'eve:' + iso, date:iso, lines:eve });
     }
