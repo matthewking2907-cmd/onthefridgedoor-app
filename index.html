@@ -3697,6 +3697,38 @@ button.fhah-row{ cursor:pointer; }
 .fhpl-c-plus{ border-color:color-mix(in srgb, var(--accent) 35%, var(--panel-line)); }
 .fhpl-c-pro{ border-color:var(--accent); }
 
+/* ---- Themes: decorations along the top, falling things, the picker (ob_looks.js) ---- */
+.fhlk-strip{ position:fixed; left:0; right:0; top:env(safe-area-inset-top, 0px); height:28px; z-index:3450; pointer-events:none; background-repeat:repeat-x; background-size:120px 28px; }
+.fhlk-fall{ position:fixed; inset:0; z-index:3450; pointer-events:none; overflow:hidden; }
+body.fhk-on .fhlk-strip, body.fhk-on .fhlk-fall{ z-index:4100; }
+.fhlk-fall i{ position:absolute; top:-20px; display:block; animation-name:fhlkFall; animation-timing-function:linear; animation-iteration-count:infinite; will-change:transform; }
+@keyframes fhlkFall{ from{ transform:translate3d(0,0,0) rotate(0deg); } to{ transform:translate3d(var(--dx, 0px), 110vh, 0) rotate(var(--rot, 0deg)); } }
+.fhlk-snow{ border-radius:50%; }
+.fhlk-leaf{ border-radius:0 70% 0 70%; }
+.fhlk-petal{ border-radius:60% 0 60% 0; }
+.fhlk-confetti{ border-radius:1px; }
+:root[data-theme="light"] .fhlk-fall .fhlk-snow{ background:#c9d7e4 !important; }
+@media (prefers-reduced-motion: reduce){ .fhlk-fall{ display:none; } }
+.fhlk-block{ margin-top:14px; }
+.fhlk-block .ob-label .fhpl-badge{ margin-left:8px; }
+.fhlk-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin:6px 0 12px; }
+@media (min-width:640px){ .fhlk-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+.fhlk-card{ font:inherit; text-align:left; background:var(--white); color:var(--ink); border:1.5px solid var(--panel-line); border-radius:14px; padding:8px; cursor:pointer; display:flex; flex-direction:column; gap:2px; min-width:0; }
+.fhlk-card.on{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+.fhlk-card b{ font-size:14px; margin-top:4px; }
+.fhlk-card small{ font-size:12px; color:var(--muted); line-height:1.3; }
+.fhlk-prev{ position:relative; height:70px; border-radius:10px; border:1px solid var(--panel-line); background:var(--cream); overflow:hidden; }
+.fhlk-prev-strip{ position:absolute; left:0; right:0; top:0; height:28px; background-repeat:repeat-x; background-size:84px 20px; }
+.fhlk-prev i{ position:absolute; width:7px; height:7px; display:block; }
+.fhlk-prev i.fhlk-snow{ width:5px; height:5px; }
+.fhlk-prev i.fhlk-confetti{ height:3px; }
+.fhlk-prev-btn{ position:absolute; right:8px; bottom:8px; width:34px; height:12px; border-radius:6px; }
+.fhlk-sw{ display:flex; gap:10px; align-items:flex-start; padding:8px 0; cursor:pointer; }
+.fhlk-sw input{ margin-top:3px; width:18px; height:18px; accent-color:var(--accent); flex:none; }
+.fhlk-sw span{ display:flex; flex-direction:column; gap:2px; }
+.fhlk-sw small{ color:var(--muted); font-size:12.5px; line-height:1.35; }
+.fhlk-sw small.fhlk-now{ color:var(--accent-dark); font-weight:600; }
+
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
 /* Runs in <head> so the right colours are in place before the first paint. */
@@ -3709,6 +3741,34 @@ var FHTheme = (function(){
     sunset:  { name:'Sunset',   a:'#C2573F', ad:'#9E4330', t:'#FBEBE6', t2:'#F6D9D1', n:{ cream:'#FBF7F4', panel:'#F1E7E2', line:'#E6D6CF', ink:'#2E2522', muted:'#85726B' }, da:'#D4684F', dad:'#F0A998', dt:'#3F2620', dt2:'#53322A' },
     slate:   { name:'Slate',    a:'#4A5568', ad:'#2D3748', t:'#EDF0F4', t2:'#DDE2EA', n:{ cream:'#F7F8FA', panel:'#E8EBF0', line:'#D5DAE2', ink:'#1A202C', muted:'#667085' }, da:'#6B7A94', dad:'#B4C0D4', dt:'#262C38', dt2:'#303847' }
   };
+  /* Themes (Plus, specs/tiers-and-pricing.md): a whole look, light and dark, in place of the palette. Their decorations
+     and the Follow the calendar choice live in ob_looks.js (FHLooks); this part only paints the colours before the
+     first draw. c = [cream, panel, line, ink, muted, card, accent, accent-dark, tint, tint2] */
+  var LOOKS = {
+    festive:  { name:'Festive', line:'Fairy lights and snow',
+      l:['#F7F9FB','#E9EEF2','#D6DEE5','#1E2A33','#5E6F82','#ffffff','#B3262E','#8E1D24','#FBE9EA','#F5D3D5'],
+      d:['#121B26','#1C2734','#2C3A4B','#EEF2F6','#A3B0BF','#182230','#C9434B','#F2A3A8','#3A1F25','#4A272E'] },
+    halloween:{ name:'Halloween', line:'Pumpkins and falling leaves',
+      l:['#FBF6EF','#F1E8DC','#E4D6C4','#2A2230','#6F6072','#ffffff','#A84C0E','#8A3E0B','#FCEBDD','#F7D8BF'],
+      d:['#17111F','#231A2E','#362A45','#F1EBF5','#ADA0BA','#1E1628','#B0541A','#F9BE8E','#3B2618','#4B301E'] },
+    easter:   { name:'Easter', line:'Painted eggs and blossom',
+      l:['#FBFAF4','#EEF3E6','#DDE6D1','#26302A','#5F6D62','#ffffff','#6E4FA8','#563C88','#F1ECFA','#E4DBF4'],
+      d:['#161A1F','#20262C','#333B43','#EEF0F2','#A5AEB6','#1B2026','#7A5CBC','#CDBDF0','#2D2640','#3A3052'] },
+    birthday: { name:'Birthday', line:'Bunting and confetti',
+      l:['#FFF9F5','#F6ECF2','#EBDCE6','#2D2430','#73637A','#ffffff','#C02F64','#9C2551','#FCE8EF','#F8D2E0'],
+      d:['#1A1420','#261D2D','#3A2D44','#F4EEF6','#B3A5BC','#21182A','#C23A70','#F6B2CB','#3D1E2C','#4E2638'] },
+    autumn:   { name:'Autumn', line:'A string of leaves',
+      l:['#FBF7F1','#F2EADF','#E5D8C7','#2E261F','#6F6254','#ffffff','#A44C22','#843D1B','#F9E7DD','#F2D2C1'],
+      d:['#191512','#25201B','#3A322A','#F3EEE8','#B4A797','#201B17','#AC552B','#F0B08E','#3A2518','#4A2F1F'] }
+  };
+  var allowed = true;   // ob_looks.js says false once plans are live and the household isn't on Plus
+  function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  /* the theme showing now: Follow the calendar's pick for today (worked out by ob_looks.js), else the one chosen */
+  function lookNow(v){
+    v = v || cur || load(); if(!allowed) return '';
+    var a = v.follow && v.auto && v.auto.d === today() && LOOKS[v.auto.look] ? v.auto.look : '';
+    return a || (LOOKS[v.look] ? v.look : '');
+  }
   var DARK = { cream:'#17151A', panel:'#25222B', line:'#38333F', ink:'#ECE8F0', muted:'#A39BAE', white:'#201D26', shadow:'rgba(0,0,0,0.45)', good:'#5CC79A', goodt:'#1C3A2D', star:'#E3B04B' };
   var LIGHT = { white:'#ffffff', shadow:'rgba(43,37,48,0.10)', good:'#2E9E6F', goodt:'#E4F4EC', star:'#C9902E' };
   function load(){
@@ -3728,26 +3788,38 @@ var FHTheme = (function(){
     var p = PALETTES[cur.palette], dark = isDark(cur.mode), r = document.documentElement.style;
     var n = dark ? DARK : p.n, e = dark ? DARK : LIGHT;
     var set = function(k, v){ r.setProperty(k, v); };
-    set('--accent', dark ? p.da : p.a); set('--accent-dark', dark ? p.dad : p.ad);
-    set('--accent-tint', dark ? p.dt : p.t); set('--accent-tint2', dark ? p.dt2 : p.t2);
-    set('--cream', n.cream); set('--panel', n.panel); set('--panel-line', n.line); set('--ink', n.ink); set('--muted', n.muted);
-    set('--white', e.white); set('--shadow', e.shadow); set('--good', e.good); set('--good-tint', e.goodt); set('--star', e.star);
+    var lk = lookNow(cur), c = lk ? LOOKS[lk][dark ? 'd' : 'l'] : null;
+    if(c){
+      set('--cream', c[0]); set('--panel', c[1]); set('--panel-line', c[2]); set('--ink', c[3]); set('--muted', c[4]); set('--white', c[5]);
+      set('--accent', c[6]); set('--accent-dark', c[7]); set('--accent-tint', c[8]); set('--accent-tint2', c[9]);
+    }else{
+      set('--accent', dark ? p.da : p.a); set('--accent-dark', dark ? p.dad : p.ad);
+      set('--accent-tint', dark ? p.dt : p.t); set('--accent-tint2', dark ? p.dt2 : p.t2);
+      set('--cream', n.cream); set('--panel', n.panel); set('--panel-line', n.line); set('--ink', n.ink); set('--muted', n.muted);
+      set('--white', e.white);
+    }
+    set('--shadow', e.shadow); set('--good', e.good); set('--good-tint', e.goodt); set('--star', e.star);
+    try{ if(lk) document.documentElement.setAttribute('data-look', lk); else document.documentElement.removeAttribute('data-look'); }catch(x){}
     r.colorScheme = dark ? 'dark' : 'light';
     try{ document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'); }catch(x){}
     try{
       var m = document.querySelector('meta[name="theme-color"]');
       if(!m && document.head){ m = document.createElement('meta'); m.setAttribute('name','theme-color'); document.head.appendChild(m); }
-      var all = document.querySelectorAll('meta[name="theme-color"]'); for(var i=0;i<all.length;i++) all[i].setAttribute('content', dark ? DARK.cream : p.a);
+      var all = document.querySelectorAll('meta[name="theme-color"]'); for(var i=0;i<all.length;i++) all[i].setAttribute('content', c ? (dark ? c[0] : c[6]) : (dark ? DARK.cream : p.a));
     }catch(x){}
   }
   function set(patch){
     cur = load(); if(patch.palette && PALETTES[patch.palette]) cur.palette = patch.palette; if(patch.mode) cur.mode = patch.mode;
+    if('look' in patch) cur.look = LOOKS[patch.look] ? patch.look : '';
+    ['follow', 'calm'].forEach(function(k){ if(k in patch) cur[k] = !!patch[k]; });
+    if('auto' in patch) cur.auto = patch.auto;
     try{ localStorage.setItem(KEY, JSON.stringify(cur)); }catch(e){}
     apply();
   }
   try{ document.addEventListener('DOMContentLoaded', apply); window.addEventListener('pageshow', apply); }catch(e){}
   try{ apply(); if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ if(load().mode === 'auto') apply(); }); }catch(e){}
-  return { get:function(){ return cur || load(); }, set:set, palettes:PALETTES, isDark:function(){ return isDark((cur || load()).mode); } };
+  return { get:function(){ return cur || load(); }, set:set, palettes:PALETTES, looks:LOOKS, lookNow:function(){ return lookNow(); }, today:today,
+    allow:function(v){ v = !!v; if(v !== allowed){ allowed = v; apply(); } }, apply:apply, isDark:function(){ return isDark((cur || load()).mode); } };
 })();
 </script>
 <link rel="manifest" href="manifest.json">
@@ -21019,7 +21091,8 @@ function renderSettingsPage(){
   root.appendChild(h('div',{class:'st-card',id:'stLook'}, h('h3',{text:'Appearance'}),
     h('p',{class:'ob-label',text:'Colour'}), swatches,
     h('p',{class:'ob-label',text:'Mode'}),
-    h('div',{class:'ob-chips'}, modeChip('Light','light'), modeChip('Dark','dark'), modeChip('Auto (follow device)','auto'))));
+    h('div',{class:'ob-chips'}, modeChip('Light','light'), modeChip('Dark','dark'), modeChip('Auto (follow device)','auto')),
+    typeof FHLooks !== 'undefined' ? FHLooks.settingsBlock(rr) : null));
   root.appendChild(fhCalViewCard(rr));
   if(typeof FHPet !== 'undefined'){ const pk = FHPet.kitchenCard(rr); if(pk) root.appendChild(pk); }
   root.appendChild(FHBins.settingsCard(rr));
@@ -21087,7 +21160,7 @@ function fhSettingsSummary(id){
   if(id === 'features') return t(()=>[['chores','Chores'],['meals','Meals'],['shopping','Shopping'],['tasks','Tasks'],['essentials','Essentials'],['routines','Routines'],['occasions','Occasions'],['paperwork','Paperwork']].filter(f=>Feature.on(f[0])).map(f=>f[1]).join(', ') + ' on');
   if(id === 'remind') return t(()=>{ const n = FHCal.feeds().length; return 'Times on this phone, who gets what' + (n ? ' · ' + n + (n === 1 ? ' calendar' : ' calendars') : ', calendars'); });
   if(id === 'sync') return t(()=>{ const s = FHSync.summary(); return s.mode === 'ok' ? 'On: this device shares the family’s plans' : 'Off: share plans with the family on every phone'; });
-  if(id === 'device') return t(()=>{ const th = FHTheme.get(); return [FHTheme.palettes[th.palette] ? FHTheme.palettes[th.palette].name : '', th.mode === 'auto' ? 'auto light/dark' : th.mode, FHLock.isSet() ? 'PIN on' : 'no PIN'].filter(Boolean).join(' · '); });
+  if(id === 'device') return t(()=>{ const th = FHTheme.get(), lk = FHTheme.lookNow(); return [lk ? FHTheme.looks[lk].name : FHTheme.palettes[th.palette] ? FHTheme.palettes[th.palette].name : '', th.mode === 'auto' ? 'auto light/dark' : th.mode, FHLock.isSet() ? 'PIN on' : 'no PIN'].filter(Boolean).join(' · '); });
   if(id === 'plan') return t(()=>FHPlan.summary());
   if(id === 'backup') return 'Save to a file, restore, run setup again';
   if(id === 'help') return 'Send feedback, privacy';
@@ -23529,6 +23602,156 @@ var FHPlan = (function(){
 
   return { FEATURES, NAMES, live, plan, has, tierOf, need, badge, inPlay, refresh, settingsCard, summary,
     _test:{ live:v => { testLive = v; }, set:v => { if(v) fhSaveJSON(KEY, v); else fhRawRemove(KEY); } } };
+})();
+
+/* ==================== THEMES: decorations, Follow the calendar and the picker (Plus) ====================
+   specs/tiers-and-pricing.md › Themes, from Matthew's examples (2 Dec 2026). A theme is a whole look: its colours are
+   painted by FHTheme in <head> (LOOKS in ob_theme.js) and this module adds the rest:
+   - a string of decorations along the top of the screen (fairy lights, pumpkins, eggs, bunting, leaves), drawn in SVG;
+   - a few gently falling things (snow, leaves, petals, confetti), never on Reduce motion or when the phone asks for less
+     motion, capped by screen width, and never catching a tap;
+   - Follow the calendar: a few days before a celebration the household has turned on in Occasions (Christmas,
+     Halloween, Easter, as the pet's seasonal shop does) and on a family birthday added there, the matching theme;
+     otherwise the theme chosen, or Autumn in autumn when none is. Worked out once a day and kept in the theme setting
+     (auto: { d, look }) so <head> paints the right colours before the first draw.
+   Per device, like the rest of Appearance (family-hub-theme-v1, never synced). Themes and Follow the calendar are Plus
+   (FHPlan 'themes'; everything is included until launch); Reduce motion is free. */
+const FHLooks = (function(){
+  const IDS = ['festive', 'halloween', 'easter', 'birthday', 'autumn'];
+  // celebration (Occasions festival id) -> theme, days before, days after
+  const CELEB = { christmas:['festive', 24, 1], halloween:['halloween', 14, 0], easter:['easter', 14, 1] };
+  const AUTUMN = [9, 10, 11];
+  const WIRE = '#8a8278';
+  const enc = s => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
+  const svg = body => "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'><path d='M0 3 Q30 13 60 3 Q90 13 120 3' fill='none' stroke='" + WIRE + "' stroke-width='1.2'/>" + body + '</svg>';
+  const wireY = x => { const t = (x % 60) / 60; return 3 + 20 * t * (1 - t); };
+  const at = (xs, f) => xs.map((x, i) => f(x, wireY(x), i)).join('');
+  const STRIP = {
+    festive: svg(at([12, 36, 60, 84, 108], (x, y, i) => {
+      const c = ['#E5484D', '#F5B83D', '#3FB37F', '#4C8DF6', '#E5484D'][i];
+      return "<rect x='" + (x - 1.6) + "' y='" + (y - 0.5) + "' width='3.2' height='3' rx='0.6' fill='#5a554e'/><ellipse cx='" + x + "' cy='" + (y + 6.5) + "' rx='3.2' ry='4.6' fill='" + c + "'/><ellipse cx='" + (x - 1) + "' cy='" + (y + 5) + "' rx='0.9' ry='1.6' fill='#fff' opacity='.55'/>";
+    })),
+    halloween: svg(at([18, 60, 102], (x, y) =>
+      "<path d='M" + x + ' ' + (y + 1) + ' l0 3' + "' stroke='#4f7a2a' stroke-width='1.6'/><ellipse cx='" + x + "' cy='" + (y + 9) + "' rx='7' ry='5.6' fill='#EE7A1E'/><path d='M" + (x - 2.5) + ' ' + (y + 4) + ' q-1.5 5 0 10 M' + (x + 2.5) + ' ' + (y + 4) + " q1.5 5 0 10' stroke='#C45E10' stroke-width='1' fill='none'/>")),
+    easter: svg(at([12, 36, 60, 84, 108], (x, y, i) => {
+      const c = ['#F7A8C4', '#FFD86B', '#9ED9C5', '#B9A6F0', '#8FC7F2'][i];
+      return "<line x1='" + x + "' y1='" + y + "' x2='" + x + "' y2='" + (y + 2.5) + "' stroke='" + WIRE + "' stroke-width='1'/><ellipse cx='" + x + "' cy='" + (y + 8.5) + "' rx='4.3' ry='5.8' fill='" + c + "'/><path d='M" + (x - 4) + ' ' + (y + 8) + ' l2 -1.6 2 1.6 2 -1.6 2 1.6' + "' stroke='#fff' stroke-width='1' fill='none' opacity='.85'/>";
+    })),
+    birthday: svg(at([10, 30, 50, 70, 90, 110], (x, y, i) => {
+      const c = ['#F25F8E', '#FFC23D', '#33B6A6', '#8E6BE8', '#4C9BF5', '#FF8A3D'][i];
+      return "<path d='M" + (x - 6) + ' ' + (y - 0.4) + ' L' + (x + 6) + ' ' + (y - 0.4) + ' L' + x + ' ' + (y + 11) + " Z' fill='" + c + "'/>";
+    })),
+    autumn: svg(at([14, 38, 62, 86, 110], (x, y, i) => {
+      const c = ['#C2532B', '#E89B2E', '#9E3B1F', '#D97A27', '#B8862B'][i];
+      return "<path d='M" + x + ' ' + (y + 1) + ' C' + (x + 6) + ' ' + (y + 3) + ' ' + (x + 6) + ' ' + (y + 11) + ' ' + x + ' ' + (y + 14) + ' C' + (x - 6) + ' ' + (y + 11) + ' ' + (x - 6) + ' ' + (y + 3) + ' ' + x + ' ' + (y + 1) + " Z' fill='" + c + "'/><path d='M" + x + ' ' + (y + 2) + ' L' + x + ' ' + (y + 13) + "' stroke='#5e2a14' stroke-width='.7' opacity='.6'/>";
+    }))
+  };
+  // what falls: a shape class and its colours
+  const FALL = {
+    festive:   { k:'snow', c:['#ffffff', '#e8f0f8', '#dce8f4'] },
+    halloween: { k:'leaf', c:['#EE7A1E', '#C45E10', '#7B4BB5', '#E89B2E'] },
+    easter:    { k:'petal', c:['#F7A8C4', '#FFD86B', '#B9A6F0', '#ffffff'] },
+    birthday:  { k:'confetti', c:['#F25F8E', '#FFC23D', '#33B6A6', '#8E6BE8', '#4C9BF5'] },
+    autumn:    { k:'leaf', c:['#C2532B', '#E89B2E', '#9E3B1F', '#D97A27'] }
+  };
+
+  function theme(){ try{ return FHTheme.get(); }catch(e){ return {}; } }
+  function allowed(){ return fhPlanHas('themes'); }
+  function calm(){
+    if(theme().calm) return true;
+    try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
+  }
+  function south(){
+    let tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
+    return /^Australia\/|^Pacific\/(Auckland|Chatham)|^America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Montevideo)|^Africa\/(Johannesburg|Maputo|Harare|Windhoek)/.test(tz);
+  }
+  function day0(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  /* Follow the calendar's pick for a day, and why ({ look, why, name }) */
+  function pick(now){
+    now = day0(now || new Date());
+    let list = []; try{ if(typeof Feature === 'undefined' || Feature.on('occasions')) list = FHOcc.load(); }catch(e){}
+    const bday = list.find(o => o.kind === 'birthday' && (() => { try{ const n = FHOcc.next(o, now); return n && +day0(n) === +now; }catch(e){ return false; } })());
+    if(bday) return { look:'birthday', why:'birthday', name:String(bday.title || '').replace(/[’']s birthday$/i, '').replace(/ birthday$/i, '') };
+    for(const o of list){
+      const w = o.kind === 'festival' && CELEB[o.fid]; if(!w) continue;
+      let d = null; try{ d = FHOcc.next(o, new Date(+now - w[2] * 864e5)); }catch(e){}
+      if(d && Math.round((day0(d) - now) / 864e5) <= w[1]) return { look:w[0], why:o.fid };
+    }
+    let m = now.getMonth() + 1; if(south()) m = (m + 5) % 12 + 1;
+    if(!theme().look && AUTUMN.indexOf(m) >= 0) return { look:'autumn', why:'season' };
+    return { look:'', why:'' };
+  }
+  /* work out today's pick and keep it in the theme setting, so the colours are right from the first draw */
+  function refreshAuto(){
+    const t = theme(), d = FHTheme.today();
+    const want = t.follow ? pick().look : '';
+    if(!t.auto || t.auto.d !== d || t.auto.look !== want) FHTheme.set({ auto:{ d:d, look:want } });
+  }
+
+  /* the decorations for the theme showing now */
+  let drawn = '';
+  function draw(){
+    FHTheme.allow(allowed());
+    const lk = FHTheme.lookNow(), still = calm(), key = lk + '|' + still;
+    if(key === drawn && (!lk || document.querySelector('.fhlk-strip'))) return;
+    drawn = key;
+    document.querySelectorAll('.fhlk-strip, .fhlk-fall').forEach(e => e.remove());
+    if(!lk) return;
+    document.body.appendChild(h('div', { class:'fhlk-strip', 'aria-hidden':'true', style:'background-image:' + enc(STRIP[lk]) }));
+    if(still) return;
+    const f = FALL[lk], n = Math.max(8, Math.min(20, Math.round((window.innerWidth || 400) / 45)));
+    const box = h('div', { class:'fhlk-fall', 'aria-hidden':'true' });
+    for(let i = 0; i < n; i++){
+      const dur = 11 + Math.random() * 10, size = (f.k === 'snow' ? 3 : 6) + Math.random() * (f.k === 'snow' ? 4 : 5);
+      box.appendChild(h('i', { class:'fhlk-' + f.k, style:'left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + (f.k === 'confetti' ? size * 0.45 : size).toFixed(1) + 'px;background:' + f.c[i % f.c.length] +
+        ';animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + (Math.random() * dur).toFixed(1) + 's;--dx:' + ((Math.random() - 0.5) * 120).toFixed(0) + 'px;--rot:' + (f.k === 'snow' ? 0 : Math.round(180 + Math.random() * 360)) + 'deg;opacity:' + (0.55 + Math.random() * 0.35).toFixed(2) }));
+    }
+    document.body.appendChild(box);
+  }
+  function update(){ try{ refreshAuto(); }catch(e){} draw(); }
+
+  /* a preview card for the picker: the theme's own colours (light or dark as this device shows), its string and a few
+     of what falls */
+  function preview(id){
+    const L = FHTheme.looks[id], c = L ? L[FHTheme.isDark() ? 'd' : 'l'] : null;
+    const box = h('div', { class:'fhlk-prev', style:c ? 'background:' + c[0] + ';color:' + c[3] + ';border-color:' + c[2] : '' });
+    if(L){
+      box.appendChild(h('div', { class:'fhlk-prev-strip', style:'background-image:' + enc(STRIP[id]) }));
+      const f = FALL[id];
+      [[18, 52], [52, 70], [80, 45]].forEach((p, i) => box.appendChild(h('i', { class:'fhlk-' + f.k + ' still', style:'left:' + p[0] + '%;top:' + p[1] + '%;background:' + (f.k === 'snow' && !FHTheme.isDark() ? '#c9d7e4' : f.c[i % f.c.length]) })));
+      box.appendChild(h('span', { class:'fhlk-prev-btn', style:'background:' + c[6] }));
+    }
+    return box;
+  }
+  /* Settings › This device › Appearance: the themes, Follow the calendar and Reduce motion */
+  function settingsBlock(rr){
+    const t = theme(), ok = allowed(), live = (() => { try{ return FHPlan.live(); }catch(e){ return false; } })();
+    const choose = id => { if(id && !ok){ FHPlan.need('themes'); return; } FHTheme.set({ look:id }); drawn = ''; update(); rr(); };
+    const card = (id, name, line) => h('button', { type:'button', class:'fhlk-card' + ((t.look || '') === id ? ' on' : ''), 'data-look':id || 'none', 'aria-pressed':(t.look || '') === id ? 'true' : 'false', onClick:() => choose(id) },
+      id ? preview(id) : h('div', { class:'fhlk-prev fhlk-plain' }, h('span', { class:'fhlk-prev-btn', style:'background:var(--accent)' })),
+      h('b', { text:name }), h('small', { text:line }));
+    const sw = (id, label, desc, on, onChange, extra) => h('label', { class:'fhlk-sw' },
+      h('input', { type:'checkbox', id:id, checked:on ? 'checked' : null, onChange:e => onChange(e.target.checked, e.target) }),
+      h('span', {}, h('b', { text:label }), h('small', { text:desc }), extra || null));
+    const occOn = (() => { try{ return Feature.on('occasions'); }catch(e){ return true; } })();
+    const p = t.follow ? pick() : null;
+    const now = p && p.look ? (p.why === 'birthday' ? 'Today: Birthday, for ' + p.name + '.' : p.why === 'season' ? 'Today: Autumn, for the season.' : 'Today: ' + FHTheme.looks[p.look].name + '.') : '';
+    return h('div', { class:'fhlk-block', id:'stLooks' },
+      h('p', { class:'ob-label' }, 'Themes', live ? FHPlan.badge('themes') : null),
+      h('div', { class:'fhlk-grid' }, card('', 'Just colours', 'The colour above'), IDS.map(id => card(id, FHTheme.looks[id].name, FHTheme.looks[id].line))),
+      sw('stLookFollow', 'Follow the calendar', occOn ? 'Changes by itself a few days before Christmas, Halloween and Easter (when they’re turned on in Occasions), and on family birthdays added there.' : 'Turn on Birthdays & occasions in Features to use this.',
+        !!t.follow, (v, el) => { if(v && !ok){ el.checked = false; FHPlan.need('themes'); return; } FHTheme.set({ follow:v }); drawn = ''; update(); rr(); },
+        now ? h('small', { class:'fhlk-now', id:'stLookNow', text:now }) : null),
+      sw('stLookCalm', 'Reduce motion', 'No falling snow, leaves or confetti. The decorations stay still.', !!t.calm, v => { FHTheme.set({ calm:v }); drawn = ''; draw(); }));
+  }
+
+  try{ update(); }catch(e){}
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') update(); });
+  try{ FHSync.onChange(() => { try{ refreshAuto(); }catch(e){} draw(); }); }catch(e){}
+  try{ window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { drawn = ''; draw(); }); }catch(e){}
+  try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawn = ''; draw(); }); }catch(e){}
+
+  return { IDS, pick, update, draw, calm, settingsBlock, _strip:STRIP };
 })();
 
 /* ==================== QUICK ADD (AI helper: FHAI.available, agreement through FHAI.call) ====================
