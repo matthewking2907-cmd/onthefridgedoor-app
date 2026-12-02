@@ -3681,6 +3681,22 @@ button.fhah-row{ cursor:pointer; }
 .fhlb-yours summary{ justify-content:flex-start; }
 .fhlb-yours summary small{ margin-right:auto; }
 
+/* ---- Your plan (ob_plan.js) ---- */
+.fhpl-now{ margin:4px 0 6px; font-size:15px; }
+.fhpl-badge{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.02em; padding:1px 7px; border-radius:999px; margin-left:6px; vertical-align:middle; background:var(--accent-tint2); color:var(--accent-dark); }
+.fhpl-badge.fhpl-pro{ background:var(--accent); color:var(--white); }
+.fhpl-what{ margin-top:8px; }
+.fhpl-what > summary{ cursor:pointer; font-weight:600; color:var(--accent-dark); padding:6px 0; }
+.fhpl-cols{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:6px; }
+@media (min-width:700px){ .fhpl-cols{ grid-template-columns:repeat(3, 1fr); } }
+.fhpl-col{ background:var(--panel); border:1px solid var(--panel-line); border-radius:12px; padding:10px 12px; min-width:0; }
+.fhpl-col > b{ display:block; font-size:15px; color:var(--ink); }
+.fhpl-col > small{ display:block; color:var(--muted); margin-top:2px; }
+.fhpl-col ul{ margin:6px 0 0; padding-left:18px; }
+.fhpl-col li{ margin:3px 0; font-size:13.5px; color:var(--ink); }
+.fhpl-c-plus{ border-color:color-mix(in srgb, var(--accent) 35%, var(--panel-line)); }
+.fhpl-c-pro{ border-color:var(--accent); }
+
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
 /* Runs in <head> so the right colours are in place before the first paint. */
@@ -4180,6 +4196,8 @@ function fhRawGet(key){ try{ return localStorage.getItem(STORAGE_PREFIX + key); 
 function fhRawSet(key, val){ try{ localStorage.setItem(STORAGE_PREFIX + key, val); }catch(e){} }
 function fhRawRemove(key){ try{ localStorage.removeItem(STORAGE_PREFIX + key); }catch(e){} }
 function fhSaveJSON(key, value){ fhRawSet(key, JSON.stringify(value)); }
+/* does the household's plan include this feature (ob_plan.js)? Safe to call before FHPlan exists: everything is included until launch */
+function fhPlanHas(f){ try{ return FHPlan.has(f); }catch(e){ return true; } }
 /* one key for the same shopping item, so a household's "Cinnamon" matches the app's "Ground cinnamon":
    Egg/Eggs, Ground cinnamon/Cinnamon, Dried oregano/Oregano, Bay leaves/Bay leaf */
 function fhIngKey(i){
@@ -21040,6 +21058,7 @@ function renderSettingsPage(){
   { const hc = FHPush.houseCard(); if(hc) root.appendChild(hc); }
   root.appendChild(FHCal.card());
   if(typeof FHAI !== 'undefined'){ const ac = FHAI.settingsCard(); if(ac) root.appendChild(ac); }
+  if(typeof FHPlan !== 'undefined'){ const pc = FHPlan.settingsCard(); if(pc) root.appendChild(pc); }
   root.appendChild(feedbackCard());
   { const oc = fhOwnerCard(); if(oc) root.appendChild(oc); }
   root.appendChild(h('div',{class:'st-card',id:'stSetup'}, h('h3',{text:'Setup'}),
@@ -21069,6 +21088,7 @@ function fhSettingsSummary(id){
   if(id === 'remind') return t(()=>{ const n = FHCal.feeds().length; return 'Times on this phone, who gets what' + (n ? ' · ' + n + (n === 1 ? ' calendar' : ' calendars') : ', calendars'); });
   if(id === 'sync') return t(()=>{ const s = FHSync.summary(); return s.mode === 'ok' ? 'On: this device shares the family’s plans' : 'Off: share plans with the family on every phone'; });
   if(id === 'device') return t(()=>{ const th = FHTheme.get(); return [FHTheme.palettes[th.palette] ? FHTheme.palettes[th.palette].name : '', th.mode === 'auto' ? 'auto light/dark' : th.mode, FHLock.isSet() ? 'PIN on' : 'no PIN'].filter(Boolean).join(' · '); });
+  if(id === 'plan') return t(()=>FHPlan.summary());
   if(id === 'backup') return 'Save to a file, restore, run setup again';
   if(id === 'help') return 'Send feedback, privacy';
   return '';
@@ -21076,6 +21096,7 @@ function fhSettingsSummary(id){
 function fhSettingsGroups(root){
   const GROUPS = [
     ['house', '👨‍👩‍👧', 'Your household', ['stHousehold', 'stBirthdays', 'stPets', 'stMeals', 'stFood', 'stBins', 'stUnits']],
+    ['plan', '⭐', 'Your plan', ['stPlan']],
     ['features', '🧩', 'Features', ['stFeatures', 'stAI']],
     ['remind', '🔔', 'Reminders & calendars', ['stReminders', 'stHouseRem', 'stCal']],
     ['sync', '🔄', 'Sync & sharing', ['stSync', 'stFriend']],
@@ -21831,7 +21852,7 @@ const FHSync = (function(){
     let body = null; try{ body = await r.json(); }catch(e){}
     if(!r.ok){
       const msg = (body && (body.msg || body.message || body.error_description || body.error)) || ('Server said ' + r.status);
-      const e = fail(msg, false); e.status = r.status; throw e;
+      const e = fail(msg, false); e.status = r.status; e.body = body; throw e;
     }
     return body;
   }
@@ -23291,7 +23312,8 @@ const FHAI = (function(){
   function available(){
     try{
       const s = FHSync.summary(), hh = s.household;
-      return !!(s.configured && s.mode === 'ok' && hh && (hh.ai || hh.admin)) && !locked() && !FHSync.isDevice();
+      const pro = (() => { try{ return FHPlan.live() && FHPlan.plan() === 'pro'; }catch(e){ return false; } })();
+      return !!(s.configured && s.mode === 'ok' && hh && (hh.ai || hh.admin || pro)) && !locked() && !FHSync.isDevice();
     }catch(e){ return false; }
   }
   const POINTS = [
@@ -23301,7 +23323,7 @@ const FHAI = (function(){
       'Bring in a recipe: what you describe or paste, and the names of the ingredients you already use. If you give a link, our server opens that page to read the recipe.']],
     ['What happens to it', [
       'It goes to Claude, an AI made by Anthropic, only to write the answer. Anthropic doesn’t use it to train its AI and deletes it within 30 days (up to 2 years if its safety checks flag something).',
-      'We don’t keep your words or pictures. We count how often each household uses the helpers, to keep a fair daily limit.',
+      'We don’t keep your words or pictures. We count how often each household uses the helpers, to keep fair daily and monthly limits.',
       'Speaking uses your phone’s own speech-to-text (Google or Apple): we only get the words.',
       'A school letter or email can mention your children: only the dates and jobs that come out of it are kept, and only once you’ve checked them.',
       'Nothing is added to your plans or recipes until you’ve checked it. AI can get things wrong, so look it over, especially cooking times and allergens.']]];
@@ -23337,7 +23359,8 @@ const FHAI = (function(){
     const send = () => FHSync.fn('send-reminders', Object.assign({ action:action }, body || {}));
     let r;
     try{ r = await send(); }
-    catch(e){ if(!(e && e.status === 428)) throw e; r = { needConsent:VERSION }; }
+    catch(e){ if(e && e.status === 403 && (e.body || {}).needPlan){ try{ FHPlan.need(action); }catch(x){} return { error:(e.body || {}).error || 'This comes with Pro.', cancelled:true }; }
+      if(!(e && e.status === 428)) throw e; r = { needConsent:VERSION }; }
     if(!(r && r.needConsent)) return r;
     if(!(await consentSheet())) return { error:'Nothing was sent. Agree to how the AI helpers work to use this.', cancelled:true };
     return send();
@@ -23350,6 +23373,9 @@ const FHAI = (function(){
     const card = h('div', { class:'st-card', id:'stAI' }, h('h3', { text:'✨ AI helpers (trial)' }),
       h('p', { class:'ob-hint', text:'Quick add, Adapt a recipe and Bring in a recipe use Claude, an AI made by Anthropic. Each person agrees once before using them.' }),
       line, row);
+    /* once plans are live: this month's use against the household's allowance (aiUsage in send-reminders) */
+    try{ if(FHPlan.live()){ const use = h('p', { class:'ob-hint', id:'stAiUse', text:'' }); card.appendChild(use);
+      FHSync.fn('send-reminders', { action:'aiusage' }).then(r => { if(r && r.quickadd) use.textContent = 'This month: ' + r.quickadd.used + ' of ' + r.quickadd.limit + ' Quick adds, ' + r.recipes.used + ' of ' + r.recipes.limit + ' recipes (Adapt and Bring in). It starts again on the 1st.'; }, () => {}); } }catch(e){}
     const draw = r => {
       row.innerHTML = '';
       row.appendChild(h('button', { type:'button', class:'ob-btn ghost', id:'stAiRead', text:'How they work', onClick:() => consentSheet().then(() => FHSync.fn('send-reminders', { action:'aiconsent' }).then(draw, () => {})) }));
@@ -23376,6 +23402,133 @@ const FHAI = (function(){
     return b;
   }
   return { VERSION, available, call, consentSheet, settingsCard, reportBtn };
+})();
+
+/* ==================== YOUR PLAN: Free, Plus and Pro (specs/tiers-and-pricing.md, Matthew 2 Dec 2026) ====================
+   One plan per household, kept on the server (household_plans, sync/supabase_plans.sql) and read through my_plan().
+   This device keeps the last answer (family-hub-plan-cache, never synced); offline, a plan that ended holds 7 more days.
+   Until a build has "plansLive": true in sync_config.json everything is included, so FHPlan.has() is always true and
+   nothing changes for anyone. Features check FHPlan.has('shops') (or fhPlanHas, safe before this script has run) and
+   FHPlan.need('shops') where someone taps to use one: true, or the "comes with Plus" sheet and false.
+   Never sold to, or asked about, on a child's device or a locked screen. Inside the Play app (FHPlan.inPlay) the app
+   never links to the website's checkout or the tip page (Google Play's payments policy). */
+var FHPlan = (function(){
+  const KEY = 'family-hub-plan-cache', PLAY_KEY = 'family-hub-in-play';
+  const RANK = { free:0, plus:1, pro:2 };
+  const GRACE = 7 * 864e5, EVERY = 30 * 60000;
+  const TIER_NAME = { free:'Free', plus:'Plus', pro:'Pro' };
+  /* what needs which plan; anything not listed is free */
+  const FEATURES = {
+    themes:'plus', layout:'plus', shops:'plus', gcal:'plus', calendars:'plus', nutrition:'plus', savedPlans:'plus', pets:'plus',
+    quickadd:'pro', adapt:'pro', bringin:'pro'
+  };
+  const NAMES = {
+    themes:'Your own colours and themes', layout:'Your own Today and kitchen display', shops:'More than one shop, and aisles in your order',
+    gcal:'Google Calendar sign-in', calendars:'More than one linked calendar', nutrition:'Nutrition per portion',
+    savedPlans:'Saved meal plans', pets:'More pets, seasonal treats and surprises',
+    quickadd:'Quick add', adapt:'Adapt a recipe', bringin:'Bring in a recipe'
+  };
+  const FREE_LINES = ['The planner, calendar and Coming up', 'Meal plan, recipes and the shopping list', 'Chores, rewards, routines and habits',
+    'Occasions and paperwork', 'Sync for the whole household, children’s devices and reminders', 'Food needs, allergies and who’s eating: always free',
+    'Sharing with friends and other families', 'A bao pet'];
+  let testLive = null, at = 0, busy = false;
+
+  function live(){ if(testLive !== null) return testLive; try{ return !!(FH_SYNC_BUILD && FH_SYNC_BUILD.plansLive); }catch(e){ return false; } }
+  function cache(){ try{ return JSON.parse(fhRawGet(KEY) || 'null') || {}; }catch(e){ return {}; } }
+  /* the plan this device acts on now */
+  function plan(){
+    const c = cache();
+    let p = RANK[c.plan] != null ? c.plan : 'free';
+    if(p !== 'free' && c.until && Date.now() > Date.parse(c.until) + GRACE) p = c.founder ? 'plus' : 'free';
+    return p;
+  }
+  function tierOf(f){ return FEATURES[f] || 'free'; }
+  function has(f){ if(!live()) return true; return RANK[plan()] >= RANK[tierOf(f)]; }
+  function locked(){ try{ return FHLock.isLocked(); }catch(e){ return false; } }
+  function childDev(){ try{ return fhChildDevice() || FHSync.isDevice(); }catch(e){ return false; } }
+  /* opened from the Play app (a Trusted Web Activity): remembered on this device, so Chrome on the same phone is treated the same */
+  function inPlay(){
+    try{ if(/^android-app:\/\/uk\.co\.mking\.household/.test(document.referrer || '')) fhRawSet(PLAY_KEY, '1'); }catch(e){}
+    return fhRawGet(PLAY_KEY) === '1';
+  }
+
+  async function refresh(force){
+    if(busy || (!force && Date.now() - at < EVERY)) return;
+    let s = null; try{ s = FHSync.summary(); }catch(e){ return; }
+    if(!s.configured || s.mode === 'signedout' || s.mode === 'nohh' || s.mode === 'off'){ if(fhRawGet(KEY)) fhRawRemove(KEY); return; }
+    busy = true; at = Date.now();
+    try{
+      const r = await FHSync.rpc('my_plan');
+      if(r && typeof r === 'object'){
+        const was = fhRawGet(KEY);
+        fhSaveJSON(KEY, { plan:RANK[r.plan] != null ? r.plan : 'free', source:r.source || '', until:r.until || null, renews:!!r.renews,
+          founder:!!r.founder, trialUsed:!!r.trialUsed, at:Date.now() });
+        if(was !== fhRawGet(KEY) && live()){ try{ refreshCurrentPage(); }catch(e){} }
+      }
+    }catch(e){ /* offline or not set up on the server yet: keep what we had */ }
+    busy = false;
+  }
+
+  function fmtDate(iso){ try{ return new Date(iso).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }); }catch(e){ return ''; } }
+  function badge(f){ const t = tierOf(f); return t === 'free' ? null : h('span', { class:'fhpl-badge fhpl-' + t, text:TIER_NAME[t] }); }
+  /* where someone taps to use a paid feature: true, or the sheet saying which plan it comes with */
+  function need(f){
+    if(has(f)) return true;
+    const old = document.getElementById('fhplNeed'); if(old) old.remove();
+    const t = tierOf(f), close = () => m.remove();
+    const m = h('div', { id:'fhplNeed', class:'fhm-back', onClick:e => { if(e.target === m) close(); } },
+      h('div', { class:'fhm-sheet fhpl-sheet', role:'dialog', 'aria-modal':'true', 'aria-label':NAMES[f] || 'Your plan' },
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:'⭐ ' + (NAMES[f] || 'This') }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
+        h('div', { class:'fhe-form' },
+          h('p', { class:'fho-sub', text:'This comes with ' + TIER_NAME[t] + (t === 'plus' ? ' (and Pro)' : '') + '. Your household is on ' + TIER_NAME[plan()] + '.' }),
+          (locked() || childDev()) ? h('p', { class:'ob-hint', text:'Ask a grown-up.' }) :
+            h('div', { class:'fhe-actions' }, h('button', { type:'button', class:'btn secondary', text:'Not now', onClick:close }),
+              h('button', { type:'button', class:'btn', id:'fhplSee', text:'See the plans', onClick:() => { close(); try{ showPage('settings'); }catch(e){} setTimeout(() => { try{ fhSettingsOpen('stPlan'); }catch(e){} }, 60); } })))));
+    document.body.appendChild(m);
+    return false;
+  }
+
+  function plansList(){
+    const paid = t => Object.keys(FEATURES).filter(f => FEATURES[f] === t).map(f => NAMES[f]);
+    const col = (t, lines, lead) => h('div', { class:'fhpl-col fhpl-c-' + t }, h('b', { text:TIER_NAME[t] }), lead ? h('small', { text:lead }) : null, h('ul', {}, lines.map(x => h('li', { text:x }))));
+    return h('details', { class:'fhpl-what', id:'stPlanWhat' }, h('summary', { text:'What’s in each plan' }),
+      h('div', { class:'fhpl-cols' }, col('free', FREE_LINES), col('plus', paid('plus'), 'Everything in Free, and:'), col('pro', paid('pro'), 'Everything in Plus, and the AI helpers:')));
+  }
+  /* Settings › Your plan (grown-ups only) */
+  function settingsCard(){
+    if(locked() || childDev()) return null;
+    refresh();
+    const s = (() => { try{ return FHSync.summary(); }catch(e){ return {}; } })(), signed = s.mode === 'ok';
+    const c = cache(), p = plan(), body = [];
+    if(!live()){
+      body.push(h('p', { class:'fhpl-now', id:'stPlanNow' }, h('b', { text:'Everything is included while we test.' })));
+      body.push(h('p', { class:'ob-hint', text:'Households signed in to sync before launch day keep Plus free for life, as a thank-you for testing. The AI helpers will come with Pro, with a free 14-day trial.' }));
+      if(!signed) body.push(h('p', { class:'ob-hint', id:'stPlanSignIn' }, 'To keep it, sign in under ',
+        h('a', { href:'#', text:'Sync & sharing', onClick:e => { e.preventDefault(); try{ fhSettingsOpen('stSync'); }catch(x){} } }), ' before launch day, so we know your household.'));
+    }else{
+      let line = TIER_NAME[p];
+      if(c.source === 'founder' || (p === 'plus' && c.founder && !c.source)) line += ': a founding household, free for life';
+      else if(c.source === 'owner') line += ' (the owner’s account)';
+      else if(c.source === 'gift' && c.until) line += ': a gift, until ' + fmtDate(c.until);
+      else if(c.source === 'trial' && c.until) line += ': free trial, until ' + fmtDate(c.until);
+      else if(c.until) line += c.renews ? ', renews ' + fmtDate(c.until) : ', until ' + fmtDate(c.until);
+      body.push(h('p', { class:'fhpl-now', id:'stPlanNow' }, 'Your household is on ', h('b', { text:line })));
+      if(!signed) body.push(h('p', { class:'ob-hint', text:'Plans belong to a household: sign in under Sync & sharing to use yours on this device.' }));
+      else if(p !== 'pro') body.push(h('p', { class:'ob-hint', id:'stPlanUp', text:'Upgrading opens soon.' }));
+    }
+    body.push(plansList());
+    return h('div', { class:'st-card', id:'stPlan' }, h('h3', { text:'⭐ Your plan' }), body);
+  }
+  function summary(){ return live() ? TIER_NAME[plan()] : 'Everything included while we test'; }
+
+  /* ask again when this device joins, leaves or changes household (not on every sync) */
+  let lastHh = null;
+  try{ FHSync.onChange(() => { const s = FHSync.summary(), id = s.mode === 'ok' && s.household ? s.household.id : ''; if(id !== lastHh){ lastHh = id; refresh(true); } }); }catch(e){}
+  setTimeout(() => refresh(true), 3000);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') refresh(); });
+
+  return { FEATURES, NAMES, live, plan, has, tierOf, need, badge, inPlay, refresh, settingsCard, summary,
+    _test:{ live:v => { testLive = v; }, set:v => { if(v) fhSaveJSON(KEY, v); else fhRawRemove(KEY); } } };
 })();
 
 /* ==================== QUICK ADD (AI helper: FHAI.available, agreement through FHAI.call) ====================
@@ -23730,7 +23883,8 @@ const FHAdapt = (function(){
   }
   /* the answer, made safe for the app: real units, numbers, short text */
   function clean(r){
-    const txt = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
+    // Fahrenheit left in brackets ("74°C (165°F)") comes off: the app is metric
+    const txt = (s, n) => String(s == null ? '' : s).replace(/\s*\(\s*\d+\s*(?:°\s*F|degrees\s*F(?:ahrenheit)?)\s*\)/gi, '').replace(/\s+/g, ' ').trim().slice(0, n);
     const ings = (Array.isArray(r.ingredients) ? r.ingredients : []).map(i => ({ name:txt(i && i.name, 60), qty:Math.max(0, Math.round((+((i && i.qty)) || 0) * 100) / 100), unit:UNITS.indexOf(i && i.unit) >= 0 ? i.unit : 'each' }))
       .filter(i => i.name);
     // "Low for 4 to 5 hours or High for 2 to 3": the timer is the first time given (4 hours), whatever the answer said
