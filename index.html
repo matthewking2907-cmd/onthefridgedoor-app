@@ -3697,18 +3697,106 @@ button.fhah-row{ cursor:pointer; }
 .fhpl-c-plus{ border-color:color-mix(in srgb, var(--accent) 35%, var(--panel-line)); }
 .fhpl-c-pro{ border-color:var(--accent); }
 
-/* ---- Themes: decorations along the top, falling things, the picker (ob_looks.js) ---- */
-.fhlk-strip{ position:fixed; left:0; right:0; top:env(safe-area-inset-top, 0px); height:28px; z-index:3450; pointer-events:none; background-repeat:repeat-x; background-size:120px 28px; }
-.fhlk-fall{ position:fixed; inset:0; z-index:3450; pointer-events:none; overflow:hidden; }
-body.fhk-on .fhlk-strip, body.fhk-on .fhlk-fall{ z-index:4100; }
-.fhlk-fall i{ position:absolute; top:-20px; display:block; animation-name:fhlkFall; animation-timing-function:linear; animation-iteration-count:infinite; will-change:transform; }
-@keyframes fhlkFall{ from{ transform:translate3d(0,0,0) rotate(0deg); } to{ transform:translate3d(var(--dx, 0px), 110vh, 0) rotate(var(--rot, 0deg)); } }
-.fhlk-snow{ border-radius:50%; }
-.fhlk-leaf{ border-radius:0 70% 0 70%; }
-.fhlk-petal{ border-radius:60% 0 60% 0; }
-.fhlk-confetti{ border-radius:1px; }
-:root[data-theme="light"] .fhlk-fall .fhlk-snow{ background:#c9d7e4 !important; }
-@media (prefers-reduced-motion: reduce){ .fhlk-fall{ display:none; } }
+/* ---- Themes: the fridge door dressed for the season (ob_looks.js) ---- */
+:root{ --fhlk-web:rgba(43,37,48,.22); --fhlk-leg:rgba(43,37,48,.7); --fhlk-frost:rgba(206,226,244,.95); --fhlk-frost2:rgba(206,226,244,.5); }
+:root[data-theme="dark"]{ --fhlk-web:rgba(241,235,245,.32); --fhlk-leg:rgba(241,235,245,.75); --fhlk-frost:rgba(150,186,222,.42); --fhlk-frost2:rgba(150,186,222,.16); }
+/* tape holding Today's tiles and cards */
+html[data-look] .fhly-tile, html[data-look] .fhly-card{ position:relative; }
+html[data-look] .fhly-card{ overflow:visible; }
+html[data-look] .fhly-tile::before, html[data-look] .fhly-card::before, html[data-look] .fhly-card::after, .fhlk-tape{
+  content:""; position:absolute; top:-9px; left:50%; width:58px; height:18px; transform:translateX(-50%) rotate(-4deg); opacity:.95; pointer-events:none; z-index:2;
+  clip-path:polygon(0 0,5% 14%,1% 30%,5% 46%,1% 62%,5% 78%,1% 92%,3% 100%,97% 100%,99% 86%,95% 70%,99% 54%,95% 38%,99% 22%,95% 8%,100% 0); }
+html[data-look] .fhly-tiles .fhly-tile:nth-child(even)::before{ transform:translateX(-50%) rotate(3deg); }
+html[data-look] .fhly-card::before{ left:22%; }
+html[data-look] .fhly-card::after{ left:78%; transform:translateX(-50%) rotate(3deg); }
+html[data-look="festive"] .fhly-tile::before, html[data-look="festive"] .fhly-card::before, html[data-look="festive"] .fhly-card::after, .fhlk-tape.festive{
+  background:linear-gradient(#B3262E 0 3px,#FFF8EE 3px 4px,transparent 4px calc(100% - 4px),#FFF8EE calc(100% - 4px) calc(100% - 3px),#B3262E calc(100% - 3px)),radial-gradient(circle,#B3262E 1.1px,transparent 1.4px) 1.5px 50%/6px 6px repeat-x,repeating-linear-gradient(45deg,transparent 0 2.6px,rgba(46,125,79,.85) 2.6px 3.6px,transparent 3.6px 5.5px),repeating-linear-gradient(-45deg,transparent 0 2.6px,rgba(46,125,79,.85) 2.6px 3.6px,transparent 3.6px 5.5px),#FFF8EE; }
+html[data-look="halloween"] .fhly-tile::before, html[data-look="halloween"] .fhly-card::before, html[data-look="halloween"] .fhly-card::after, .fhlk-tape.halloween{
+  background:repeating-linear-gradient(-45deg,#151018 0 6px,#EE7A1E 6px 12px); }
+html[data-look="easter"] .fhly-tile::before, html[data-look="easter"] .fhly-card::before, html[data-look="easter"] .fhly-card::after, .fhlk-tape.easter{
+  background:repeating-linear-gradient(0deg,rgba(185,166,240,.55) 0 5px,transparent 5px 10px),repeating-linear-gradient(90deg,rgba(185,166,240,.55) 0 5px,transparent 5px 10px),#ffffff; }
+html[data-look="birthday"] .fhly-tile::before, html[data-look="birthday"] .fhly-card::before, html[data-look="birthday"] .fhly-card::after, .fhlk-tape.birthday{
+  background:radial-gradient(circle,#F25F8E 2px,transparent 2.6px) 0 0/9px 9px,radial-gradient(circle,#33B6A6 2px,transparent 2.6px) 4.5px 4.5px/9px 9px,#ffffff; }
+html[data-look="autumn"] .fhly-tile::before, html[data-look="autumn"] .fhly-card::before, html[data-look="autumn"] .fhly-card::after, .fhlk-tape.autumn{
+  background:repeating-linear-gradient(90deg,rgba(120,36,20,.75) 0 6px,transparent 6px 11px,rgba(38,70,44,.8) 11px 14px,transparent 14px 19px),repeating-linear-gradient(0deg,rgba(120,36,20,.75) 0 6px,transparent 6px 11px,rgba(38,70,44,.8) 11px 14px,transparent 14px 19px),#D0913E; }
+html[data-look] .fhly-tiles{ margin-top:12px; row-gap:18px; }
+/* magnets */
+.fhlk-mag{ position:absolute; top:-15px; right:-7px; z-index:3; pointer-events:none; filter:drop-shadow(0 3px 3px rgba(0,0,0,.28)); line-height:0; }
+.fhlk-mag.acorn{ top:-18px; right:-3px; }
+/* the screen's corners */
+.fhlk-door{ position:fixed; inset:0; z-index:3450; pointer-events:none; overflow:hidden; }
+body.fhk-on .fhlk-door{ z-index:4100; }
+.fhlk-frost{ position:absolute; width:190px; height:190px; animation:fhlkFrost 5s ease-out both; }
+.fhlk-frost.lb{ left:-70px; bottom:-70px; background:radial-gradient(circle at 37% 63%, var(--fhlk-frost), var(--fhlk-frost2) 35%, transparent 68%); }
+.fhlk-frost.rb{ right:-70px; bottom:-70px; background:radial-gradient(circle at 63% 63%, var(--fhlk-frost), var(--fhlk-frost2) 35%, transparent 68%); }
+.fhlk-frost.rt{ right:-80px; top:40px; background:radial-gradient(circle at 70% 40%, var(--fhlk-frost), var(--fhlk-frost2) 35%, transparent 66%); }
+.fhlk-frost.rb svg{ transform:scaleX(-1); }
+@keyframes fhlkFrost{ from{ opacity:0; transform:scale(.7); } to{ opacity:1; transform:scale(1); } }
+.fhlk-web{ position:absolute; line-height:0; }
+.fhlk-web.tl{ left:0; top:56px; }
+@media (min-width:1024px){ .fhlk-web.tl{ top:0; } }
+.fhlk-web.br{ right:0; bottom:0; transform:scale(-1,-1); }
+/* Today's moment */
+.fhlk-moment{ display:inline-flex; align-self:flex-start; width:max-content; max-width:100%; margin:-4px 0 12px; padding:7px 12px; border-radius:999px; background:var(--accent-tint); color:var(--accent-dark); font-weight:700; font-size:14px; }
+.fhlk-bday{ position:relative; margin:10px 0 18px; padding:26px 130px 20px 18px; border-radius:18px; background:var(--accent-tint); border:1px solid var(--accent-tint2); }
+.fhlk-bday::before, .fhlk-bday::after{ content:""; position:absolute; top:-9px; width:58px; height:18px; opacity:.95; clip-path:polygon(0 0,5% 14%,1% 30%,5% 46%,1% 62%,5% 78%,1% 92%,3% 100%,97% 100%,99% 86%,95% 70%,99% 54%,95% 38%,99% 22%,95% 8%,100% 0);
+  background:radial-gradient(circle,#F25F8E 2px,transparent 2.6px) 0 0/9px 9px,radial-gradient(circle,#33B6A6 2px,transparent 2.6px) 4.5px 4.5px/9px 9px,#ffffff; }
+.fhlk-bday::before{ left:12%; transform:rotate(-4deg); }
+.fhlk-bday::after{ left:44%; transform:rotate(3deg); }
+.fhlk-bday b{ display:block; position:relative; font-size:1.35rem; color:var(--accent-dark); line-height:1.2; }
+.fhlk-bday small{ display:block; position:relative; color:var(--muted); font-size:14px; margin-top:4px; }
+.fhlk-balloons{ position:absolute; right:4px; top:-6px; width:118px; height:150px; pointer-events:none; color:var(--muted); }
+.fhlk-strings{ position:absolute; inset:0; }
+.fhlk-balloon{ position:absolute; line-height:0; animation:fhlkBob 4s ease-in-out infinite; }
+.fhlk-balloon.b1{ animation-delay:-1.3s; } .fhlk-balloon.b2{ animation-delay:-2.6s; }
+@keyframes fhlkBob{ 0%,100%{ transform:translateY(0) rotate(-2deg); } 50%{ transform:translateY(-8px) rotate(2deg); } }
+.fhlk-bits{ position:absolute; inset:0; pointer-events:none; }
+.fhlk-bits i{ position:absolute; left:40%; top:50%; width:9px; height:4px; border-radius:1px; animation:fhlkPop 1.3s cubic-bezier(.2,.8,.3,1) both; }
+.fhlk-bits.still i{ animation:none; transform:translate(var(--x),var(--y)) rotate(var(--r)); }
+@keyframes fhlkPop{ from{ transform:translate(0,0) scale(0) rotate(0); } to{ transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r)); } }
+.fhlk-hunt{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:-4px 0 14px; padding:10px 14px; border-radius:14px; background:var(--accent-tint); color:var(--accent-dark); font-weight:700; font-size:14px; }
+.fhlk-hunt-eggs{ display:flex; gap:3px; line-height:0; }
+.fhlk-hunt-eggs svg{ width:14px; height:18px; }
+.fhlk-hunt-eggs .not ellipse{ stroke:var(--accent); stroke-width:1.4; stroke-dasharray:2 2; }
+.fhlk-hunt-eggs .not path{ display:none; }
+.fhlk-spider{ position:absolute; top:-16px; right:24px; width:28px; z-index:5; pointer-events:none; }
+.fhlk-thread{ position:absolute; top:0; left:13.5px; width:1px; height:14px; background:var(--fhlk-leg); opacity:.7; }
+.fhlk-spider-body{ position:absolute; top:10px; left:0; line-height:0; transform:scale(.85); }
+.fhlk-spider.drop .fhlk-thread{ animation:fhlkThread 6s ease-in-out 1 both; }
+.fhlk-spider.drop .fhlk-spider-body{ animation:fhlkDrop 6s ease-in-out 1 both; }
+@keyframes fhlkThread{ 0%{ height:0; } 35%,60%{ height:160px; } 100%{ height:14px; } }
+@keyframes fhlkDrop{ 0%{ transform:translateY(-24px) scale(.85); } 35%,60%{ transform:translateY(146px) scale(.85); } 47%{ transform:translateY(140px) scale(.85) rotate(6deg); } 100%{ transform:translateY(0) scale(.85); } }
+.fhlk-foot{ position:relative; display:block; height:86px; margin:6px -16px -16px; overflow:hidden; pointer-events:none; }
+.fhlk-g{ position:absolute; left:0; right:0; bottom:0; line-height:0; }
+.fhlk-ears{ position:absolute; right:18%; bottom:26px; display:flex; gap:6px; animation:fhlkPeek 6s ease-in-out infinite; }
+.fhlk-ear{ line-height:0; transform-origin:50% 100%; }
+.fhlk-ear.twitch{ animation:fhlkTwitch 5s ease-in-out infinite; }
+@keyframes fhlkPeek{ 0%,100%{ transform:translateY(16px); } 30%,70%{ transform:translateY(0); } }
+@keyframes fhlkTwitch{ 0%,80%,100%{ transform:rotate(0); } 84%{ transform:rotate(-12deg); } 88%{ transform:rotate(4deg); } 92%{ transform:rotate(-6deg); } }
+.fhlk-leaves{ width:calc(100% + 32px); border:0; background:radial-gradient(ellipse 46% 62% at 50% 100%, var(--panel) 98%, transparent 100%); cursor:pointer; pointer-events:auto; font:inherit; padding:0; }
+.fhlk-leaf{ position:absolute; line-height:0; }
+.fhlk-leaf.l0{ left:16%; bottom:22px; rotate:-30deg; } .fhlk-leaf.l1{ left:26%; bottom:30px; rotate:40deg; }
+.fhlk-leaf.l2{ left:36%; bottom:18px; rotate:-70deg; } .fhlk-leaf.l3{ left:46%; bottom:32px; rotate:15deg; }
+.fhlk-leaf.l4{ left:56%; bottom:22px; rotate:-20deg; } .fhlk-leaf.l5{ left:66%; bottom:28px; rotate:60deg; }
+.fhlk-leaf.l6{ left:76%; bottom:16px; rotate:-45deg; } .fhlk-leaf.l7{ left:31%; bottom:8px; rotate:80deg; }
+.fhlk-leaf.l8{ left:61%; bottom:8px; rotate:-80deg; } .fhlk-leaf.l9{ left:51%; bottom:6px; rotate:100deg; }
+.fhlk-leaf.l2, .fhlk-leaf.l6{ animation:fhlkRustle 3.5s ease-in-out infinite; }
+@keyframes fhlkRustle{ 0%,100%{ translate:0 0; } 40%{ translate:-3px 0; } 70%{ translate:2px 0; } }
+.fhlk-leaves.scatter .fhlk-leaf{ animation:fhlkScatter 2.4s ease-out both; }
+.fhlk-leaves.scatter .fhlk-leaf:nth-child(odd){ --sx:-60px; } .fhlk-leaves.scatter .fhlk-leaf:nth-child(even){ --sx:70px; }
+@keyframes fhlkScatter{ 0%{ translate:0 0; } 30%{ translate:var(--sx, 40px) -70px; } 100%{ translate:0 0; } }
+.fhlk-leaves-hint{ position:absolute; left:50%; top:4px; transform:translateX(-50%); font-size:12px; font-weight:700; color:var(--muted); background:var(--panel); padding:3px 9px; border-radius:999px; }
+/* the egg hunt's eggs peek in from the screen's edge */
+.fhlk-egg{ position:fixed; z-index:3440; width:44px; height:48px; padding:0; border:0; background:none; cursor:pointer; line-height:0; display:flex; align-items:center; justify-content:center; animation:fhlkEgg 4s ease-in-out infinite; }
+.fhlk-egg.r{ right:-14px; } .fhlk-egg.l{ left:-14px; }
+.fhlk-egg.found{ animation:fhlkFound .7s ease-out both; }
+@keyframes fhlkEgg{ 0%,100%{ transform:rotate(-8deg); } 50%{ transform:rotate(8deg); } }
+@keyframes fhlkFound{ to{ transform:scale(1.8) translateY(-20px); opacity:0; } }
+.fhlk-toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); z-index:9600; background:#2b2431; color:#fff; padding:10px 16px; border-radius:14px; font-weight:700; font-size:14px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
+/* Reduce motion, or the phone asks for less: everything stands still */
+html.fhlk-calm .fhlk-door *, html.fhlk-calm .fhlk-balloon, html.fhlk-calm .fhlk-ears, html.fhlk-calm .fhlk-ear, html.fhlk-calm .fhlk-leaf, html.fhlk-calm .fhlk-egg, html.fhlk-calm .fhlk-spider *{ animation:none !important; }
+@media (prefers-reduced-motion: reduce){ .fhlk-door *, .fhlk-balloon, .fhlk-ears, .fhlk-ear, .fhlk-leaf, .fhlk-egg, .fhlk-spider *, .fhlk-bits i{ animation:none !important; } .fhlk-bits i{ transform:translate(var(--x),var(--y)) rotate(var(--r)); } }
+/* the picker */
 .fhlk-block{ margin-top:14px; }
 .fhlk-block .ob-label .fhpl-badge{ margin-left:8px; }
 .fhlk-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin:6px 0 12px; }
@@ -3717,12 +3805,11 @@ body.fhk-on .fhlk-strip, body.fhk-on .fhlk-fall{ z-index:4100; }
 .fhlk-card.on{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
 .fhlk-card b{ font-size:14px; margin-top:4px; }
 .fhlk-card small{ font-size:12px; color:var(--muted); line-height:1.3; }
-.fhlk-prev{ position:relative; height:70px; border-radius:10px; border:1px solid var(--panel-line); background:var(--cream); overflow:hidden; }
-.fhlk-prev-strip{ position:absolute; left:0; right:0; top:0; height:28px; background-repeat:repeat-x; background-size:84px 20px; }
-.fhlk-prev i{ position:absolute; width:7px; height:7px; display:block; }
-.fhlk-prev i.fhlk-snow{ width:5px; height:5px; }
-.fhlk-prev i.fhlk-confetti{ height:3px; }
-.fhlk-prev-btn{ position:absolute; right:8px; bottom:8px; width:34px; height:12px; border-radius:6px; }
+.fhlk-prev{ position:relative; height:74px; border-radius:10px; border:1px solid var(--panel-line); background:var(--cream); overflow:hidden; }
+.fhlk-prev-card{ position:absolute; left:12px; right:22px; top:20px; bottom:-8px; border-radius:10px; border:1px solid var(--panel-line); background:var(--white); }
+.fhlk-prev-card .fhlk-tape{ top:-8px; width:44px; height:14px; }
+.fhlk-prev-btn{ position:absolute; right:8px; bottom:16px; width:30px; height:10px; border-radius:5px; }
+.fhlk-prev-mag{ position:absolute; right:4px; top:6px; line-height:0; transform:scale(.62); transform-origin:top right; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
 .fhlk-sw{ display:flex; gap:10px; align-items:flex-start; padding:8px 0; cursor:pointer; }
 .fhlk-sw input{ margin-top:3px; width:18px; height:18px; accent-color:var(--accent); flex:none; }
 .fhlk-sw span{ display:flex; flex-direction:column; gap:2px; }
@@ -3745,19 +3832,19 @@ var FHTheme = (function(){
      and the Follow the calendar choice live in ob_looks.js (FHLooks); this part only paints the colours before the
      first draw. c = [cream, panel, line, ink, muted, card, accent, accent-dark, tint, tint2] */
   var LOOKS = {
-    festive:  { name:'Festive', line:'Fairy lights and snow',
+    festive:  { name:'Festive', line:'Knitted tape, frost and a countdown',
       l:['#F7F9FB','#E9EEF2','#D6DEE5','#1E2A33','#5E6F82','#ffffff','#B3262E','#8E1D24','#FBE9EA','#F5D3D5'],
       d:['#121B26','#1C2734','#2C3A4B','#EEF2F6','#A3B0BF','#182230','#C9434B','#F2A3A8','#3A1F25','#4A272E'] },
-    halloween:{ name:'Halloween', line:'Pumpkins and falling leaves',
+    halloween:{ name:'Halloween', line:'Cobwebs and a dangling spider',
       l:['#FBF6EF','#F1E8DC','#E4D6C4','#2A2230','#6F6072','#ffffff','#A84C0E','#8A3E0B','#FCEBDD','#F7D8BF'],
       d:['#17111F','#231A2E','#362A45','#F1EBF5','#ADA0BA','#1E1628','#B0541A','#F9BE8E','#3B2618','#4B301E'] },
-    easter:   { name:'Easter', line:'Painted eggs and blossom',
+    easter:   { name:'Easter', line:'Gingham, a bunny and an egg hunt',
       l:['#FBFAF4','#EEF3E6','#DDE6D1','#26302A','#5F6D62','#ffffff','#6E4FA8','#563C88','#F1ECFA','#E4DBF4'],
       d:['#161A1F','#20262C','#333B43','#EEF0F2','#A5AEB6','#1B2026','#7A5CBC','#CDBDF0','#2D2640','#3A3052'] },
-    birthday: { name:'Birthday', line:'Bunting and confetti',
+    birthday: { name:'Birthday', line:'Polka dots, balloons and confetti',
       l:['#FFF9F5','#F6ECF2','#EBDCE6','#2D2430','#73637A','#ffffff','#C02F64','#9C2551','#FCE8EF','#F8D2E0'],
       d:['#1A1420','#261D2D','#3A2D44','#F4EEF6','#B3A5BC','#21182A','#C23A70','#F6B2CB','#3D1E2C','#4E2638'] },
-    autumn:   { name:'Autumn', line:'A string of leaves',
+    autumn:   { name:'Autumn', line:'Tartan, conkers and a leaf pile',
       l:['#FBF7F1','#F2EADF','#E5D8C7','#2E261F','#6F6254','#ffffff','#A44C22','#843D1B','#F9E7DD','#F2D2C1'],
       d:['#191512','#25201B','#3A322A','#F3EEE8','#B4A797','#201B17','#AC552B','#F0B08E','#3A2518','#4A2F1F'] }
   };
@@ -15693,6 +15780,7 @@ function fhDayPage(root, page, base){
   const dash = fhDayDash(date, { layout:true, redraw:function(){ fhDayPage(root, page, base); } });
   if(root.dataset.slide){ dash.classList.add('fhday-in-' + root.dataset.slide); delete root.dataset.slide; }
   root.appendChild(dash);
+  if(n === 0 && page === 'today'){ try{ FHLooks.today(root, date); }catch(e){} }   // the theme's moment (ob_looks.js)
   if(!root.__fhSwipe){
     root.__fhSwipe = true;
     let x0 = null, y0 = 0;
@@ -23604,56 +23692,49 @@ var FHPlan = (function(){
     _test:{ live:v => { testLive = v; }, set:v => { if(v) fhSaveJSON(KEY, v); else fhRawRemove(KEY); } } };
 })();
 
-/* ==================== THEMES: decorations, Follow the calendar and the picker (Plus) ====================
-   specs/tiers-and-pricing.md › Themes, from Matthew's examples (2 Dec 2026). A theme is a whole look: its colours are
-   painted by FHTheme in <head> (LOOKS in ob_theme.js) and this module adds the rest:
-   - a string of decorations along the top of the screen (fairy lights, pumpkins, eggs, bunting, leaves), drawn in SVG;
-   - a few gently falling things (snow, leaves, petals, confetti), never on Reduce motion or when the phone asks for less
-     motion, capped by screen width, and never catching a tap;
-   - Follow the calendar: a few days before a celebration the household has turned on in Occasions (Christmas,
-     Halloween, Easter, as the pet's seasonal shop does) and on a family birthday added there, the matching theme;
-     otherwise the theme chosen, or Autumn in autumn when none is. Worked out once a day and kept in the theme setting
-     (auto: { d, look }) so <head> paints the right colours before the first draw.
-   Per device, like the rest of Appearance (family-hub-theme-v1, never synced). Themes and Follow the calendar are Plus
-   (FHPlan 'themes'; everything is included until launch); Reduce motion is free. */
+/* ==================== THEMES: the fridge door dressed for the season (Plus) ====================
+   specs/tiers-and-pricing.md › Themes; Matthew's mock-ups canvas "FridgeDoor themes" (2 Dec 2026): the fridge door is
+   the theme. Colours are painted by FHTheme in <head> (LOOKS in ob_theme.js, light and dark, following the device's
+   light/dark/auto); this module adds what's stuck on the door:
+   - tape holding Today's tiles and cards (CSS on .fhly-tile / .fhly-card under html[data-look]): Fair Isle knit,
+     black-and-orange stripes, pastel gingham, polka dots, tartan;
+   - fridge magnets on Today's tiles (gingerbread, pumpkin, conker and acorn);
+   - the screen's corners (.fhlk-door, never catching a tap): frost creeping in, cobwebs;
+   - each theme's moment on Today (today(), called by fhDayPage for today): "23 sleeps to Christmas", a spider that
+     drops on its thread (once in a while, not on every redraw), "Happy birthday, Nan!" with balloons and one confetti
+     pop a day, grass with a bunny peeking over it and an egg hunt (eggs peek in from the screen's edge on six pages;
+     per device, per Easter: family-hub-egg-hunt), a leaf pile that scatters when tapped and "Clocks go back on Sunday";
+   - Follow the calendar: Birthday on a family birthday in Occasions, a celebration's theme a few days before (when
+     turned on there), Autumn in autumn when no theme is chosen; kept as auto:{d, look} for <head>.
+   Reduce motion (free) and the phone's own setting: everything stands still (html.fhlk-calm). Per device
+   (family-hub-theme-v1, never synced). Themes and Follow the calendar are Plus (FHPlan 'themes'). */
 const FHLooks = (function(){
   const IDS = ['festive', 'halloween', 'easter', 'birthday', 'autumn'];
-  // celebration (Occasions festival id) -> theme, days before, days after
   const CELEB = { christmas:['festive', 24, 1], halloween:['halloween', 14, 0], easter:['easter', 14, 1] };
   const AUTUMN = [9, 10, 11];
-  const WIRE = '#8a8278';
-  const enc = s => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
-  const svg = body => "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'><path d='M0 3 Q30 13 60 3 Q90 13 120 3' fill='none' stroke='" + WIRE + "' stroke-width='1.2'/>" + body + '</svg>';
-  const wireY = x => { const t = (x % 60) / 60; return 3 + 20 * t * (1 - t); };
-  const at = (xs, f) => xs.map((x, i) => f(x, wireY(x), i)).join('');
-  const STRIP = {
-    festive: svg(at([12, 36, 60, 84, 108], (x, y, i) => {
-      const c = ['#E5484D', '#F5B83D', '#3FB37F', '#4C8DF6', '#E5484D'][i];
-      return "<rect x='" + (x - 1.6) + "' y='" + (y - 0.5) + "' width='3.2' height='3' rx='0.6' fill='#5a554e'/><ellipse cx='" + x + "' cy='" + (y + 6.5) + "' rx='3.2' ry='4.6' fill='" + c + "'/><ellipse cx='" + (x - 1) + "' cy='" + (y + 5) + "' rx='0.9' ry='1.6' fill='#fff' opacity='.55'/>";
-    })),
-    halloween: svg(at([18, 60, 102], (x, y) =>
-      "<path d='M" + x + ' ' + (y + 1) + ' l0 3' + "' stroke='#4f7a2a' stroke-width='1.6'/><ellipse cx='" + x + "' cy='" + (y + 9) + "' rx='7' ry='5.6' fill='#EE7A1E'/><path d='M" + (x - 2.5) + ' ' + (y + 4) + ' q-1.5 5 0 10 M' + (x + 2.5) + ' ' + (y + 4) + " q1.5 5 0 10' stroke='#C45E10' stroke-width='1' fill='none'/>")),
-    easter: svg(at([12, 36, 60, 84, 108], (x, y, i) => {
-      const c = ['#F7A8C4', '#FFD86B', '#9ED9C5', '#B9A6F0', '#8FC7F2'][i];
-      return "<line x1='" + x + "' y1='" + y + "' x2='" + x + "' y2='" + (y + 2.5) + "' stroke='" + WIRE + "' stroke-width='1'/><ellipse cx='" + x + "' cy='" + (y + 8.5) + "' rx='4.3' ry='5.8' fill='" + c + "'/><path d='M" + (x - 4) + ' ' + (y + 8) + ' l2 -1.6 2 1.6 2 -1.6 2 1.6' + "' stroke='#fff' stroke-width='1' fill='none' opacity='.85'/>";
-    })),
-    birthday: svg(at([10, 30, 50, 70, 90, 110], (x, y, i) => {
-      const c = ['#F25F8E', '#FFC23D', '#33B6A6', '#8E6BE8', '#4C9BF5', '#FF8A3D'][i];
-      return "<path d='M" + (x - 6) + ' ' + (y - 0.4) + ' L' + (x + 6) + ' ' + (y - 0.4) + ' L' + x + ' ' + (y + 11) + " Z' fill='" + c + "'/>";
-    })),
-    autumn: svg(at([14, 38, 62, 86, 110], (x, y, i) => {
-      const c = ['#C2532B', '#E89B2E', '#9E3B1F', '#D97A27', '#B8862B'][i];
-      return "<path d='M" + x + ' ' + (y + 1) + ' C' + (x + 6) + ' ' + (y + 3) + ' ' + (x + 6) + ' ' + (y + 11) + ' ' + x + ' ' + (y + 14) + ' C' + (x - 6) + ' ' + (y + 11) + ' ' + (x - 6) + ' ' + (y + 3) + ' ' + x + ' ' + (y + 1) + " Z' fill='" + c + "'/><path d='M" + x + ' ' + (y + 2) + ' L' + x + ' ' + (y + 13) + "' stroke='#5e2a14' stroke-width='.7' opacity='.6'/>";
-    }))
+  const EGG_KEY = 'family-hub-egg-hunt';
+  // where each egg peeks in from: page, side, how far down the screen
+  const EGGS = [['today', 'r', 38], ['calendar', 'l', 62], ['mealplan', 'r', 72], ['shopping', 'l', 46], ['chores', 'r', 58], ['recipes', 'l', 76]];
+  const EGG_COL = ['#F7A8C4', '#FFD86B', '#9ED9C5', '#B9A6F0', '#8FC7F2', '#F9B98A'];
+
+  /* ---- drawings ---- */
+  const SVG = {
+    ginger:'<svg width="40" height="46" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2a7 7 0 0 1 7 7 7 7 0 0 1-2.2 5.1H31a4 4 0 0 1 0 8h-5v6l5 9a4 4 0 0 1-7 4l-4-7-4 7a4 4 0 0 1-7-4l5-9v-6H9a4 4 0 0 1 0-8h6.2A7 7 0 0 1 13 9a7 7 0 0 1 7-7z" fill="#B87333"/><circle cx="17.5" cy="8.5" r="1.2" fill="#3B2412"/><circle cx="22.5" cy="8.5" r="1.2" fill="#3B2412"/><path d="M17 11.5q3 2 6 0M8 17.5q1.5 1.5 3 0M29 17.5q1.5 1.5 3 0M14 36q2 1.5 4 0M22 36q2 1.5 4 0" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="20" cy="20" r="1.5" fill="#E5484D"/><circle cx="20" cy="25" r="1.5" fill="#3FB37F"/></svg>',
+    pumpkin:'<svg width="46" height="42" viewBox="0 0 44 40" aria-hidden="true"><path d="M21 7q1-5 5-6" stroke="#4F7A2A" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="13" cy="23" rx="10" ry="14" fill="#D9661A"/><ellipse cx="31" cy="23" rx="10" ry="14" fill="#D9661A"/><ellipse cx="22" cy="23" rx="11" ry="15.5" fill="#EE7A1E"/><path d="M13 20l4-5 3 5zM24 20l3-5 4 5zM13 27q9 8 18 0q-3 1-4.5-1l-2 2-2.5-2-2.5 2-2-2q-1.5 2-4.5 1z" fill="#2B1B0E"/></svg>',
+    conker:'<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#7A3B1C"/><path d="M18 3a15 15 0 0 1 15 15" stroke="#9A5228" stroke-width="3" fill="none"/><ellipse cx="13" cy="25" rx="7" ry="5" fill="#C9A77C" opacity=".85"/><ellipse cx="12" cy="11" rx="3.5" ry="2" fill="#fff" opacity=".35" transform="rotate(-30 12 11)"/></svg>',
+    acorn:'<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 2v6" stroke="#5E3A1E" stroke-width="2.4" stroke-linecap="round"/><path d="M3 15c0-5 5-7 12-7s12 2 12 7v1H3z" fill="#7A5230"/><path d="M3 15h24" stroke="#5E3A1E" stroke-width="1.2"/><path d="M5 16h20c0 10-4 20-10 22C9 36 5 26 5 16z" fill="#C98A3A"/><ellipse cx="11" cy="22" rx="2" ry="4" fill="#fff" opacity=".3"/></svg>',
+    egg:c => '<svg width="26" height="32" viewBox="0 0 26 32" aria-hidden="true"><ellipse cx="13" cy="17" rx="11.5" ry="14.5" fill="' + c + '"/><path d="M2 16l3.6-3 3.6 3 3.6-3 3.6 3 3.6-3 3.6 3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>',
+    balloon:c => '<svg width="44" height="54" viewBox="0 0 44 54" aria-hidden="true"><path d="M22 2C33 2 41 11 41 22C41 35 30 46 22 50C14 46 3 35 3 22C3 11 11 2 22 2Z" fill="' + c + '"/><path d="M19 50l3 4 3-4z" fill="' + c + '"/><ellipse cx="15" cy="15" rx="4" ry="7" fill="#fff" opacity=".35"/></svg>',
+    spider:'<svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true"><path d="M14 10C9 6 5 6 2 9M14 12C9 10 5 11 1 15M14 14C9 14 6 17 3 21M14 15C10 17 8 21 7 25M14 10C19 6 23 6 26 9M14 12C19 10 23 11 27 15M14 14C19 14 22 17 25 21M14 15C18 17 20 21 21 25" stroke="var(--fhlk-leg)" stroke-width="1.4" fill="none" stroke-linecap="round"/><ellipse cx="14" cy="14" rx="5.5" ry="6.5" fill="#0D0A12" stroke="var(--fhlk-leg)" stroke-width="1"/><circle cx="14" cy="7" r="3.5" fill="#0D0A12" stroke="var(--fhlk-leg)" stroke-width="1"/><circle cx="12.7" cy="6.5" r="1" fill="#fff"/><circle cx="15.3" cy="6.5" r="1" fill="#fff"/></svg>',
+    web:'<svg width="150" height="150" viewBox="0 0 150 150" fill="none" stroke="var(--fhlk-web)" stroke-width="1.1" aria-hidden="true"><path d="M0 0L150 0M0 0L145 39M0 0L106 106M0 0L39 145M0 0L0 150"/><path d="M40 0Q34 4 38.6 10.4Q30 18 28.3 28.3Q18 30 10.4 38.6Q4 34 0 40"/><path d="M75 0Q64 8 72.5 19.4Q57 34 53 53Q34 57 19.4 72.5Q8 64 0 75"/><path d="M110 0Q94 12 106 28.5Q84 50 77.8 77.8Q50 84 28.5 106Q12 94 0 110"/></svg>',
+    flake:'<svg width="190" height="190" viewBox="0 0 190 190" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M100 70v40M80 90h40M86 76l28 28M114 76l-28 28"/><path d="M130 120v18M121 129h18M124 123l12 12M136 123l-12 12"/></svg>',
+    grass:(w, hgt, col, step, lo, hi) => { let d = 'M0 ' + hgt; for(let x = 0, i = 0; x < w + step; x += step, i++){ d += 'L' + (x + step / 2) + ' ' + (i % 2 ? lo : hi) + 'L' + (x + step) + ' ' + hgt; } return '<svg width="100%" height="' + hgt + '" viewBox="0 0 ' + w + ' ' + hgt + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + 'Z" fill="' + col + '"/></svg>'; },
+    ear:'<svg width="18" height="56" viewBox="0 0 18 56" aria-hidden="true"><ellipse cx="9" cy="28" rx="8" ry="27" fill="#fff" stroke="#DDE6D1" stroke-width="1"/><ellipse cx="9" cy="30" rx="4" ry="20" fill="#F7C5D7"/></svg>',
+    leaf:c => '<svg width="30" height="34" viewBox="-15 -17 30 34" aria-hidden="true"><path d="M0-16C10-10 11 6 0 16C-11 6-10-10 0-16Z" fill="' + c + '"/><path d="M0-14V14" stroke="#5e2a14" stroke-width=".8" opacity=".5"/></svg>'
   };
-  // what falls: a shape class and its colours
-  const FALL = {
-    festive:   { k:'snow', c:['#ffffff', '#e8f0f8', '#dce8f4'] },
-    halloween: { k:'leaf', c:['#EE7A1E', '#C45E10', '#7B4BB5', '#E89B2E'] },
-    easter:    { k:'petal', c:['#F7A8C4', '#FFD86B', '#B9A6F0', '#ffffff'] },
-    birthday:  { k:'confetti', c:['#F25F8E', '#FFC23D', '#33B6A6', '#8E6BE8', '#4C9BF5'] },
-    autumn:    { k:'leaf', c:['#C2532B', '#E89B2E', '#9E3B1F', '#D97A27'] }
-  };
+  const svgEl = (s, cls) => { const e = h('span', { class:cls, 'aria-hidden':'true' }); e.innerHTML = s; return e; };
+  // a magnet on which tile (1-based), per theme
+  const MAGNETS = { festive:[[1, 'ginger']], halloween:[[2, 'pumpkin']], autumn:[[1, 'conker'], [4, 'acorn']] };
 
   function theme(){ try{ return FHTheme.get(); }catch(e){ return {}; } }
   function allowed(){ return fhPlanHas('themes'); }
@@ -23661,75 +23742,210 @@ const FHLooks = (function(){
     if(theme().calm) return true;
     try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
   }
-  function south(){
-    let tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
-    return /^Australia\/|^Pacific\/(Auckland|Chatham)|^America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Montevideo)|^Africa\/(Johannesburg|Maputo|Harare|Windhoek)/.test(tz);
-  }
+  function tz(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){ return ''; } }
+  function south(){ return /^Australia\/|^Pacific\/(Auckland|Chatham)|^America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Montevideo)|^Africa\/(Johannesburg|Maputo|Harare|Windhoek)/.test(tz()); }
   function day0(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function days(a, b){ return Math.round((day0(b) - day0(a)) / 864e5); }
+  function occasions(){ try{ return (typeof Feature === 'undefined' || Feature.on('occasions')) ? FHOcc.load() : []; }catch(e){ return []; } }
+  function birthdayToday(now){
+    now = day0(now || new Date());
+    const o = occasions().find(x => x.kind === 'birthday' && (() => { try{ const n = FHOcc.next(x, now); return n && +day0(n) === +now; }catch(e){ return false; } })());
+    return o ? String(o.title || '').replace(/[’']s birthday$/i, '').replace(/ birthday$/i, '').trim() : '';
+  }
   /* Follow the calendar's pick for a day, and why ({ look, why, name }) */
   function pick(now){
     now = day0(now || new Date());
-    let list = []; try{ if(typeof Feature === 'undefined' || Feature.on('occasions')) list = FHOcc.load(); }catch(e){}
-    const bday = list.find(o => o.kind === 'birthday' && (() => { try{ const n = FHOcc.next(o, now); return n && +day0(n) === +now; }catch(e){ return false; } })());
-    if(bday) return { look:'birthday', why:'birthday', name:String(bday.title || '').replace(/[’']s birthday$/i, '').replace(/ birthday$/i, '') };
-    for(const o of list){
+    const name = birthdayToday(now);
+    if(name) return { look:'birthday', why:'birthday', name:name };
+    for(const o of occasions()){
       const w = o.kind === 'festival' && CELEB[o.fid]; if(!w) continue;
       let d = null; try{ d = FHOcc.next(o, new Date(+now - w[2] * 864e5)); }catch(e){}
-      if(d && Math.round((day0(d) - now) / 864e5) <= w[1]) return { look:w[0], why:o.fid };
+      if(d && days(now, d) <= w[1]) return { look:w[0], why:o.fid };
     }
     let m = now.getMonth() + 1; if(south()) m = (m + 5) % 12 + 1;
     if(!theme().look && AUTUMN.indexOf(m) >= 0) return { look:'autumn', why:'season' };
     return { look:'', why:'' };
   }
-  /* work out today's pick and keep it in the theme setting, so the colours are right from the first draw */
   function refreshAuto(){
     const t = theme(), d = FHTheme.today();
     const want = t.follow ? pick().look : '';
     if(!t.auto || t.auto.d !== d || t.auto.look !== want) FHTheme.set({ auto:{ d:d, look:want } });
   }
 
-  /* the decorations for the theme showing now */
+  /* ---- the line beside Today's date ---- */
+  function lastSunday(y, m){ const d = new Date(y, m + 1, 0); d.setDate(d.getDate() - d.getDay()); return d; }
+  function firstSunday(y, m){ const d = new Date(y, m, 1); d.setDate(1 + (7 - d.getDay()) % 7); return d; }
+  function when(n, what, d){
+    if(n === 0) return null;
+    if(n === 1) return what + ' tomorrow';
+    if(n < 7) return what + ' on ' + d.toLocaleDateString('en-GB', { weekday:'long' });
+    return what + ' in ' + n + ' days';
+  }
+  function moment(lk, now){
+    now = day0(now || new Date()); const y = now.getFullYear();
+    if(lk === 'festive'){
+      const n = days(now, new Date(y, 11, 25));
+      if(n === 0) return 'Happy Christmas!';
+      if(n > 0 && n <= 24) return n === 1 ? '1 sleep to Christmas' : n + ' sleeps to Christmas';
+    }
+    if(lk === 'halloween'){ const d = new Date(y, 9, 31), n = days(now, d); if(n === 0) return 'Happy Halloween!'; if(n > 0 && n <= 14) return when(n, 'Halloween', d); }
+    if(lk === 'easter'){
+      let d = null; try{ d = FHOcc.easter(y); }catch(e){}
+      if(d){ const n = days(now, d); if(n === 0) return 'Happy Easter!'; if(n > 0 && n <= 14) return when(n, 'Easter', d); }
+    }
+    if(lk === 'autumn'){
+      // the clocks go back: Europe on the last Sunday of October, North America on the first Sunday of November
+      const z = tz(), d = /^Europe\//.test(z) ? lastSunday(y, 9) : /^America\/(New_York|Chicago|Denver|Los_Angeles|Toronto|Vancouver|Phoenix|Anchorage|Halifax|Detroit)/.test(z) ? firstSunday(y, 10) : null;
+      if(d){
+        const n = days(now, d);
+        if(n === 0) return 'The clocks went back last night';
+        if(n === 1) return 'Clocks go back tonight';
+        if(n > 1 && n <= 14) return 'Clocks go back ' + (n < 7 ? 'on Sunday' : 'on the ' + d.getDate() + (d.getDate() === 1 || d.getDate() === 21 || d.getDate() === 31 ? 'st' : d.getDate() === 2 || d.getDate() === 22 ? 'nd' : d.getDate() === 3 || d.getDate() === 23 ? 'rd' : 'th'));
+      }
+    }
+    return '';
+  }
+
+  /* ---- the egg hunt ---- */
+  function hunt(now){
+    const y = (now || new Date()).getFullYear();
+    let v = null; try{ v = JSON.parse(fhRawGet(EGG_KEY) || 'null'); }catch(e){}
+    if(!v || v.y !== y || !Array.isArray(v.found)) v = { y:y, found:[] };
+    return v;
+  }
+  function find(page){
+    const v = hunt(); if(v.found.indexOf(page) >= 0) return v;
+    v.found.push(page); fhSaveJSON(EGG_KEY, v);
+    return v;
+  }
+  let lastPage = '';
+  function eggs(page){
+    document.querySelectorAll('.fhlk-egg').forEach(e => e.remove());
+    lastPage = page || lastPage || (typeof currentPage !== 'undefined' ? currentPage : '');
+    if(FHTheme.lookNow() !== 'easter') return;
+    const v = hunt(), i = EGGS.findIndex(e => e[0] === lastPage);
+    if(i < 0 || v.found.indexOf(lastPage) >= 0) return;
+    const e = EGGS[i];
+    const b = h('button', { type:'button', class:'fhlk-egg ' + e[1], 'data-egg':e[0], 'aria-label':'An Easter egg! Tap to find it', style:'top:' + e[2] + '%', onClick:() => {
+      const after = find(e[0]); b.classList.add('found');
+      toast(after.found.length >= EGGS.length ? 'You found all ' + EGGS.length + ' eggs!' : 'You found an egg! ' + after.found.length + ' of ' + EGGS.length);
+      setTimeout(() => { b.remove(); if(lastPage === 'today') try{ refreshCurrentPage(); }catch(x){} }, calm() ? 0 : 700);
+    } });
+    b.innerHTML = SVG.egg(EGG_COL[i]);
+    document.body.appendChild(b);
+  }
+  function toast(text){
+    const old = document.getElementById('fhlkToast'); if(old) old.remove();
+    const t = h('div', { id:'fhlkToast', class:'fhlk-toast', role:'status', text:text });
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+  }
+
+  /* ---- what's on the door: corners, the calm switch, eggs ---- */
   let drawn = '';
   function draw(){
     FHTheme.allow(allowed());
-    const lk = FHTheme.lookNow(), still = calm(), key = lk + '|' + still;
-    if(key === drawn && (!lk || document.querySelector('.fhlk-strip'))) return;
-    drawn = key;
-    document.querySelectorAll('.fhlk-strip, .fhlk-fall').forEach(e => e.remove());
-    if(!lk) return;
-    document.body.appendChild(h('div', { class:'fhlk-strip', 'aria-hidden':'true', style:'background-image:' + enc(STRIP[lk]) }));
-    if(still) return;
-    const f = FALL[lk], n = Math.max(8, Math.min(20, Math.round((window.innerWidth || 400) / 45)));
-    const box = h('div', { class:'fhlk-fall', 'aria-hidden':'true' });
-    for(let i = 0; i < n; i++){
-      const dur = 11 + Math.random() * 10, size = (f.k === 'snow' ? 3 : 6) + Math.random() * (f.k === 'snow' ? 4 : 5);
-      box.appendChild(h('i', { class:'fhlk-' + f.k, style:'left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + (f.k === 'confetti' ? size * 0.45 : size).toFixed(1) + 'px;background:' + f.c[i % f.c.length] +
-        ';animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + (Math.random() * dur).toFixed(1) + 's;--dx:' + ((Math.random() - 0.5) * 120).toFixed(0) + 'px;--rot:' + (f.k === 'snow' ? 0 : Math.round(180 + Math.random() * 360)) + 'deg;opacity:' + (0.55 + Math.random() * 0.35).toFixed(2) }));
+    const lk = FHTheme.lookNow(), still = calm();
+    document.documentElement.classList.toggle('fhlk-calm', still);
+    const key = lk + '|' + still;
+    if(key !== drawn || (lk && !document.querySelector('.fhlk-door'))){
+      drawn = key;
+      document.querySelectorAll('.fhlk-door').forEach(e => e.remove());
+      if(lk === 'festive' || lk === 'halloween'){
+        const door = h('div', { class:'fhlk-door', 'aria-hidden':'true' });
+        if(lk === 'festive'){
+          [['l', 'b'], ['r', 'b'], ['r', 't']].forEach(c => { const f = h('div', { class:'fhlk-frost ' + c.join('') }); if(c[1] === 'b') f.innerHTML = SVG.flake; door.appendChild(f); });
+        }else{
+          door.appendChild(svgEl(SVG.web, 'fhlk-web tl')); door.appendChild(svgEl(SVG.web, 'fhlk-web br'));
+        }
+        document.body.appendChild(door);
+      }
     }
-    document.body.appendChild(box);
+    eggs();
   }
   function update(){ try{ refreshAuto(); }catch(e){} draw(); }
 
-  /* a preview card for the picker: the theme's own colours (light or dark as this device shows), its string and a few
-     of what falls */
+  /* ---- Today's moment (fhDayPage, today only) ---- */
+  let spiderAt = 0;
+  function today(root, date){
+    const lk = FHTheme.lookNow(); if(!lk) return;
+    if(getComputedStyle(root).position === 'static') root.style.position = 'relative';
+    const head = root.querySelector('.fhday-head'), after = head ? head.nextSibling : root.firstChild;
+    const put = el => root.insertBefore(el, after);
+    // the magnets
+    const tiles = root.querySelectorAll('.fhly-tiles .fhly-tile');
+    (MAGNETS[lk] || []).forEach(m => { const t = tiles[m[0] - 1]; if(t) t.appendChild(svgEl(SVG[m[1]], 'fhlk-mag ' + m[1])); });
+    // the birthday card, with balloons and one confetti pop a day
+    if(lk === 'birthday'){
+      const name = birthdayToday(date);
+      if(name){
+        const d = FHTheme.today(), popped = fhRawGet('family-hub-bday-pop') === d;
+        if(!popped) fhRawSet('family-hub-bday-pop', d);
+        const bits = h('div', { class:'fhlk-bits' + (popped || calm() ? ' still' : ''), 'aria-hidden':'true' });
+        [[-150, -40, 200, '#FFC23D'], [-120, 34, -140, '#33B6A6'], [-60, -52, 260, '#8E6BE8'], [20, 46, 120, '#F25F8E'], [70, -48, -220, '#4C9BF5'], [110, 40, 300, '#FFC23D'], [-90, 50, 80, '#F25F8E'], [150, -10, -90, '#33B6A6']]
+          .forEach(b => bits.appendChild(h('i', { style:'--x:' + b[0] + 'px;--y:' + b[1] + 'px;--r:' + b[2] + 'deg;background:' + b[3] })));
+        const balloons = h('div', { class:'fhlk-balloons', 'aria-hidden':'true' });
+        balloons.innerHTML = '<svg class="fhlk-strings" width="118" height="150" viewBox="0 0 118 150" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M30 64Q40 110 72 146M62 50Q66 100 72 146M96 68Q86 110 72 146"/></svg>';
+        [['#F25F8E', 8, 12, 0], ['#FFC23D', 40, 0, 1], ['#33B6A6', 72, 16, 2]].forEach(b => { const s = svgEl(SVG.balloon(b[0]), 'fhlk-balloon b' + b[3]); s.style.left = b[1] + 'px'; s.style.top = b[2] + 'px'; balloons.appendChild(s); });
+        put(h('div', { class:'fhlk-bday', id:'fhlkBirthday' }, bits, balloons,
+          h('b', { text:'Happy birthday, ' + name + '!' }), h('small', { text:'From all of us' })));
+      }
+    }
+    // the line beside the date
+    const line = moment(lk, date);
+    if(line) put(h('div', { class:'fhlk-moment', id:'fhlkMoment', text:line }));
+    // the egg hunt's tally
+    if(lk === 'easter'){
+      const v = hunt(date), n = v.found.length;
+      const row = h('div', { class:'fhlk-hunt', id:'fhlkHunt' }, h('span', { text:n >= EGGS.length ? 'Egg hunt: you found them all!' : 'Egg hunt · ' + n + ' of ' + EGGS.length + ' found' }));
+      const dots = h('span', { class:'fhlk-hunt-eggs', 'aria-hidden':'true' });
+      EGGS.forEach((e, i) => dots.appendChild(svgEl(SVG.egg(v.found.indexOf(e[0]) >= 0 ? EGG_COL[i] : 'transparent'), v.found.indexOf(e[0]) >= 0 ? 'got' : 'not')));
+      row.appendChild(dots);
+      put(row);
+    }
+    // the spider: drops on its thread now and then, otherwise rests up top
+    if(lk === 'halloween'){
+      const fresh = Date.now() - spiderAt > 20 * 60000 && !calm();
+      if(fresh) spiderAt = Date.now();
+      const sp = h('div', { class:'fhlk-spider' + (fresh ? ' drop' : ''), 'aria-hidden':'true' }, h('span', { class:'fhlk-thread' }));
+      sp.appendChild(svgEl(SVG.spider, 'fhlk-spider-body'));
+      root.appendChild(sp);
+    }
+    // the foot of Today: grass and a bunny, or a pile of leaves to scatter
+    if(lk === 'easter'){
+      const foot = h('div', { class:'fhlk-foot fhlk-grass', 'aria-hidden':'true' });
+      foot.innerHTML = '<div class="fhlk-g back">' + SVG.grass(390, 70, '#A8D6A0', 12, 26, 40) + '</div>';
+      const ears = h('div', { class:'fhlk-ears' }); ears.appendChild(svgEl(SVG.ear, 'fhlk-ear')); ears.appendChild(svgEl(SVG.ear, 'fhlk-ear twitch'));
+      foot.appendChild(ears);
+      const g = h('div', { class:'fhlk-g front' }); g.innerHTML = SVG.grass(390, 46, '#7DBE76', 13, 10, 22); foot.appendChild(g);
+      root.appendChild(foot);
+    }
+    if(lk === 'autumn'){
+      const cols = ['#C2532B', '#E89B2E', '#9E3B1F', '#D97A27', '#B8862B', '#C2532B', '#E89B2E', '#D97A27', '#9E3B1F', '#C2532B'];
+      const pile = h('button', { type:'button', class:'fhlk-foot fhlk-leaves', id:'fhlkLeaves', 'aria-label':'Scatter the leaves', onClick:() => {
+        if(calm()) return; pile.classList.remove('scatter'); void pile.offsetWidth; pile.classList.add('scatter');
+        setTimeout(() => pile.classList.remove('scatter'), 2400);
+      } });
+      cols.forEach((c, i) => { const l = svgEl(SVG.leaf(c), 'fhlk-leaf l' + i); pile.appendChild(l); });
+      pile.appendChild(h('small', { class:'fhlk-leaves-hint', text:'Tap the leaves' }));
+      root.appendChild(pile);
+    }
+  }
+
+  /* ---- the picker (Settings › This device › Appearance) ---- */
+  const EMBLEM = { festive:SVG.ginger, halloween:SVG.pumpkin, easter:SVG.egg('#FFD86B'), birthday:SVG.balloon('#F25F8E'), autumn:SVG.conker };
   function preview(id){
     const L = FHTheme.looks[id], c = L ? L[FHTheme.isDark() ? 'd' : 'l'] : null;
-    const box = h('div', { class:'fhlk-prev', style:c ? 'background:' + c[0] + ';color:' + c[3] + ';border-color:' + c[2] : '' });
-    if(L){
-      box.appendChild(h('div', { class:'fhlk-prev-strip', style:'background-image:' + enc(STRIP[id]) }));
-      const f = FALL[id];
-      [[18, 52], [52, 70], [80, 45]].forEach((p, i) => box.appendChild(h('i', { class:'fhlk-' + f.k + ' still', style:'left:' + p[0] + '%;top:' + p[1] + '%;background:' + (f.k === 'snow' && !FHTheme.isDark() ? '#c9d7e4' : f.c[i % f.c.length]) })));
-      box.appendChild(h('span', { class:'fhlk-prev-btn', style:'background:' + c[6] }));
-    }
-    return box;
+    if(!L) return h('div', { class:'fhlk-prev fhlk-plain' }, h('span', { class:'fhlk-prev-card' }, h('span', { class:'fhlk-prev-btn', style:'background:var(--accent)' })));
+    return h('div', { class:'fhlk-prev', style:'background:' + c[0] + ';border-color:' + c[2] },
+      h('span', { class:'fhlk-prev-card', style:'background:' + c[5] + ';border-color:' + c[2] },
+        h('span', { class:'fhlk-tape ' + id }), h('span', { class:'fhlk-prev-btn', style:'background:' + c[6] })),
+      svgEl(EMBLEM[id], 'fhlk-prev-mag'));
   }
-  /* Settings › This device › Appearance: the themes, Follow the calendar and Reduce motion */
   function settingsBlock(rr){
     const t = theme(), ok = allowed(), live = (() => { try{ return FHPlan.live(); }catch(e){ return false; } })();
     const choose = id => { if(id && !ok){ FHPlan.need('themes'); return; } FHTheme.set({ look:id }); drawn = ''; update(); rr(); };
     const card = (id, name, line) => h('button', { type:'button', class:'fhlk-card' + ((t.look || '') === id ? ' on' : ''), 'data-look':id || 'none', 'aria-pressed':(t.look || '') === id ? 'true' : 'false', onClick:() => choose(id) },
-      id ? preview(id) : h('div', { class:'fhlk-prev fhlk-plain' }, h('span', { class:'fhlk-prev-btn', style:'background:var(--accent)' })),
-      h('b', { text:name }), h('small', { text:line }));
+      preview(id), h('b', { text:name }), h('small', { text:line }));
     const sw = (id, label, desc, on, onChange, extra) => h('label', { class:'fhlk-sw' },
       h('input', { type:'checkbox', id:id, checked:on ? 'checked' : null, onChange:e => onChange(e.target.checked, e.target) }),
       h('span', {}, h('b', { text:label }), h('small', { text:desc }), extra || null));
@@ -23738,20 +23954,22 @@ const FHLooks = (function(){
     const now = p && p.look ? (p.why === 'birthday' ? 'Today: Birthday, for ' + p.name + '.' : p.why === 'season' ? 'Today: Autumn, for the season.' : 'Today: ' + FHTheme.looks[p.look].name + '.') : '';
     return h('div', { class:'fhlk-block', id:'stLooks' },
       h('p', { class:'ob-label' }, 'Themes', live ? FHPlan.badge('themes') : null),
+      h('p', { class:'ob-hint', text:'Each one dresses the fridge door: tape on the cards, a magnet or two, and something for the day on Today. Light and dark follow the mode above.' }),
       h('div', { class:'fhlk-grid' }, card('', 'Just colours', 'The colour above'), IDS.map(id => card(id, FHTheme.looks[id].name, FHTheme.looks[id].line))),
       sw('stLookFollow', 'Follow the calendar', occOn ? 'Changes by itself a few days before Christmas, Halloween and Easter (when they’re turned on in Occasions), and on family birthdays added there.' : 'Turn on Birthdays & occasions in Features to use this.',
         !!t.follow, (v, el) => { if(v && !ok){ el.checked = false; FHPlan.need('themes'); return; } FHTheme.set({ follow:v }); drawn = ''; update(); rr(); },
         now ? h('small', { class:'fhlk-now', id:'stLookNow', text:now }) : null),
-      sw('stLookCalm', 'Reduce motion', 'No falling snow, leaves or confetti. The decorations stay still.', !!t.calm, v => { FHTheme.set({ calm:v }); drawn = ''; draw(); }));
+      sw('stLookCalm', 'Reduce motion', 'Keeps the spider, frost, balloons, bunny and leaves still.', !!t.calm, v => { FHTheme.set({ calm:v }); drawn = ''; draw(); }));
   }
 
+  // eggs follow the page; everything else follows the theme
+  try{ const show = showPage; showPage = function(pg){ const r = show.apply(this, arguments); try{ eggs(pg); }catch(e){} return r; }; }catch(e){}
   try{ update(); }catch(e){}
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') update(); });
   try{ FHSync.onChange(() => { try{ refreshAuto(); }catch(e){} draw(); }); }catch(e){}
   try{ window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { drawn = ''; draw(); }); }catch(e){}
-  try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawn = ''; draw(); }); }catch(e){}
 
-  return { IDS, pick, update, draw, calm, settingsBlock, _strip:STRIP };
+  return { IDS, EGGS, pick, moment, hunt, today, update, draw, calm, settingsBlock, _test:{ spider:() => { spiderAt = 0; } } };
 })();
 
 /* ==================== QUICK ADD (AI helper: FHAI.available, agreement through FHAI.call) ====================
