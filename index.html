@@ -26436,13 +26436,26 @@ function fhStayVisible(pg){
   if(!nav) return true;   // pages reached from inside another (Tomorrow, Sharing's tabs)
   return nav.style.display !== 'none' && !nav.classList.contains('kid-hidden') && !nav.classList.contains('lock-hidden') && getComputedStyle(nav).display !== 'none';
 }
+/* Home-screen shortcuts (Matthew, 3 Dec 2026): press and hold the app's icon on Android (manifest `shortcuts`, and the
+   Play app's from android/twa-manifest.json) for Shopping list, Meal plan, Chores or Calendar. Each opens
+   index.html?go=<page>; the address is tidied straight away so a refresh doesn't jump back. A page that's hidden here
+   (meals switched off, a child's device, a locked screen) opens Today as usual. Wins over Stay on the page. */
+const FH_GO = { shopping:1, mealplan:1, chores:1, calendar:1 };
+function fhGoPage(){
+  const m = /[?&]go=([a-z]+)/.exec(location.search); if(!m) return false;
+  const rest = location.search.replace(/[?&]go=[a-z]+/, '').replace(/^&/, '?');
+  try{ history.replaceState(history.state, '', location.pathname + rest + location.hash); }catch(e){}
+  if(FH_NEEDS_SETUP || !FH_GO[m[1]] || !fhStayVisible(m[1])) return true;
+  showPage(m[1]); window.scrollTo(0, 0);
+  return true;
+}
 (function(){
   const show = showPage;
   showPage = function(pg){ const r = show.apply(this, arguments); fhStaySave(); return r; };
   window.addEventListener('pagehide', fhStaySave);
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') fhStaySave(); });
   let t = 0; window.addEventListener('scroll', function(){ clearTimeout(t); t = setTimeout(fhStaySave, 400); }, { passive:true });
-  if(FH_NEEDS_SETUP) return;
+  if(fhGoPage() || FH_NEEDS_SETUP) return;
   let st = null; try{ st = JSON.parse(sessionStorage.getItem(FH_STAY_KEY) || 'null'); }catch(e){}
   if(!st || !st.p || Date.now() - (st.at || 0) > FH_STAY_MINS * 60000) return;
   if(st.p !== 'today' && fhStayVisible(st.p)) showPage(st.p);
