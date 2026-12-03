@@ -2736,6 +2736,13 @@ button.fhrt-prog:hover, button.fhrt-prog:focus-visible{ background:color-mix(in 
 .fhrt-rems{ display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:14px; background:var(--accent-tint,#F4F0F7); }
 .fhrt-goal{ display:flex; flex-direction:column; gap:8px; }
 .fhrt-goalrow{ display:flex; gap:8px; }
+.fhrt-dots.weeks{ grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px; }
+.fhrt-daybox:empty{ display:none; }
+.fhrt-daybox{ margin:-2px 0 10px; }
+.fhrt-daybox .fho-sub{ margin:8px 0 6px; }
+.fhrt-daychips .ob-chip{ min-width:48px; justify-content:center; }
+.fhrt-timesrow{ display:flex; align-items:center; gap:12px; }
+.fhrt-timesrow b{ min-width:120px; text-align:center; }
 .fhrt-goalrow .fhe-in:first-child{ flex:0 0 90px; }
 @media (max-width:380px){ .fhrt-skit span{ display:none; } .fhrt-smin{ flex-basis:54px; width:54px !important; } }
 /* Nudges: own quick buttons, urgent, seen by, and the full-screen nudge (ob_push.js) */
@@ -3247,6 +3254,26 @@ span.fhch-sq.off{ border:0; background:transparent; cursor:default; }
 body.ess-off .fhsh-tabs{ display:none; }
 /* Meal plan by shop week */
 .fhpt-row{ align-items:center; }
+.fhpt-row{ flex-wrap:wrap; }
+.fhms-sheet{ max-width:620px; }
+.fhms-count{ font-weight:700; margin:4px 0 8px; }
+.fhms-q{ margin-bottom:8px; }
+.fhms-list{ display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+.fhms-group{ border:1.5px solid var(--panel-line); border-radius:14px; background:var(--white); }
+.fhms-group > summary{ display:flex; align-items:center; gap:8px; padding:10px 14px; cursor:pointer; font-weight:700; list-style:none; }
+.fhms-group > summary::-webkit-details-marker{ display:none; }
+.fhms-group > summary::after{ content:'+'; margin-left:8px; color:var(--muted); font-size:1.1rem; }
+.fhms-group[open] > summary::after{ content:'2'; }
+.fhms-gname{ flex:1; }
+.fhms-gn{ color:var(--muted); font-size:.86rem; font-weight:600; }
+.fhms-rows{ padding:0 8px 8px; display:flex; flex-direction:column; gap:2px; }
+.fhms-row{ display:flex; align-items:flex-start; gap:10px; padding:8px 6px; border-radius:10px; cursor:pointer; }
+.fhms-row.on{ background:color-mix(in srgb, var(--accent,#6C4F8A) 9%, transparent); }
+.fhms-row input{ width:20px; height:20px; margin-top:1px; accent-color:var(--accent,#6C4F8A); flex:none; }
+.fhms-name{ display:flex; flex-direction:column; min-width:0; }
+.fhms-name small{ color:var(--muted); font-size:.8rem; }
+.fhms-shuffle{ border-top:1.5px solid var(--panel-line); padding-top:6px; }
+.fhms-nights .ob-chip{ min-width:48px; justify-content:center; }
 .fhpt-view{ display:flex; background:var(--panel); border-radius:999px; padding:3px; gap:2px; margin-right:auto; }
 .fhpt-view button{ font:inherit; font-size:.84rem; font-weight:700; padding:6px 12px; border:0; border-radius:999px; background:transparent; color:var(--muted); cursor:pointer; }
 .fhpt-view button.on{ background:var(--white); color:var(--ink); box-shadow:0 1px 3px var(--shadow); }
@@ -3685,6 +3712,16 @@ button.fhah-row{ cursor:pointer; }
 .fhpl-now{ margin:4px 0 6px; font-size:15px; }
 .fhpl-badge{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.02em; padding:1px 7px; border-radius:999px; margin-left:6px; vertical-align:middle; background:var(--accent-tint2); color:var(--accent-dark); }
 .fhpl-badge.fhpl-pro{ background:var(--accent); color:var(--white); }
+.fhpl-buy{ display:flex; flex-direction:column; gap:10px; margin:8px 0 4px; }
+.fhpl-buy > .btn{ align-self:flex-start; }
+.fhpl-rows{ display:flex; flex-direction:column; gap:8px; }
+.fhpl-row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border:1.5px solid var(--panel-line); border-radius:12px; background:var(--white); }
+.fhpl-row.on{ border-color:var(--accent); }
+.fhpl-row > b{ font-size:15px; }
+.fhpl-btns{ display:flex; flex-wrap:wrap; gap:8px; }
+.fhpl-btns .btn{ padding:8px 12px; font-size:14px; }
+.fhpl-manage{ font-weight:600; color:var(--accent-dark); }
+.fhpl-msg:empty{ display:none; }
 .fhpl-what{ margin-top:8px; }
 .fhpl-what > summary{ cursor:pointer; font-weight:600; color:var(--accent-dark); padding:6px 0; }
 .fhpl-cols{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:6px; }
@@ -4803,7 +4840,7 @@ const FHShop = (function(){
    session only. An undo is skipped if the plan has changed since by itself (another device's sync). */
 window.FHUndo = (function(){
   const PLAN = 'brick-bites-plan-v1', DAYS = 'family-hub-meal-days-v1', MAX = 10;
-  const stack = []; let pending = null, armed = false, busy = false, hideT = 0;
+  const stack = []; let pending = null, armed = false, busy = false, hideT = 0, named = '';
   const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   // nothing counts until the app has loaded (setup, migrations and sync write the plan by themselves)
   window.addEventListener('load', () => { setTimeout(() => { armed = true; }, 1200); });
@@ -4851,7 +4888,7 @@ window.FHUndo = (function(){
   }
   function flush(){
     const e = pending; pending = null; if(!e) return;
-    e.label = describe(e); if(!e.label) return;
+    e.label = named || describe(e); named = ''; if(!e.label) return;
     e.after = { plan:fhRawGet(PLAN), days:fhRawGet(DAYS) };
     stack.push(e); if(stack.length > MAX) stack.shift();
     bar(e.label); button();
@@ -4889,7 +4926,8 @@ window.FHUndo = (function(){
     const last = stack[stack.length - 1];
     b.textContent = '↶ Undo: ' + last.label; b.title = last.label;
   }
-  return { note, undo, button, size:() => stack.length, arm:() => { armed = true; } };
+  // as(text): the next change's words, for a change too big to describe (FHMealSet's shuffle)
+  return { note, undo, button, size:() => stack.length, arm:() => { armed = true; }, as:t => { named = t; } };
 })();
 
 /* Meal plan by shop week (per device): the grid runs from shop day to shop day instead of Monday to Sunday */
@@ -13253,8 +13291,9 @@ function fhrwMax(pid, start, end){
   const rt = pid !== 'family' && fhrwRoutinesOn();
   for(let d = new Date(start); d <= end; d = addDays(d, 1)){
     chores.forEach(function(c){ if(c.freq === 'monthly' || !fhchOn(c, d)) return; const o = fhchOcc(c, d); if(fhrwIs(o.who, pid) && !o.skip) n += o.max * (c.stars || 1); });
-    if(rt) try{ FHRoutines.itemsFor(d, pid).forEach(function(it){ n += Math.max(0, +it.stars || 0); }); }catch(e){}
   }
+  // routines and habits (a few-times-a-week habit counts as many days as it asks for)
+  if(rt) try{ n += FHRoutines.maxStars(pid, start, end); }catch(e){}
   // monthly jobs, when the stretch takes in the whole month
   for(let d = new Date(start.getFullYear(), start.getMonth(), 1); d <= end; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)){
     if(d < start || new Date(d.getFullYear(), d.getMonth() + 1, 0) > end) continue;
@@ -16450,11 +16489,15 @@ const FHLayout = (function(){
 /* ==================== ROUTINES AND HABITS (specs/routines-and-habits.md) ====================
    One engine: an item is a routine (steps, done by a time) or a habit (once a day, tick or count).
    Synced family-hub-routines-v1: { items:[{ id, kind:'routine'|'habit', name, who:[personId], days:'school'|'every'|
-     'weekends', by:'08:00', until:'09:00', steps:[{ id, t, min, kit }], goal:{ type:'tick'|'count', n, unit },
+     'weekends'|[0..6 Mon=0], times?, pref?, by:'08:00', until:'09:00', steps:[{ id, t, min, kit }], goal:{ type:'tick'|'count', n, unit },
      remind:{ start, late, parents, at }, stars, ticks:'child'|'check'|'parent' }],
      breaks:[{ id, name, from, to, kind:'school'|'away', who:[] }], kit:{ personId:[{ id, t, days:[0..6 Mon=0] }] } }
    Synced family-hub-routine-log-v1: { 'YYYY-MM-DD': { itemId: { personId: { s:[stepId], n, done:ISO, ok:ISO, st, of:[stepId] } } } }
    (st = stars given for it, so unticking takes them back). Kept a year.
+   A habit with times (1-6, Matthew 3 Dec 2026: "work out 3 times a week, ideally Tue, Thu and Sat/Sun") is on every
+   day and done when it's done on that many days Monday to Sunday; pref = the days planned (optional). Today shows it
+   while the week isn't done, counting it as to do (and reminding) on a planned day or when the days left only just
+   cover what's left. Stars for the first `times` days each week.
    School days skip school breaks and "away" dates; every day skips "away". Stars go to the chore chart
    (ChoreApp.addStars). Who ticks: the child; the child then a parent checks; or a parent only. */
 const FHRoutines = (function(){
@@ -16510,6 +16553,20 @@ const FHRoutines = (function(){
     if(Array.isArray(it.days)) return it.days.indexOf(w) >= 0;
     return true;
   }
+  /* ---- times a week (habits) ---- */
+  function weekly(it){ return it.kind === 'habit' && +it.times > 0; }
+  function weekOf(date){ const s = new Date(date.getFullYear(), date.getMonth(), date.getDate() - dow(date)); return [0, 1, 2, 3, 4, 5, 6].map(i => new Date(s.getFullYear(), s.getMonth(), s.getDate() + i)); }
+  function prefOf(it){ return Array.isArray(it.pref) ? it.pref.filter(x => x >= 0 && x <= 6) : []; }
+  function weekInfo(it, date, pid){
+    const days = weekOf(date), t = iso(date), n = Math.max(1, Math.min(7, +it.times || 1)), pref = prefOf(it);
+    const today = stateOf(it, date, pid).complete;
+    const got = days.filter(d => stateOf(it, d, pid).complete).length, left = n - (got - (today ? 1 : 0));
+    const rest = days.filter(d => iso(d) >= t && activeOn(it, d, pid)).length;
+    const planned = pref.indexOf(dow(date)) >= 0;
+    return { n, got, left, planned, pref, show:today || left > 0, due:!today && left > 0 && (planned || rest <= left) };
+  }
+  /* habits on a day: a weekly one only while its week isn't done (or it was done that day) */
+  function habitsOn(date, pid){ return itemsFor(date, pid, 'habit').filter(it => !weekly(it) || weekInfo(it, date, pid).show); }
   function itemsFor(date, pid, kind){ return data().items.filter(it => (!kind || it.kind === kind) && (it.who || []).indexOf(pid) >= 0 && activeOn(it, date, pid)); }
 
   /* ---- kit days: weekly kit, plus that day's events that mention kit ---- */
@@ -16558,7 +16615,8 @@ const FHRoutines = (function(){
       : all || (!!r.done && frozenDone(r));
     if(complete && !r.done){ r.done = new Date().toISOString(); if(it.kind !== 'habit') r.of = (it.steps || []).map(x => x.id); }
     if(!complete){ delete r.done; delete r.ok; delete r.of; }
-    const earned = complete && onTime(it, date, r.done) && (it.ticks !== 'check' || r.ok) ? Math.max(0, +it.stars || 0) : 0;
+    let earned = complete && onTime(it, date, r.done) && (it.ticks !== 'check' || r.ok) ? Math.max(0, +it.stars || 0) : 0;
+    if(earned && weekly(it) && weekOf(date).filter(d => iso(d) !== iso(date) && (+rec(l, d, it, pid, false).st || 0) > 0).length >= Math.max(1, +it.times || 1)) earned = 0;
     const delta = earned - (+r.st || 0);
     if(delta){ try{ ChoreApp.addStars(pid, delta); }catch(e){} }
     if(earned) r.st = earned; else delete r.st;
@@ -16761,7 +16819,7 @@ const FHRoutines = (function(){
   /* habits: a row per child and habit, tick or − / + */
   function habitsNode(date, onlyPid){
     const rows = [];
-    people().filter(p => !onlyPid || p.id === onlyPid).forEach(p => itemsFor(date, p.id, 'habit').forEach(it => rows.push({ it, p })));
+    people().filter(p => !onlyPid || p.id === onlyPid).forEach(p => habitsOn(date, p.id).forEach(it => rows.push({ it, p })));
     if(!rows.length) return null;
     const wrap = h('div', { class:'fhrt-habits' });
     rows.forEach(x => {
@@ -16769,7 +16827,7 @@ const FHRoutines = (function(){
       const step = count ? (x.it.goal.unit === 'min' ? 5 : 1) : 1;
       wrap.appendChild(h('div', { class:'fhrt-hab' + (st.complete ? ' done' : ''), style:'--pc:' + colorOf(x.p.id), 'data-habit':x.it.id, 'data-person':x.p.id },
         h('span', { class:'fhrt-av', 'aria-hidden':'true', text:x.p.name.charAt(0) }),
-        h('span', { class:'fhrt-hname' }, h('b', { text:x.it.name }), h('small', { text:x.p.name + (count ? ' · ' + st.n + ' / ' + st.goal + ' ' + (x.it.goal.unit || '') : '') })),
+        h('span', { class:'fhrt-hname' }, h('b', { text:x.it.name }), h('small', { text:x.p.name + (count ? ' · ' + st.n + ' / ' + st.goal + ' ' + (x.it.goal.unit || '') : '') + weekText(x.it, date, x.p.id) })),
         count ? h('span', { class:'fhrt-count' },
           h('button', { type:'button', class:'fhrt-cbtn', 'aria-label':'Less ' + x.it.name + ' for ' + x.p.name, text:'−', disabled:!can || !st.n, onClick:() => setCount(x.it.id, x.p.id, st.n - step, date) }),
           h('button', { type:'button', class:'fhrt-cbtn plus', 'aria-label':'More ' + x.it.name + ' for ' + x.p.name, text:'+', disabled:!can, onClick:() => setCount(x.it.id, x.p.id, st.n + step, date) }))
@@ -16781,8 +16839,27 @@ const FHRoutines = (function(){
   function habitsFace(date, onlyPid){
     const node = habitsNode(date, onlyPid); if(!node) return null;
     let done = 0, total = 0, behind = '';
-    people().filter(p => !onlyPid || p.id === onlyPid).forEach(p => itemsFor(date, p.id, 'habit').forEach(it => { total++; if(stateOf(it, date, p.id).complete) done++; else if(!behind) behind = p.name + ': ' + it.name.toLowerCase() + ' to do'; }));
+    people().filter(p => !onlyPid || p.id === onlyPid).forEach(p => habitsOn(date, p.id).forEach(it => {
+      // a weekly one on a day it isn't needed is there to tick, not to do
+      if(weekly(it) && !stateOf(it, date, p.id).complete && !weekInfo(it, date, p.id).due) return;
+      total++; if(stateOf(it, date, p.id).complete) done++; else if(!behind) behind = p.name + ': ' + it.name.toLowerCase() + ' to do'; }));
+    if(!total) return { node, title:'Habits', value:'Nothing due', sub:'Tick one if you did it today', bar:null };
     return { node, title:'Habits', value:done + ' of ' + total, sub:done === total ? 'All done' : behind, bar:total ? done / total : null };
+  }
+  /* "· 1 of 3 this week · planned today" */
+  function weekText(it, date, pid){
+    if(!weekly(it)) return '';
+    const w = weekInfo(it, date, pid);
+    return ' · ' + Math.min(w.got, w.n) + ' of ' + w.n + ' this week' + (w.got >= w.n ? '' : w.planned ? ' · planned today' : w.due ? ' · today keeps you on track' : '');
+  }
+  /* the most stars someone could get in a stretch of days (fhrwMax): every day's items, a weekly habit on as many days as it counts */
+  function maxStars(pid, start, end){
+    let n = 0; const wk = {};
+    for(let d = new Date(start); d <= end; d = new Date(d), d.setDate(d.getDate() + 1)){
+      itemsFor(d, pid).forEach(it => { const s = Math.max(0, +it.stars || 0); if(!weekly(it)){ n += s; return; }
+        const k = it.id + '|' + iso(weekOf(d)[0]); if((wk[k] = (wk[k] || 0) + 1) <= Math.max(1, +it.times || 1)) n += s; });
+    }
+    return n;
   }
   /* kitchen display: a column per child with big steps */
   function kitchenNode(now){
@@ -16818,8 +16895,8 @@ const FHRoutines = (function(){
           if(rm.start && start >= 0) out.push({ k:'at', key:'rt:' + it.id + ':' + p.id + ':' + d + ':s', date:d, at:hhmm(start), who:[p.id], title:it.name + ': time to start', body:'Done by ' + it.by + '. First: ' + ((it.steps || [])[0] || {}).t });
           if(rm.late && by - 10 > start) out.push({ k:'at', key:'rt:' + it.id + ':' + p.id + ':' + d + ':l', date:d, at:hhmm(by - 10), who:[p.id], title:it.name + ': 10 minutes to go', body:left.length + (left.length === 1 ? ' step' : ' steps') + ' left: ' + left.slice(0, 3).join(', ') });
           if(rm.parents && pids.length) out.push({ k:'at', key:'rt:' + it.id + ':' + p.id + ':' + d + ':p', date:d, at:it.by, who:pids, title:p.name + ': ' + it.name.toLowerCase() + ' not finished', body:left.length + ' left: ' + left.slice(0, 3).join(', ') });
-        } else if(rm.at){
-          out.push({ k:'at', key:'hb:' + it.id + ':' + p.id + ':' + d, date:d, at:rm.at, who:[p.id], title:it.name + (it.goal && it.goal.type === 'count' ? ' ' + it.goal.n + ' ' + (it.goal.unit || '') : '') + ' today?', body:'Tick it off in the app when it’s done' });
+        } else if(rm.at && (!weekly(it) || weekInfo(it, day, p.id).due)){
+          out.push({ k:'at', key:'hb:' + it.id + ':' + p.id + ':' + d, date:d, at:rm.at, who:[p.id], title:it.name + (it.goal && it.goal.type === 'count' ? ' ' + it.goal.n + ' ' + (it.goal.unit || '') : '') + ' today?', body:weekly(it) ? (w => w.got + ' of ' + w.n + ' this week so far. Tick it off in the app when it’s done')(weekInfo(it, day, p.id)) : 'Tick it off in the app when it’s done' });
         }
       });
     });
@@ -16836,6 +16913,18 @@ const FHRoutines = (function(){
      Today only counts once it's done. */
   function weekDots(it, pid){
     const t = new Date(), list = [], since = it.created || iso(t);
+    if(weekly(it)){
+      // the last 8 weeks, Monday to Sunday: done when it was done on enough days; this week counts once it's done
+      for(let i = 0; i < 8; i++){
+        const days = weekOf(new Date(t.getFullYear(), t.getMonth(), t.getDate() - 7 * i));
+        if(iso(days[6]) < since) break;
+        const got = days.filter(d => stateOf(it, d, pid).complete).length, full = got >= Math.max(1, +it.times || 1);
+        list.push({ today:i === 0, full, part:!full && got > 0 });
+      }
+      const counted = list.filter(x => !x.today || x.full);
+      let run = 0; for(const x of counted){ if(x.full) run++; else break; }
+      return { weeks:true, days:list.slice().reverse().map(x => x.full ? 'on' : x.part ? 'part' : x.today ? 'today' : ''), n:counted.length, hit:counted.filter(x => x.full).length, run };
+    }
     for(let i = 0; i < 90 && list.length < 20; i++){
       const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i);
       if(iso(d) < since) break;
@@ -16850,7 +16939,7 @@ const FHRoutines = (function(){
   function itemCard(it){
     const who = (it.who || []).map(person).filter(Boolean);
     const meta = it.kind === 'routine' ? (it.steps || []).length + ' steps · by ' + it.by + ' · ' + daysLabel(it.days)
-      : (it.goal && it.goal.type === 'count' ? it.goal.n + ' ' + (it.goal.unit || '') + ' a day' : 'Tick it') + ' · ' + daysLabel(it.days);
+      : (it.goal && it.goal.type === 'count' ? it.goal.n + ' ' + (it.goal.unit || '') + (weekly(it) ? '' : ' a day') : 'Tick it') + ' · ' + daysLabel(it.days, it);
     return h('div', { class:'fho-card fhrt-card' },
       h('button', { type:'button', class:'fho-card-main', onClick:() => locked() ? null : editor(it), disabled:locked() },
         h('span', { class:'fho-emoji', text:it.kind === 'routine' ? (mins(it.by) < 720 ? '🌅' : mins(it.by) < 1080 ? '🎒' : '🌙') : '⭐' }),
@@ -16858,17 +16947,21 @@ const FHRoutines = (function(){
       who.map(p => { const w = weekDots(it, p.id), fix = !childDevice();
         return h(fix ? 'button' : 'div', { class:'fhrt-prog' + (fix ? ' fhrt-fixable' : ''), style:'--pc:' + colorOf(p.id), 'data-person':p.id, type:fix ? 'button' : null,
           'aria-label':fix ? p.name + ', ' + it.name + ': ' + (w.n ? w.hit + ' of ' + w.n : 'new') + '. Fix a day' : null, onClick:fix ? () => fixSheet(it, p.id) : null }, h('b', { text:p.name }),
-          h('span', { class:'fhrt-dots', 'aria-hidden':'true' }, w.days.map(c => h('span', { class:c }))),
-          h('small', { text:w.n ? w.hit + '/' + w.n + (w.run > 2 ? ' · ' + w.run + ' in a row' : '') : 'New' }), fix ? h('span', { class:'fhrt-fixlink', 'aria-hidden':'true', text:'Fix' }) : null); }),
+          h('span', { class:'fhrt-dots' + (w.weeks ? ' weeks' : ''), 'aria-hidden':'true' }, w.days.map(c => h('span', { class:c }))),
+          h('small', { text:w.n ? w.hit + '/' + w.n + (w.weeks ? ' weeks' : '') + (w.run > (w.weeks ? 1 : 2) ? ' · ' + w.run + (w.weeks ? ' weeks' : '') + ' in a row' : '') : 'New' }), fix ? h('span', { class:'fhrt-fixlink', 'aria-hidden':'true', text:'Fix' }) : null); }),
       who.length && !childDevice() ? h('small', { class:'fhrt-fixhint', text:'Forgot to tick? Tap a name to put a day right.' }) : null);
   }
-  function daysLabel(d){ return d === 'school' ? 'school days' : d === 'weekends' ? 'weekends' : 'every day'; }
+  function dayList(a){ return a.slice().sort().map(x => DAYN[x]).join(', '); }
+  function daysLabel(d, it){
+    if(it && weekly(it)){ const pref = prefOf(it); return (+it.times === 1 ? 'once' : +it.times === 2 ? 'twice' : it.times + ' times') + ' a week' + (pref.length ? ', best on ' + dayList(pref) : ''); }
+    return Array.isArray(d) ? (d.length === 7 ? 'every day' : dayList(d)) : d === 'school' ? 'school days' : d === 'weekends' ? 'weekends' : 'every day';
+  }
   function render(root){
     if(!root) return; root.innerHTML = '';
     const d = data(), lk = locked();
     root.appendChild(h('div', { class:'fho-headrow' },
       h('div', {}, h('h2', { class:'fho-h', text:'Routines & habits' }),
-        h('p', { class:'fho-sub', text:'Routines are steps done by a time, like teeth and shoes by 8:00. Habits are once a day, like reading. Both can earn ' + fhRwWord() + ' towards prizes.' }))));
+        h('p', { class:'fho-sub', text:'Routines are steps done by a time, like teeth and shoes by 8:00. Habits are once a day or a few times a week, like reading or a workout. Both can earn ' + fhRwWord() + ' towards prizes.' }))));
     const group = (id, title, kind, btnText) => {
       const list = d.items.filter(it => it.kind === kind);
       const sec = h('section', { class:'fho-group', id }, h('div', { class:'fho-group-h' }, h('h3', { text:title }),
@@ -16934,7 +17027,25 @@ const FHRoutines = (function(){
     it.remind = it.remind || {};
     const err = h('div', { class:'fhe-err' });
     const name = h('input', { class:'fhe-in', id:'fhrtName', value:it.name, maxlength:'40', placeholder:kind === 'routine' ? 'e.g. School morning' : 'e.g. Read', 'aria-label':'Name' });
-    const days = sel('fhrtDays', 'Days', [['school', 'School days'], ['every', 'Every day'], ['weekends', 'Weekends']], it.days);
+    const days = sel('fhrtDays', 'Days', [['school', 'School days'], ['every', 'Every day'], ['weekends', 'Weekends'], ['pick', 'Choose the days']].concat(kind === 'habit' ? [['week', 'A few times a week']] : []),
+      kind === 'habit' && +it.times > 0 ? 'week' : Array.isArray(it.days) ? 'pick' : (it.days || 'school'));
+    let pick = Array.isArray(it.days) ? it.days.slice() : [], pref = prefOf(it), times = Math.max(1, Math.min(6, +it.times || 3));
+    const dayBox = h('div', { class:'fhrt-daybox', id:'fhrtDayBox' });
+    const chips = (list, attr) => h('div', { class:'ob-chips fhrt-daychips' }, DAYN.map((n, i) => { const on = list.indexOf(i) >= 0;
+      return h('button', { type:'button', class:'ob-chip' + (on ? ' on' : ''), 'aria-pressed':on ? 'true' : 'false', [attr]:i, text:n, onClick:() => { const j = list.indexOf(i); if(j >= 0) list.splice(j, 1); else list.push(i); list.sort(); drawDays(); } }); }));
+    const drawDays = () => {
+      dayBox.innerHTML = '';
+      if(days.value === 'pick') dayBox.appendChild(chips(pick, 'data-day'));
+      if(days.value === 'week'){
+        dayBox.appendChild(h('div', { class:'fhrt-timesrow' },
+          h('button', { type:'button', class:'fhrt-cbtn', id:'fhrtTimesLess', 'aria-label':'Fewer times a week', text:'−', disabled:times <= 1, onClick:() => { times--; drawDays(); } }),
+          h('b', { id:'fhrtTimes', text:times + (times === 1 ? ' time' : ' times') + ' a week' }),
+          h('button', { type:'button', class:'fhrt-cbtn plus', id:'fhrtTimesMore', 'aria-label':'More times a week', text:'+', disabled:times >= 6, onClick:() => { times++; drawDays(); } })));
+        dayBox.appendChild(h('p', { class:'fho-sub', text:'Best days, if you have them. Any day counts; on these it shows as planned and any reminder comes.' }));
+        dayBox.appendChild(chips(pref, 'data-pref'));
+      }
+    };
+    days.addEventListener('change', drawDays); drawDays();
     const stars = sel('fhrtStars', fhRwWord(it.who, 0, true), [0, 1, 2, 3, 4, 5].map(n => [n, n ? n + ' ' + fhRwWord(it.who, n) : 'None']), +it.stars || 0);
     const ticks = sel('fhrtTicks', 'Who ticks', TICKS, it.ticks || 'child');
     let body;
@@ -16942,7 +17053,7 @@ const FHRoutines = (function(){
       const by = h('input', { class:'fhe-in', id:'fhrtBy', type:'time', value:it.by }), until = h('input', { class:'fhe-in', id:'fhrtUntil', type:'time', value:it.until || '' });
       const stepsBox = h('div', { class:'fhrt-steps' }), hint = h('p', { class:'fho-sub', id:'fhrtStartHint' });
       const tpl = orig || pre ? null : h('div', { class:'ob-chips' }, TEMPLATES.map(t => h('button', { type:'button', class:'ob-chip', 'data-tpl':t.id, text:t.name, onClick:() => {
-        name.value = t.name; by.value = t.by; until.value = t.until; days.value = t.days;
+        name.value = t.name; by.value = t.by; until.value = t.until; days.value = t.days; drawDays();
         it.steps = t.steps.map(s => ({ id:uid('s'), t:s[0], min:s[1], kit:s[2] ? 1 : 0 })); drawSteps(); } })));
       const drawHint = () => { const tot = it.steps.reduce((a, x) => a + (+x.min || 0), 0), b = mins(by.value);
         hint.textContent = it.steps.length ? 'Steps add up to ' + tot + ' min' + (b !== null && tot ? ', so start by ' + hhmm(b - tot) : '') + '.' : ''; };
@@ -16963,7 +17074,7 @@ const FHRoutines = (function(){
       body = h('div', { class:'fhrt-form' },
         tpl ? h('p', { class:'fhe-lab', text:'Start from' }) : null, tpl,
         field('Name', name), h('p', { class:'fhe-lab', text:'Who' }), whoChips(it.who),
-        h('div', { class:'fhpw-two' }, field('Done by', by), field('Days', days)),
+        h('div', { class:'fhpw-two' }, field('Done by', by), field('Days', days)), dayBox,
         field('Show on Today until', until),
         h('p', { class:'fhe-lab', text:'Steps' }), stepsBox, hint,
         h('div', { class:'fhrt-rems' }, h('p', { class:'fhe-lab', text:'Reminders' }),
@@ -16987,7 +17098,7 @@ const FHRoutines = (function(){
       body = h('div', { class:'fhrt-form' },
         ideas ? h('p', { class:'fhe-lab', text:'Ideas' }) : null, ideas,
         field('Name', name), h('p', { class:'fhe-lab', text:'How it’s counted' }), goalBox,
-        h('p', { class:'fhe-lab', text:'Who' }), whoChips(it.who), field('Days', days),
+        h('p', { class:'fhe-lab', text:'Who' }), whoChips(it.who), field('Days', days), dayBox,
         h('label', { class:'fhrt-chk' }, remOn, h('span', { text:'Remind them at' }), remAt),
         h('div', { class:'fhpw-two' }, field(fhRwWord(it.who, 0, true) + ' a day', stars), field('Who ticks', ticks)));
       body.__get = () => { it.remind = { at:remOn.checked ? (remAt.value || '18:30') : '' }; if(it.goal.type === 'tick'){ it.goal.n = 1; it.goal.unit = ''; } };
@@ -17000,7 +17111,11 @@ const FHRoutines = (function(){
       h('button', { type:'button', class:'btn', id:'fhrtSave', text:'Save', onClick:() => {
         it.name = name.value.trim(); if(!it.name){ err.textContent = 'Give it a name.'; name.focus(); return; }
         if(!it.who.length){ err.textContent = 'Who is it for?'; return; }
-        body.__get(); it.days = days.value; it.stars = +stars.value; it.ticks = ticks.value;
+        body.__get(); it.stars = +stars.value; it.ticks = ticks.value;
+        delete it.times; delete it.pref;
+        if(days.value === 'pick'){ if(!pick.length){ err.textContent = 'Choose at least one day.'; return; } it.days = pick.length === 7 ? 'every' : pick.slice(); }
+        else if(days.value === 'week'){ it.days = 'every'; it.times = times; if(pref.length) it.pref = pref.slice(); }
+        else it.days = days.value;
         if(kind === 'routine'){ it.steps = it.steps.filter(x => x.t.trim()).map(x => Object.assign(x, { t:x.t.trim().slice(0, 40) })); if(!it.steps.length){ err.textContent = 'Add at least one step.'; return; } }
         if(!it.created) it.created = iso(new Date());
         const dd = data(), i = dd.items.findIndex(x => x.id === it.id); if(i >= 0) dd.items[i] = it; else dd.items.push(it);
@@ -17045,7 +17160,7 @@ const FHRoutines = (function(){
         saveData(dd); close(); } })]);
   }
 
-  return { KEY, LOG, TEMPLATES, data, log, activeOn, itemsFor, kitFor, stateOf, tickStep, setCount, approve, fixDay, fixSheet, canTick, current, todayFace, habitsFace, kitchenNode, todayNode, habitsNode,
+  return { KEY, LOG, TEMPLATES, data, log, activeOn, itemsFor, habitsOn, weekly, weekInfo, maxStars, daysLabel, kitFor, stateOf, tickStep, setCount, approve, fixDay, fixSheet, canTick, current, todayFace, habitsFace, kitchenNode, todayNode, habitsNode,
     events, pushItems, kitLines, render, editor, breakEditor, kitEditor, startAt };
 })();
 
@@ -23533,6 +23648,7 @@ const FHPlanTools = (function(){
       if(Feature.on('shopping')) row.appendChild(h('div', { class:'fhpt-view', role:'group', 'aria-label':'Show the plan' },
         [['', wk ? 'Mon–Sun' : 'Weeks 1–4'], ['shop', 'By shop']].map(x => h('button', { type:'button', id:'fhptView-' + (x[0] || 'week'), class:(x[0] === 'shop') === sv ? 'on' : '', 'aria-pressed':(x[0] === 'shop') === sv ? 'true' : 'false', text:x[1],
           onClick:() => { fhRawSet('family-hub-plan-view', x[0]); FHDays.resetView(); try{ MealApp.render(); }catch(e){} mount(); } }))));
+      try{ const mb = FHMealSet.button(); if(mb) row.appendChild(mb); }catch(e){}
       row.appendChild(h('button', { type:'button', class:'fhpt-btn', id:'fhptMore', 'aria-label':'More for the meal plan', text:'⋯ More', onClick:sheet }));
     }
     shelf();
@@ -23592,6 +23708,140 @@ const FHPlanTools = (function(){
     document.querySelectorAll('#shelf .brick').forEach(b => { b.style.display = !t || (b.textContent || '').toLowerCase().indexOf(t) >= 0 ? '' : 'none'; });
   }
   return { mount, shelf, shopWeek, sheet };
+})();
+
+/* ==================== OUR MEALS: see the meals you choose from, change them, shuffle again (FHMealSet) ====================
+   Matthew 3 Dec 2026: "there is no easy way to see what meals have been selected like in the onboarding. If I want 28
+   different meals and to re shuffle that should be an easy tweak to do."
+   🍽️ Our meals on the Meal plan (#fhptMeals, beside ⋯ More) opens #fhmsSheet: every meal the household's food choices
+   allow, folded by main ingredient like setup's meal step ("3 of 12"), with a search that opens the groups it matches.
+   Ticked to start with: the household's list (family-hub-usual-meals-v1) and every meal in the rotation now. Each row
+   says if it's in the plan now, a favourite, or rated low (left out of a shuffle, as in setup).
+   Save the list = family-hub-usual-meals-v1 (the chooser's "Your usual meals" and Recipes' Our usual read it too).
+   Shuffle a new plan (not for week-by-week households, who have no rotation to fill): how many weeks
+   (family-hub-rotation-weeks-v1) and which nights you cook (worked out from the plan), then obGeneratePlan with the
+   ticked meals, the fixed nights (MealApp.getRules) and food choices, exactly as setup does. The rotation is replaced
+   through MealApp.restorePlan, so Undo (FHUndo, labelled "Shuffled a new plan…") puts the old one back; sides stay
+   where the same meal stays on the same night. Hidden when locked or on a child's device. Tests: t_mealset.js. */
+const FHMealSet = (function(){
+  const USUAL = 'family-hub-usual-meals-v1', WEEKS = 'family-hub-rotation-weeks-v1';
+  const DAYN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const openGroups = {};
+  function can(){
+    try{ if(FHLock.isLocked()) return false; }catch(e){}
+    try{ if(fhChildDevice()) return false; }catch(e){}
+    return Feature.on('meals');
+  }
+  function plan(){ try{ return JSON.parse(fhRawGet('brick-bites-plan-v1') || '{}') || {}; }catch(e){ return {}; } }
+  function usual(){ try{ const v = JSON.parse(fhRawGet(USUAL) || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+  function weeks(){ const n = parseInt(fhRawGet(WEEKS), 10); return [1, 2, 4].indexOf(n) >= 0 ? n : 4; }
+  function diets(){ try{ const v = JSON.parse(fhRawGet('family-hub-diets-v1') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+  function own(){ try{ return (MealApp.getAllMeals() || []).filter(m => m.isCustom); }catch(e){ return []; } }
+  /* every meal that can be chosen: the app's (minus what the food choices leave out) and the household's own */
+  function withOwn(fn){ const keep = OB_EXTRA_MEALS; OB_EXTRA_MEALS = own(); try{ return fn(); } finally { OB_EXTRA_MEALS = keep; } }
+  function choosable(){ return withOwn(() => obAllowedMeals(diets())).map(p => p.raw).filter(Boolean); }
+  function inPlan(){ const p = plan(), n = weeks(), out = {}; for(let w = 1; w <= n; w++) (p[w] || []).forEach(d => { if(d && d.meal) out[d.meal] = (out[d.meal] || 0) + 1; }); return out; }
+  /* nights that have a dinner in any week of the rotation; none at all (an empty plan) = every night */
+  function cookNights(){ const p = plan(), n = weeks(), on = [0, 1, 2, 3, 4, 5, 6].map(d => { for(let w = 1; w <= n; w++){ const x = (p[w] || [])[d]; if(x && x.meal) return true; } return false; });
+    return on.some(Boolean) ? on : on.map(() => true); }
+  function low(id){ try{ return FHRate.low(id); }catch(e){ return false; } }
+  function fav(id){ try{ return FHRate.fav(id); }catch(e){ return false; } }
+
+  function open(){
+    if(!can() || document.getElementById('fhmsSheet')) return;
+    const all = choosable(), known = {}; all.forEach(m => { known[m.id] = m; });
+    const now = inPlan();
+    const ticked = {}; usual().concat(Object.keys(now)).forEach(id => { if(known[id]) ticked[id] = true; });
+    const wk = FHDays.mode() === 'week';
+    let W = weeks(), nights = cookNights(), q = '';
+    const rules = (() => { try{ return MealApp.getRules().filter(r => known[r.mealId]); }catch(e){ return []; } })();
+
+    // groups: your own first, then by main ingredient
+    const cats = (typeof FH_CATEGORIES !== 'undefined' ? FH_CATEGORIES : []);
+    const groupOf = m => m.isCustom ? 'own' : (cats.some(c => c.id === m.cat) ? m.cat : 'other');
+    const GROUPS = [{ id:'own', label:'Your own', emoji:'📖' }].concat(cats.map(c => ({ id:c.id, label:c.label, emoji:c.emoji || '' })), [{ id:'other', label:'Other', emoji:'🍽️' }]);
+    const byName = (a, b) => a.name.localeCompare(b.name);
+
+    const count = h('p', { class:'fhms-count', id:'fhmsCount', 'aria-live':'polite' });
+    const list = h('div', { class:'fhms-list', id:'fhmsList' });
+    const search = h('input', { class:'fhe-in fhms-q', id:'fhmsQ', type:'search', placeholder:'Find a meal', 'aria-label':'Find a meal', onInput:e => { q = e.target.value.trim().toLowerCase(); drawList(); } });
+    const shuf = h('div', { class:'fhms-shuffle', id:'fhmsShuffleBox' });
+
+    const nTicked = () => Object.keys(ticked).filter(id => ticked[id]).length;
+    const dinners = () => W * nights.filter(Boolean).length;
+    function drawCount(){
+      const t = nTicked(), d = dinners();
+      let s = t + (t === 1 ? ' meal' : ' meals') + ' ticked';
+      if(!wk) s += ' · ' + d + ' dinners in ' + (W === 1 ? 'a week' : W + ' weeks') + (!t ? '' : t === d ? ': each once' : t > d ? ': each once, ' + (t - d) + ' wait for the next shuffle' : ': some come round twice');
+      count.textContent = s;
+      const b = document.getElementById('fhmsShuffle'); if(b) b.disabled = !t;
+    }
+    function drawList(){
+      list.innerHTML = '';
+      const match = m => !q || m.name.toLowerCase().indexOf(q) >= 0 || (m.cuisine || '').toLowerCase().indexOf(q) >= 0;
+      GROUPS.forEach(g => {
+        const ms = all.filter(m => groupOf(m) === g.id).sort(byName); if(!ms.length) return;
+        const shown = ms.filter(match); if(!shown.length) return;
+        const on = ms.filter(m => ticked[m.id]).length;
+        const det = h('details', { class:'fhms-group', 'data-group':g.id });
+        det.open = !!q || !!openGroups[g.id];
+        det.addEventListener('toggle', () => { if(!q) openGroups[g.id] = det.open; });
+        det.appendChild(h('summary', {}, h('span', { class:'fhms-gname', text:(g.emoji ? g.emoji + ' ' : '') + g.label }), h('span', { class:'fhms-gn', text:on + ' of ' + ms.length })));
+        const box = h('div', { class:'fhms-rows' });
+        shown.forEach(m => {
+          const marks = [now[m.id] ? 'in your plan' : '', fav(m.id) ? '★ a favourite' : '', low(m.id) ? 'rated low: left out of a shuffle' : ''].filter(Boolean).join(' · ');
+          box.appendChild(h('label', { class:'fhms-row' + (ticked[m.id] ? ' on' : ''), 'data-meal':m.id },
+            h('input', { type:'checkbox', checked:!!ticked[m.id], onChange:e => { ticked[m.id] = e.target.checked; e.target.closest('.fhms-row').classList.toggle('on', e.target.checked);
+              const gn = det.querySelector('.fhms-gn'); gn.textContent = ms.filter(x => ticked[x.id]).length + ' of ' + ms.length; drawCount(); } }),
+            h('span', { class:'fhms-name' }, h('b', { text:m.name }), marks ? h('small', { text:marks }) : null)));
+        });
+        det.appendChild(box);
+        list.appendChild(det);
+      });
+      if(!list.children.length) list.appendChild(h('p', { class:'fho-sub', text:'No meals match “' + q + '”.' }));
+    }
+    function drawShuffle(){
+      shuf.innerHTML = '';
+      if(wk){ shuf.appendChild(h('p', { class:'fho-sub', text:'You plan week by week, so there’s no plan to shuffle. These are the meals the chooser shows you first.' })); return; }
+      shuf.appendChild(h('p', { class:'fhe-lab', text:'Shuffle a new plan' }));
+      shuf.appendChild(h('div', { class:'fhly-seg', role:'group', 'aria-label':'How many weeks', id:'fhmsWeeks' }, [1, 2, 4].map(n => h('button', { type:'button', class:n === W ? 'on' : '', 'data-weeks':n, 'aria-pressed':n === W ? 'true' : 'false', text:n === 1 ? '1 week' : n + ' weeks',
+        onClick:() => { W = n; drawShuffle(); drawCount(); } }))));
+      shuf.appendChild(h('p', { class:'fhe-lab', text:'Nights we cook' }));
+      shuf.appendChild(h('div', { class:'ob-chips fhms-nights', id:'fhmsNights' }, DAYN.map((d, i) => h('button', { type:'button', class:'ob-chip' + (nights[i] ? ' on' : ''), 'data-night':i, 'aria-pressed':nights[i] ? 'true' : 'false', text:d,
+        onClick:() => { nights[i] = !nights[i]; if(!nights.some(Boolean)) nights[i] = true; drawShuffle(); drawCount(); } }))));
+      if(rules.length) shuf.appendChild(h('p', { class:'fho-sub', text:'Fixed nights stay as they are: ' + rules.map(r => { try{ return known[r.mealId].name + ' ' + MealApp.getRuleText(r); }catch(e){ return known[r.mealId].name; } }).join('; ') + '.' }));
+      shuf.appendChild(h('p', { class:'fho-sub', text:'Each ticked meal is used once before any comes round again, with meat and fish spread through every week. Undo puts your old plan back.' }));
+    }
+
+    function save(){ fhSaveJSON(USUAL, all.filter(m => ticked[m.id]).map(m => m.id)); }
+    function shuffle(){
+      const ids = all.filter(m => ticked[m.id]).map(m => m.id); if(!ids.length) return;
+      if(!confirm('Shuffle a new ' + (W === 1 ? '1-week' : W + '-week') + ' plan from your ' + ids.length + ' meals? It replaces the plan you have now. Undo puts it back.')) return;
+      save(); fhSaveJSON(WEEKS, W);
+      const S = { selectedMeals:ids, diets:diets(), pins:rules, planMode:'shuffle', weeks:W, cookNights:nights.slice() };
+      const ids4 = withOwn(() => obGeneratePlan(S, 1 + Math.floor(Math.random() * 1e9)));
+      const old = plan(), next = {};
+      [1, 2, 3, 4].forEach(w => { next[w] = (ids4[w] || []).map((id, d) => { const o = (old[w] || [])[d]; return { meal:id || null, sides:o && o.meal && o.meal === id && Array.isArray(o.sides) ? o.sides : [] }; }); });
+      try{ FHUndo.as('Shuffled a new plan from ' + ids.length + ' meals'); }catch(e){}
+      MealApp.restorePlan(next);
+      close();
+    }
+    const close = () => { const m = document.getElementById('fhmsSheet'); if(m) m.remove(); };
+    const m = h('div', { id:'fhmsSheet', class:'fhm-back', onClick:e => { if(e.target === m) close(); } },
+      h('div', { class:'fhm-sheet fhms-sheet', role:'dialog', 'aria-label':'Our meals' },
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:'🍽️ Our meals' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
+        h('div', { class:'fhe-form' },
+          h('p', { class:'fho-sub', text:wk ? 'The meals you make. Tick or untick any.' : 'The meals your plan is made from: ticked are the ones in your plan now and the ones you chose before. Tick or untick any, then save the list or shuffle a new plan.' }),
+          count, search, list, shuf,
+          h('div', { class:'fhe-actions' },
+            h('button', { type:'button', class:'btn secondary', id:'fhmsSave', text:'Save the list', onClick:() => { save(); close(); } }),
+            wk ? null : h('button', { type:'button', class:'btn', id:'fhmsShuffle', text:'🔀 Shuffle a new plan', onClick:shuffle })))));
+    document.body.appendChild(m);
+    drawList(); drawShuffle(); drawCount();
+  }
+  /* the button on the Meal plan's tools row */
+  function button(){ return can() ? h('button', { type:'button', class:'fhpt-btn', id:'fhptMeals', text:'🍽️ Our meals', onClick:open }) : null; }
+  return { open, button, choosable, cookNights };
 })();
 
 /* ==================== AI HELPERS: who sees them, and each person's agreement ====================
@@ -23708,7 +23958,7 @@ const FHAI = (function(){
    Never sold to, or asked about, on a child's device or a locked screen. Inside the Play app (FHPlan.inPlay) the app
    never links to the website's checkout or the tip page (Google Play's payments policy). */
 var FHPlan = (function(){
-  const KEY = 'family-hub-plan-cache', PLAY_KEY = 'family-hub-in-play';
+  const KEY = 'family-hub-plan-cache', PLAY_KEY = 'family-hub-in-play', TRY_KEY = 'family-hub-plans-try';   // TRY_KEY: the owner trying plans on one device before launch
   const RANK = { free:0, plus:1, pro:2 };
   const GRACE = 7 * 864e5, EVERY = 30 * 60000;
   const TIER_NAME = { free:'Free', plus:'Plus', pro:'Pro' };
@@ -23728,7 +23978,12 @@ var FHPlan = (function(){
     'Sharing with friends and other families', 'A bao pet'];
   let testLive = null, at = 0, busy = false;
 
-  function live(){ if(testLive !== null) return testLive; try{ return !!(FH_SYNC_BUILD && FH_SYNC_BUILD.plansLive); }catch(e){ return false; } }
+  function owner(){ try{ const s = FHSync.summary(); return s.mode === 'ok' && !!(s.household && s.household.admin); }catch(e){ return false; } }
+  function live(){
+    if(testLive !== null) return testLive;
+    if(fhRawGet(TRY_KEY) === '1' && owner()) return true;
+    try{ return !!(FH_SYNC_BUILD && FH_SYNC_BUILD.plansLive); }catch(e){ return false; }
+  }
   function cache(){ try{ return JSON.parse(fhRawGet(KEY) || 'null') || {}; }catch(e){ return {}; } }
   /* the plan this device acts on now */
   function plan(){
@@ -23762,6 +24017,100 @@ var FHPlan = (function(){
       }
     }catch(e){ /* offline or not set up on the server yet: keep what we had */ }
     busy = false;
+  }
+
+  /* ---- buying in the Play app: the Digital Goods API and Payment Request (android/twa-manifest.json playBilling). Four
+     subscriptions with one base plan each (the API always buys a subscription's first offer). The server checks each
+     purchase with Google (action playverify) and keeps it; Google's own notifications keep it up to date after that. ---- */
+  const SKUS = ['plus_monthly', 'plus_yearly', 'pro_monthly', 'pro_yearly'];
+  const SENT_KEY = 'family-hub-play-sent';   // per device: { token: when we last told the server }
+  const MANAGE = 'https://play.google.com/store/account/subscriptions?package=uk.co.mking.household';
+  let dgP = null, details = null;
+  function signedIn(){ try{ const s = FHSync.summary(); return s.mode === 'ok' && !!s.household; }catch(e){ return false; } }
+  function dg(){
+    if(!dgP) dgP = (async () => {
+      if(!inPlay() || typeof window.getDigitalGoodsService !== 'function') return null;
+      try{ return await window.getDigitalGoodsService('https://play.google.com/billing'); }catch(e){ return null; }
+    })();
+    return dgP;
+  }
+  async function prices(){
+    if(details) return details;
+    const s = await dg(); if(!s) return null;
+    try{ const list = await s.getDetails(SKUS), d = {}; (list || []).forEach(x => { d[x.itemId] = x; }); if(Object.keys(d).length) details = d; return details; }catch(e){ return null; }
+  }
+  function money(p){ try{ return new Intl.NumberFormat('en-GB', { style:'currency', currency:p.currency }).format(+p.value); }catch(e){ return (p && p.value) + ' ' + (p && p.currency); } }
+  async function owned(){ const s = await dg(); if(!s) return []; try{ return (await s.listPurchases() || []).filter(x => SKUS.indexOf(x.itemId) >= 0); }catch(e){ return []; } }
+  function sent(){ try{ return JSON.parse(fhRawGet(SENT_KEY) || '{}') || {}; }catch(e){ return {}; } }
+  function markSent(tok){ const v = sent(); v[tok] = Date.now(); Object.keys(v).forEach(k => { if(Date.now() - v[k] > 60 * 864e5) delete v[k]; }); fhSaveJSON(SENT_KEY, v); }
+  /* quietly, on opening: purchases this phone has that the server hasn't heard about lately (a purchase whose check
+     failed, or a new phone in the same household). Google refunds anything never confirmed within 3 days. */
+  async function restore(force){
+    if(!live() || !inPlay() || !signedIn() || locked() || childDev()) return 0;
+    const v = sent(); let n = 0;
+    for(const x of await owned()){
+      if(!force && v[x.purchaseToken] && Date.now() - v[x.purchaseToken] < 12 * 3600e3) continue;
+      try{ await FHSync.fn('send-reminders', { action:'playverify', token:x.purchaseToken }); markSent(x.purchaseToken); n++; }catch(e){}
+    }
+    if(n) await refresh(true);
+    return n;
+  }
+  async function buy(sku, say){
+    if(!signedIn()){ say('Sign in under Sync & sharing first, so the plan belongs to your household.'); return false; }
+    const have = (await owned())[0];
+    if(have && have.itemId === sku){ say('You already have this one. Checking with Google Play…'); await restore(true); say(''); return true; }
+    const data = { sku:sku };
+    if(have){ data.oldSku = have.itemId; data.purchaseToken = have.purchaseToken; data.replacementMode = 'withTimeProration'; }   // a switch, not a second subscription
+    let resp;
+    try{
+      const req = new PaymentRequest([{ supportedMethods:'https://play.google.com/billing', data:data }], { total:{ label:'Total', amount:{ currency:'GBP', value:'0' } } });
+      resp = await req.show();
+    }catch(e){ say(e && e.name === 'AbortError' ? '' : 'Couldn’t open Google Play' + (e && e.message ? ': ' + e.message : '.')); return false; }
+    const tok = resp && resp.details && resp.details.purchaseToken;
+    let r = null;
+    try{ r = await FHSync.fn('send-reminders', { action:'playverify', token:tok }); }catch(e){ r = { error:(e && e.message) || '' }; }
+    try{ await resp.complete(r && r.ok ? 'success' : 'fail'); }catch(e){}
+    if(r && r.ok){ markSent(tok); await refresh(true); say('✓ Thank you! Your household has ' + (TIER_NAME[r.plan] || 'it') + ' now.'); return true; }
+    say(((r && r.error) ? r.error + ' ' : '') + 'We’ll check with Google Play again next time you open the app.');
+    return false;
+  }
+  async function trial(say){
+    if(!signedIn()){ say('Sign in under Sync & sharing first.'); return false; }
+    try{
+      const r = await FHSync.fn('send-reminders', { action:'trialstart' });
+      await refresh(true);
+      say(r && r.ok ? '✓ Pro is on for 14 days. Nothing to pay, and it simply ends.' : 'Done.');
+      return true;
+    }catch(e){ say((e && e.message) || 'Couldn’t start it. Try again.'); return false; }
+  }
+  /* the plans to choose from in Settings (live, signed in, a grown-up's unlocked device) */
+  function buyBlock(c, p, rr){
+    const box = h('div', { class:'fhpl-buy', id:'stPlanBuy' }), msg = h('p', { class:'ob-hint fhpl-msg', id:'stPlanMsg', role:'status' });
+    const say = t => { msg.textContent = t || '';
+      // good news stays on screen while Settings redraws with the new plan
+      if(/^✓/.test(t || '')){ const o = document.getElementById('fhplToast'); if(o) o.remove(); const el = h('div', { id:'fhplToast', class:'fhlk-toast', role:'status', text:t }); document.body.appendChild(el); setTimeout(() => el.remove(), 4000); } };
+    if(!c.trialUsed && p !== 'pro') box.appendChild(h('button', { type:'button', class:'btn secondary', id:'stPlanTrial', text:'Try Pro free for 14 days',
+      onClick:async e => { e.currentTarget.disabled = true; if(await trial(say)) setTimeout(() => { try{ rr && rr(); }catch(x){} }, 1200); else e.currentTarget.disabled = false; } }));
+    if(inPlay()){
+      const rows = h('div', { class:'fhpl-rows', id:'stPlanRows' }, h('p', { class:'ob-hint', text:'Checking prices with Google Play…' }));
+      box.appendChild(rows);
+      prices().then(d => {
+        rows.innerHTML = '';
+        if(!d){ rows.appendChild(h('p', { class:'ob-hint', text:'Google Play couldn’t show the plans just now. Check you’re signed in to the Play Store, then try again.' })); return; }
+        [['plus', 'Plus'], ['pro', 'Pro']].forEach(t => {
+          const btn = (sku, per) => d[sku] ? h('button', { type:'button', class:'btn' + (t[0] === 'plus' ? ' secondary' : ''), 'data-sku':sku, text:money(d[sku].price) + ' a ' + per,
+            onClick:async e => { const b = e.currentTarget; b.disabled = true; say(''); await buy(sku, say); b.disabled = false; } }) : null;
+          rows.appendChild(h('div', { class:'fhpl-row' + (p === t[0] ? ' on' : '') }, h('b', { text:t[1] + (p === t[0] && c.source === 'play' ? ' · your plan' : '') }),
+            h('div', { class:'fhpl-btns' }, btn(t[0] + '_monthly', 'month'), btn(t[0] + '_yearly', 'year'))));
+        });
+        rows.appendChild(h('p', { class:'ob-hint', text:'Billed by Google Play to the Google account on this phone. It renews until you cancel; switching between plans is worked out for the time left. Every grown-up and device in your household gets it.' }));
+      });
+      if(c.source === 'play') box.appendChild(h('a', { class:'fhpl-manage', id:'stPlanManage', href:MANAGE, target:'_blank', rel:'noopener', text:'Manage or cancel in Google Play' }));
+    }else if(p !== 'pro'){
+      box.appendChild(h('p', { class:'ob-hint', id:'stPlanUp', text:'Buying on the website opens soon. In the meantime, Plus and Pro can be bought in the FridgeDoor app from Google Play.' }));
+    }
+    box.appendChild(msg);
+    return box;
   }
 
   function fmtDate(iso){ try{ return new Date(iso).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }); }catch(e){ return ''; } }
@@ -23809,9 +24158,13 @@ var FHPlan = (function(){
       else if(c.until) line += c.renews ? ', renews ' + fmtDate(c.until) : ', until ' + fmtDate(c.until);
       body.push(h('p', { class:'fhpl-now', id:'stPlanNow' }, 'Your household is on ', h('b', { text:line })));
       if(!signed) body.push(h('p', { class:'ob-hint', text:'Plans belong to a household: sign in under Sync & sharing to use yours on this device.' }));
-      else if(p !== 'pro') body.push(h('p', { class:'ob-hint', id:'stPlanUp', text:'Upgrading opens soon.' }));
+      else body.push(buyBlock(c, p, () => { try{ refreshCurrentPage(); }catch(e){} }));
     }
     body.push(plansList());
+    // the owner can switch plans on for this device only, to try buying with a licence tester account before launch
+    if(owner()) body.push(h('label', { class:'fhlk-sw', id:'stPlanTryRow' }, h('input', { type:'checkbox', id:'stPlanTry', checked:fhRawGet(TRY_KEY) === '1' ? 'checked' : null,
+      onChange:e => { if(e.target.checked) fhRawSet(TRY_KEY, '1'); else fhRawRemove(TRY_KEY); dgP = null; details = null; try{ refreshCurrentPage(); }catch(x){} } }),
+      h('span', {}, h('b', { text:'Try plans on this device' }), h('small', { text:'Owner only: plans work here as they will after launch, so you can test buying with a licence tester account. Nobody else is affected.' }))));
     return h('div', { class:'st-card', id:'stPlan' }, h('h3', { text:'⭐ Your plan' }), body);
   }
   function summary(){ return live() ? TIER_NAME[plan()] : 'Everything included while we test'; }
@@ -23819,11 +24172,11 @@ var FHPlan = (function(){
   /* ask again when this device joins, leaves or changes household (not on every sync) */
   let lastHh = null;
   try{ FHSync.onChange(() => { const s = FHSync.summary(), id = s.mode === 'ok' && s.household ? s.household.id : ''; if(id !== lastHh){ lastHh = id; refresh(true); } }); }catch(e){}
-  setTimeout(() => refresh(true), 3000);
+  setTimeout(() => { refresh(true).then(() => restore()).catch(() => {}); }, 3000);
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') refresh(); });
 
-  return { FEATURES, NAMES, live, plan, has, tierOf, need, badge, inPlay, refresh, settingsCard, summary,
-    _test:{ live:v => { testLive = v; }, set:v => { if(v) fhSaveJSON(KEY, v); else fhRawRemove(KEY); } } };
+  return { FEATURES, NAMES, SKUS, live, plan, has, tierOf, need, badge, inPlay, refresh, settingsCard, summary, buy, restore, trial,
+    _test:{ live:v => { testLive = v; }, set:v => { if(v) fhSaveJSON(KEY, v); else fhRawRemove(KEY); }, reset:() => { dgP = null; details = null; } } };
 })();
 
 /* ==================== THEMES: the fridge door dressed for the season (Plus) ====================
@@ -24966,7 +25319,8 @@ const FHQR = (function(){
    Format (JSON, then deflate-raw and base64url, 'z' prefix; 'j' = not compressed):
    { v:1, k:'r', n, s?, c?, q?, e?, i:[[name, qty for 4, unit]], m:[[step, timer min]] } a recipe (s = a side, c = main
      ingredient, q = cuisine, e = serves);
-   { v:1, k:'t', y:'routine'|'habit', n, d, x (stars), w (who ticks), b, u, p:[[step, min, kit]], r, g } a routine or habit;
+   { v:1, k:'t', y:'routine'|'habit', n, d, x (stars), w (who ticks), b, u, p:[[step, min, kit]], r, g, t?, f? } a routine or habit
+     (d = 'school'|'every'|'weekends' or [days 0-6, Mon=0]; t = times a week for a habit, f = its best days);
    { v:1, k:'c', n, o:[[room, emoji, kind]], j:[[name, freq, days, times a day, stars, room index, min age]] } jobs.
    Everything read from a link is checked and cut to size (clean) and only ever shown as text. */
 const FHSend = (function(){
@@ -25058,9 +25412,10 @@ const FHSend = (function(){
     if(o.k === 't'){
       const kind = o.y === 'habit' ? 'habit' : 'routine', name = txt(o.n, 40);
       if(!name) return null;
-      const out = { k:'t', kind:kind, name:name, days:['school', 'every', 'weekends'].indexOf(o.d) >= 0 ? o.d : 'every', stars:int(o.x, 0, 5, kind === 'routine' ? 2 : 1),
+      const out = { k:'t', kind:kind, name:name, days:['school', 'every', 'weekends'].indexOf(o.d) >= 0 ? o.d : sendDays(o.d) || 'every', stars:int(o.x, 0, 5, kind === 'routine' ? 2 : 1),
         ticks:['child', 'check', 'parent'].indexOf(o.w) >= 0 ? o.w : 'child', steps:[] };
       const r = o.r && typeof o.r === 'object' ? o.r : {};
+      if(kind === 'habit' && int(o.t, 0, 6, 0)){ out.days = 'every'; out.times = int(o.t, 1, 6, 3); const pf = sendDays(o.f); if(pf) out.pref = pf; }
       if(kind === 'routine'){
         out.steps = (Array.isArray(o.p) ? o.p : []).slice(0, 20).map(x => Array.isArray(x) ? { t:txt(x[0], 40), min:int(x[1], 0, 120, 0), kit:x[2] ? 1 : 0 } : null).filter(x => x && x.t);
         if(!out.steps.length) return null;
@@ -25104,7 +25459,8 @@ const FHSend = (function(){
     return o;
   }
   function routineShare(it, s){
-    const o = { k:'t', y:it.kind === 'habit' ? 'habit' : 'routine', n:s(it.name), d:typeof it.days === 'string' ? it.days : 'every', x:+it.stars || 0, w:it.ticks || 'child' };
+    const o = { k:'t', y:it.kind === 'habit' ? 'habit' : 'routine', n:s(it.name), d:typeof it.days === 'string' || Array.isArray(it.days) ? it.days : 'every', x:+it.stars || 0, w:it.ticks || 'child' };
+    if(o.y === 'habit' && +it.times > 0){ o.t = +it.times; if(Array.isArray(it.pref) && it.pref.length) o.f = it.pref.slice(); }
     const r = it.remind || {};
     if(o.y === 'routine'){ o.b = it.by; o.u = it.until; o.p = (it.steps || []).map(x => [s(x.t), +x.min || 0, x.kit ? 1 : 0]); o.r = { start:r.start ? 1 : 0, late:r.late ? 1 : 0, parents:r.parents ? 1 : 0 }; }
     else { o.g = it.goal || { type:'tick', n:1, unit:'' }; o.r = { at:r.at || '' }; }
@@ -25127,7 +25483,12 @@ const FHSend = (function(){
     return q + (i.unit === 'each' ? '' : ' ' + i.unit) + ' ';
   }
   function rw(n){ try{ return fhRwWord(undefined, n); }catch(e){ return n === 1 ? 'reward' : 'rewards'; } }
-  function daysWord(d){ return d === 'school' ? 'school days' : d === 'weekends' ? 'weekends' : 'every day'; }
+  function daysWord(d, it){
+    if(it && +it.times > 0) return (it.times == 1 ? 'once' : it.times == 2 ? 'twice' : it.times + ' times') + ' a week' + (it.pref && it.pref.length ? ', best on ' + it.pref.map(x => DAYN[x]).join(', ') : '');
+    return Array.isArray(d) ? d.map(x => DAYN[x]).join(', ') : d === 'school' ? 'school days' : d === 'weekends' ? 'weekends' : 'every day';
+  }
+  /* picked days from a link: whole numbers 0-6, once each, in order */
+  function sendDays(a){ const d = (Array.isArray(a) ? a : []).map(x => int(x, 0, 6, -1)).filter((x, i, l) => x >= 0 && l.indexOf(x) === i).sort().slice(0, 7); return d.length ? d : null; }
   function whenWord(j){
     if(j.freq === 'daily') return 'Every day' + (j.times > 1 ? ', ' + j.times + ' times' : '');
     if(j.freq === 'monthly') return 'Once a month';
@@ -25163,7 +25524,7 @@ const FHSend = (function(){
     if(it.k === 'r'){ const timers = it.steps.filter(s => s.m).length;
       return [plural(it.ingredients.length, 'ingredient', 'ingredients'), plural(it.steps.length, 'step', 'steps'), timers ? plural(timers, 'timer', 'timers') : '', it.serves ? 'serves ' + it.serves : 'amounts for 4'].filter(Boolean).join(' · '); }
     if(it.k === 't' && it.kind === 'routine') return [plural(it.steps.length, 'step', 'steps'), 'done by ' + it.by, daysWord(it.days), it.stars ? it.stars + ' ' + rw(it.stars) + ' when done on time' : ''].filter(Boolean).join(' · ');
-    if(it.k === 't') return [it.goal.type === 'count' ? it.goal.n + ' ' + (it.goal.unit === 'min' ? 'minutes' : it.goal.unit) + ' a day' : 'Tick it once a day', daysWord(it.days), it.stars ? it.stars + ' ' + rw(it.stars) + ' a day' : ''].filter(Boolean).join(' · ');
+    if(it.k === 't') return [it.goal.type === 'count' ? it.goal.n + ' ' + (it.goal.unit === 'min' ? 'minutes' : it.goal.unit) + (+it.times > 0 ? '' : ' a day') : +it.times > 0 ? 'Tick it' : 'Tick it once a day', daysWord(it.days, it), it.stars ? it.stars + ' ' + rw(it.stars) + (+it.times > 0 ? ' each time' : ' a day') : ''].filter(Boolean).join(' · ');
     return plural(it.jobs.length, 'job', 'jobs');
   }
   function preview(it){
@@ -25398,7 +25759,7 @@ const FHSend = (function(){
             ingredients:it.ingredients.map(i => ({ name:i.name, qty:i.qty, unit:i.unit, section:fhAisleFor(i.name) })), steps:it.steps.map(s => ({ t:s.t, m:s.m })) });
         } else {
           try{ showPage('routines'); }catch(e){}
-          FHRoutines.editor(null, it.kind, { kind:it.kind, name:it.name, days:it.days, by:it.by, until:it.until, steps:it.steps, goal:it.goal, remind:it.remind, stars:it.stars, ticks:it.ticks });
+          FHRoutines.editor(null, it.kind, { kind:it.kind, name:it.name, days:it.days, times:it.times, pref:it.pref, by:it.by, until:it.until, steps:it.steps, goal:it.goal, remind:it.remind, stars:it.stars, ticks:it.ticks });
         }
       } }),
       h('button', { type:'button', class:'btn secondary', id:'fhtkNo', text:'Not now', onClick:close })]);
