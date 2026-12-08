@@ -3909,6 +3909,8 @@ html.fhlk-calm .fhlk-burst{ opacity:.55; transform:scale(.9); }
 /* still: the new ones too */
 html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tulip{ animation:none !important; }
 @media (prefers-reduced-motion: reduce){ .fhlk-anim, .fhlk-anim *, .fhlk-tulip{ animation:none !important; } }
+.fhpl-go:empty{ display:none; }
+.fhpl-go > .btn{ display:inline-block; text-decoration:none; }
 
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
@@ -21628,6 +21630,8 @@ function feedbackCard(){
     out,
     h('p',{class:'ob-hint',id:'stWorry'}, h('b',{text:'Worried about something? '}),
       'Email hello@onthefridgedoor.com about anything in the app that worries you, including how someone in your own household is using it. We reply to complaints within 5 working days. If anyone is in danger, call 999.'),
+    (typeof FHPlan !== 'undefined' && FHPlan.tipUrl()) ? h('p',{class:'ob-hint',id:'stTip'}, 'Enjoying it? ',
+      h('a',{href:FHPlan.tipUrl(),target:'_blank',rel:'noopener',id:'stTipLink',text:'☕ Buy us a coffee'}), ' on Ko-fi. It unlocks nothing: it just says thank you.') : null,
     h('p',{class:'ob-hint',id:'stLegal'}, 'Questions about your data: hello@onthefridgedoor.com · ',
       h('a',{href:'privacy.html',target:'_blank',rel:'noopener',text:'Privacy'}), ' · ', h('a',{href:'terms.html',target:'_blank',rel:'noopener',text:'Terms'})));
 }
@@ -22178,7 +22182,7 @@ const FHLock = (function(){
   return { isSet, isLocked, lock, unlock, settingsCard };
 })();
 
-const FH_SYNC_BUILD = {"url": "https://ieueppluoprvlugmnmhw.supabase.co", "key": "sb_publishable_9X_ljuZhTfZ7zJ0jYC55kA_POjR3E0Q", "vapid": "BG3ucj7eSMt_zlKuty88C-WA7y-PnPKeV5DJT8wR2b_iaSMySUIYi64pvZuAnnfXnzPHdim3a3FaJ7UlseKzoz4"};
+const FH_SYNC_BUILD = {"url": "https://ieueppluoprvlugmnmhw.supabase.co", "key": "sb_publishable_9X_ljuZhTfZ7zJ0jYC55kA_POjR3E0Q", "vapid": "BG3ucj7eSMt_zlKuty88C-WA7y-PnPKeV5DJT8wR2b_iaSMySUIYi64pvZuAnnfXnzPHdim3a3FaJ7UlseKzoz4", "paddle": {"env": "sandbox", "token": "test_8e6d557407a4d99058a20adbb2f"}, "kofi": "onthefridgedoor"};
 /* ==================== SYNC: household sync across devices (Supabase) ==================== */
 /* Every synced setting is a key/value pair in a shared household. Each device keeps working offline from its
    own copy; changes are pushed a couple of seconds after they happen and pulled when the app is opened,
@@ -22377,6 +22381,8 @@ const FHSync = (function(){
   async function deleteAccount(){
     // Google Calendar access is revoked at Google first (the account's rows go with the sign-in anyway)
     try{ await fn('send-reminders', { action:'gcalDisconnect', account:'*' }); }catch(e){}
+    // the last grown-up's website subscription (Paddle) stops at the end of the time paid for, so nobody is charged again
+    try{ await fn('send-reminders', { action:'paddleend' }); }catch(e){}
     await rpc('delete_my_account');
     try{ if(typeof FHPush !== 'undefined' && FHPush.disable) await FHPush.disable(); }catch(e){}
     disconnect();
@@ -23956,7 +23962,11 @@ const FHAI = (function(){
    nothing changes for anyone. Features check FHPlan.has('shops') (or fhPlanHas, safe before this script has run) and
    FHPlan.need('shops') where someone taps to use one: true, or the "comes with Plus" sheet and false.
    Never sold to, or asked about, on a child's device or a locked screen. Inside the Play app (FHPlan.inPlay) the app
-   never links to the website's checkout or the tip page (Google Play's payments policy). */
+   never links to the website's checkout or the tip page (Google Play's payments policy).
+   Everywhere else (iPhone, computers, the web app) Plus and Pro are bought on the website through Paddle, once a build
+   has "paddle" in sync_config.json: the server makes the checkout (action paddlecheckout) and the app shows a link to it;
+   a household that already has a website subscription switches straight away, and Manage or cancel opens Paddle's billing
+   page (paddleportal). sync/PADDLE_SETUP.md. */
 var FHPlan = (function(){
   const KEY = 'family-hub-plan-cache', PLAY_KEY = 'family-hub-in-play', TRY_KEY = 'family-hub-plans-try';   // TRY_KEY: the owner trying plans on one device before launch
   const RANK = { free:0, plus:1, pro:2 };
@@ -23976,7 +23986,10 @@ var FHPlan = (function(){
   const FREE_LINES = ['The planner, calendar and Coming up', 'Meal plan, recipes and the shopping list', 'Chores, rewards, routines and habits',
     'Occasions and paperwork', 'Sync for the whole household, children’s devices and reminders', 'Food needs, allergies and who’s eating: always free',
     'Sharing with friends and other families', 'A bao pet'];
-  let testLive = null, at = 0, busy = false;
+  /* the website's prices (UK, VAT included); Paddle's checkout shows the price for the buyer's country */
+  const WEB_PRICES = { plus_monthly:'£1.99', plus_yearly:'£14.99', pro_monthly:'£4.49', pro_yearly:'£34.99' };
+  const PEND_KEY = 'family-hub-plan-pending';   // per device: a website checkout was opened (when), so coming back checks the plan
+  let testLive = null, testWeb = null, at = 0, busy = false;
 
   function owner(){ try{ const s = FHSync.summary(); return s.mode === 'ok' && !!(s.household && s.household.admin); }catch(e){ return false; } }
   function live(){
@@ -24010,10 +24023,14 @@ var FHPlan = (function(){
     try{
       const r = await FHSync.rpc('my_plan');
       if(r && typeof r === 'object'){
-        const was = fhRawGet(KEY);
+        const was = fhRawGet(KEY), before = plan();
         fhSaveJSON(KEY, { plan:RANK[r.plan] != null ? r.plan : 'free', source:r.source || '', until:r.until || null, renews:!!r.renews,
           founder:!!r.founder, trialUsed:!!r.trialUsed, at:Date.now() });
-        if(was !== fhRawGet(KEY) && live()){ try{ refreshCurrentPage(); }catch(e){} }
+        if(was !== fhRawGet(KEY) && live()){
+          // back from the website's checkout with a better plan: say so, and stop checking
+          if(pending() && RANK[plan()] > RANK[before]){ fhRawRemove(PEND_KEY); toast('✓ Thank you! Your household has ' + TIER_NAME[plan()] + ' now.'); }
+          try{ refreshCurrentPage(); }catch(e){}
+        }
       }
     }catch(e){ /* offline or not set up on the server yet: keep what we had */ }
     busy = false;
@@ -24083,15 +24100,60 @@ var FHPlan = (function(){
       return true;
     }catch(e){ say((e && e.message) || 'Couldn’t start it. Try again.'); return false; }
   }
+  /* ---- buying on the website (Paddle) ---- */
+  function webOpen(){ if(testWeb !== null) return testWeb; try{ return !!(FH_SYNC_BUILD && FH_SYNC_BUILD.paddle); }catch(e){ return false; } }
+  function pend(){ fhRawSet(PEND_KEY, String(Date.now())); }
+  function pending(){ const t = +fhRawGet(PEND_KEY) || 0; return t && Date.now() - t < 3600e3; }
+  /* a link the person taps (opening a window after waiting for the server is blocked on iPhones) */
+  function goLink(box, url, text, id){
+    box.innerHTML = '';
+    box.appendChild(h('a', { class:'btn', id:id, href:url, target:'_blank', rel:'noopener', text:text, onClick:() => { pend(); setTimeout(() => { box.innerHTML = ''; }, 400); } }));
+  }
+  async function webBuy(k, say, go){
+    if(!signedIn()){ say('Sign in under Sync & sharing first, so the plan belongs to your household.'); return false; }
+    say('Getting the checkout ready…'); go.innerHTML = '';
+    let r;
+    try{ r = await FHSync.fn('send-reminders', { action:'paddlecheckout', product:k }); }catch(e){ say((e && e.message) || 'Couldn’t reach the checkout. Try again.'); return false; }
+    if(r && r.same){ say('Your household already has this one.'); return true; }
+    if(r && r.switched){ await refresh(true); say('✓ Done: your household has ' + (TIER_NAME[r.plan] || 'it') + ' now.'); return true; }
+    if(r && r.url){
+      pend(); goLink(go, r.url, 'Continue to the secure checkout', 'stPlanCheckout');
+      say('The checkout opens on our website and is run by Paddle, our online reseller. Come back here when you’ve paid: your plan shows in a moment.');
+      return true;
+    }
+    say((r && r.error) || 'Couldn’t open the checkout. Try again.'); return false;
+  }
+  async function webManage(say, go){
+    say('Opening…'); go.innerHTML = '';
+    let r;
+    try{ r = await FHSync.fn('send-reminders', { action:'paddleportal' }); }catch(e){ say((e && e.message) || 'Couldn’t reach Paddle. Try again.'); return; }
+    if(r && r.url){ goLink(go, r.url, 'Open your billing page', 'stPlanPortal'); say('Change your card, see receipts or cancel there. If you cancel, you keep the plan until the end of the time you’ve paid for.'); }
+    else say((r && r.error) || 'Couldn’t open it. Try again.');
+  }
+  /* back from the checkout: the website's "Back to the app" (?plan=done), or simply switching back to the app */
+  function cameBack(){
+    if(!/[?&]plan=done\b/.test(location.search) && !pending()) return;
+    if(/[?&]plan=done\b/.test(location.search)){
+      const rest = location.search.replace(/[?&]plan=done\b/, '').replace(/^&/, '?');
+      try{ history.replaceState(history.state, '', location.pathname + rest + location.hash); }catch(e){}
+      pend();
+    }
+    // Paddle tells our server within seconds; ask a few times
+    [0, 5000, 15000, 40000].forEach(ms => setTimeout(() => { refresh(true); }, ms));
+  }
+
   /* the plans to choose from in Settings (live, signed in, a grown-up's unlocked device) */
   function buyBlock(c, p, rr){
     const box = h('div', { class:'fhpl-buy', id:'stPlanBuy' }), msg = h('p', { class:'ob-hint fhpl-msg', id:'stPlanMsg', role:'status' });
     const say = t => { msg.textContent = t || '';
       // good news stays on screen while Settings redraws with the new plan
-      if(/^✓/.test(t || '')){ const o = document.getElementById('fhplToast'); if(o) o.remove(); const el = h('div', { id:'fhplToast', class:'fhlk-toast', role:'status', text:t }); document.body.appendChild(el); setTimeout(() => el.remove(), 4000); } };
+      if(/^✓/.test(t || '')) toast(t); };
     if(!c.trialUsed && p !== 'pro') box.appendChild(h('button', { type:'button', class:'btn secondary', id:'stPlanTrial', text:'Try Pro free for 14 days',
       onClick:async e => { e.currentTarget.disabled = true; if(await trial(say)) setTimeout(() => { try{ rr && rr(); }catch(x){} }, 1200); else e.currentTarget.disabled = false; } }));
-    if(inPlay()){
+    if(inPlay() && c.source === 'web'){
+      // bought on the website: nothing to buy here too, and no link out (Google Play's payments policy)
+      box.appendChild(h('p', { class:'ob-hint', id:'stPlanWebElse', text:'Your plan was bought on our website. To change or cancel it, open the FridgeDoor in a web browser and go to Settings › Your plan.' }));
+    }else if(inPlay()){
       const rows = h('div', { class:'fhpl-rows', id:'stPlanRows' }, h('p', { class:'ob-hint', text:'Checking prices with Google Play…' }));
       box.appendChild(rows);
       prices().then(d => {
@@ -24106,6 +24168,21 @@ var FHPlan = (function(){
         rows.appendChild(h('p', { class:'ob-hint', text:'Billed by Google Play to the Google account on this phone. It renews until you cancel; switching between plans is worked out for the time left. Every grown-up and device in your household gets it.' }));
       });
       if(c.source === 'play') box.appendChild(h('a', { class:'fhpl-manage', id:'stPlanManage', href:MANAGE, target:'_blank', rel:'noopener', text:'Manage or cancel in Google Play' }));
+    }else if(c.source === 'play'){
+      box.appendChild(h('p', { class:'ob-hint', id:'stPlanPlayElse', text:'Your plan was bought in Google Play. To change or cancel it, use the Play Store on the Android phone that bought it.' }));
+    }else if(webOpen()){
+      const rows = h('div', { class:'fhpl-rows', id:'stPlanWeb' }), go = h('div', { class:'fhpl-go', id:'stPlanGo' });
+      [['plus', 'Plus'], ['pro', 'Pro']].forEach(t => {
+        const btn = (k, per) => h('button', { type:'button', class:'btn' + (t[0] === 'plus' ? ' secondary' : ''), 'data-web':k, text:WEB_PRICES[k] + ' a ' + per,
+          onClick:async e => { const b = e.currentTarget; b.disabled = true; say(''); await webBuy(k, say, go); b.disabled = false; } });
+        rows.appendChild(h('div', { class:'fhpl-row' + (p === t[0] ? ' on' : '') }, h('b', { text:t[1] + (p === t[0] && c.source === 'web' ? ' · your plan' : '') }),
+          h('div', { class:'fhpl-btns' }, btn(t[0] + '_monthly', 'month'), btn(t[0] + '_yearly', 'year'))));
+      });
+      rows.appendChild(h('p', { class:'ob-hint', text:'Paid on our website through Paddle, our online reseller, which takes the payment and handles VAT. It renews until you cancel; switching plans charges or credits the difference straight away. Every grown-up and device in your household gets it.' }));
+      box.appendChild(rows);
+      if(c.source === 'web') box.appendChild(h('button', { type:'button', class:'btn secondary', id:'stPlanWebManage', text:'Manage or cancel',
+        onClick:async e => { const b = e.currentTarget; b.disabled = true; await webManage(say, go); b.disabled = false; } }));
+      box.appendChild(go);
     }else if(p !== 'pro'){
       box.appendChild(h('p', { class:'ob-hint', id:'stPlanUp', text:'Buying on the website opens soon. In the meantime, Plus and Pro can be bought in the FridgeDoor app from Google Play.' }));
     }
@@ -24113,6 +24190,7 @@ var FHPlan = (function(){
     return box;
   }
 
+  function toast(t){ const o = document.getElementById('fhplToast'); if(o) o.remove(); const el = h('div', { id:'fhplToast', class:'fhlk-toast', role:'status', text:t }); document.body.appendChild(el); setTimeout(() => el.remove(), 4000); }
   function fmtDate(iso){ try{ return new Date(iso).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }); }catch(e){ return ''; } }
   function badge(f){ const t = tierOf(f); return t === 'free' ? null : h('span', { class:'fhpl-badge fhpl-' + t, text:TIER_NAME[t] }); }
   /* where someone taps to use a paid feature: true, or the sheet saying which plan it comes with */
@@ -24155,6 +24233,7 @@ var FHPlan = (function(){
       else if(c.source === 'owner') line += ' (the owner’s account)';
       else if(c.source === 'gift' && c.until) line += ': a gift, until ' + fmtDate(c.until);
       else if(c.source === 'trial' && c.until) line += ': free trial, until ' + fmtDate(c.until);
+      else if(c.until && c.source === 'web' && !c.renews) line += ', cancelled: until ' + fmtDate(c.until);
       else if(c.until) line += c.renews ? ', renews ' + fmtDate(c.until) : ', until ' + fmtDate(c.until);
       body.push(h('p', { class:'fhpl-now', id:'stPlanNow' }, 'Your household is on ', h('b', { text:line })));
       if(!signed) body.push(h('p', { class:'ob-hint', text:'Plans belong to a household: sign in under Sync & sharing to use yours on this device.' }));
@@ -24169,14 +24248,23 @@ var FHPlan = (function(){
   }
   function summary(){ return live() ? TIER_NAME[plan()] : 'Everything included while we test'; }
 
+  /* Ko-fi tips (specs/tiers-and-pricing.md): unlock nothing, never inside the Play app, on a child's device or a locked
+     screen. The page name is "kofi" in sync_config.json. */
+  function tipUrl(){
+    let k = ''; try{ k = (FH_SYNC_BUILD && FH_SYNC_BUILD.kofi) || ''; }catch(e){}
+    if(!/^[A-Za-z0-9_]{2,40}$/.test(k) || inPlay() || locked() || childDev()) return '';
+    return 'https://ko-fi.com/' + k;
+  }
+
   /* ask again when this device joins, leaves or changes household (not on every sync) */
   let lastHh = null;
   try{ FHSync.onChange(() => { const s = FHSync.summary(), id = s.mode === 'ok' && s.household ? s.household.id : ''; if(id !== lastHh){ lastHh = id; refresh(true); } }); }catch(e){}
   setTimeout(() => { refresh(true).then(() => restore()).catch(() => {}); }, 3000);
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') refresh(); });
+  setTimeout(cameBack, 0);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ if(pending()) cameBack(); else refresh(); } });
 
-  return { FEATURES, NAMES, SKUS, live, plan, has, tierOf, need, badge, inPlay, refresh, settingsCard, summary, buy, restore, trial,
-    _test:{ live:v => { testLive = v; }, set:v => { if(v) fhSaveJSON(KEY, v); else fhRawRemove(KEY); }, reset:() => { dgP = null; details = null; } } };
+  return { FEATURES, NAMES, SKUS, WEB_PRICES, FREE_LINES, live, plan, has, tierOf, need, badge, inPlay, refresh, settingsCard, summary, buy, restore, trial, tipUrl, webOpen,
+    _test:{ live:v => { testLive = v; }, web:v => { testWeb = v; }, set:v => { if(v) fhSaveJSON(KEY, v); else fhRawRemove(KEY); }, reset:() => { dgP = null; details = null; } } };
 })();
 
 /* ==================== THEMES: the fridge door dressed for the season (Plus) ====================
