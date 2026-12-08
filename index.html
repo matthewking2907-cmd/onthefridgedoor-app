@@ -24025,7 +24025,7 @@ var FHPlan = (function(){
       if(r && typeof r === 'object'){
         const was = fhRawGet(KEY), before = plan();
         fhSaveJSON(KEY, { plan:RANK[r.plan] != null ? r.plan : 'free', source:r.source || '', until:r.until || null, renews:!!r.renews,
-          founder:!!r.founder, trialUsed:!!r.trialUsed, at:Date.now() });
+          founder:!!r.founder, trialUsed:!!r.trialUsed, play:!!r.play, web:!!r.web, at:Date.now() });
         if(was !== fhRawGet(KEY) && live()){
           // back from the website's checkout with a better plan: say so, and stop checking
           if(pending() && RANK[plan()] > RANK[before]){ fhRawRemove(PEND_KEY); toast('✓ Thank you! Your household has ' + TIER_NAME[plan()] + ' now.'); }
@@ -24150,7 +24150,9 @@ var FHPlan = (function(){
       if(/^✓/.test(t || '')) toast(t); };
     if(!c.trialUsed && p !== 'pro') box.appendChild(h('button', { type:'button', class:'btn secondary', id:'stPlanTrial', text:'Try Pro free for 14 days',
       onClick:async e => { e.currentTarget.disabled = true; if(await trial(say)) setTimeout(() => { try{ rr && rr(); }catch(x){} }, 1200); else e.currentTarget.disabled = false; } }));
-    if(inPlay() && c.source === 'web'){
+    // a website or Play subscription, even when something better gives the plan (the owner's account, a gift)
+    const web = c.source === 'web' || !!c.web, play = c.source === 'play' || !!c.play;
+    if(inPlay() && web){
       // bought on the website: nothing to buy here too, and no link out (Google Play's payments policy)
       box.appendChild(h('p', { class:'ob-hint', id:'stPlanWebElse', text:'Your plan was bought on our website. To change or cancel it, open the FridgeDoor in a web browser and go to Settings › Your plan.' }));
     }else if(inPlay()){
@@ -24167,8 +24169,8 @@ var FHPlan = (function(){
         });
         rows.appendChild(h('p', { class:'ob-hint', text:'Billed by Google Play to the Google account on this phone. It renews until you cancel; switching between plans is worked out for the time left. Every grown-up and device in your household gets it.' }));
       });
-      if(c.source === 'play') box.appendChild(h('a', { class:'fhpl-manage', id:'stPlanManage', href:MANAGE, target:'_blank', rel:'noopener', text:'Manage or cancel in Google Play' }));
-    }else if(c.source === 'play'){
+      if(play) box.appendChild(h('a', { class:'fhpl-manage', id:'stPlanManage', href:MANAGE, target:'_blank', rel:'noopener', text:'Manage or cancel in Google Play' }));
+    }else if(play){
       box.appendChild(h('p', { class:'ob-hint', id:'stPlanPlayElse', text:'Your plan was bought in Google Play. To change or cancel it, use the Play Store on the Android phone that bought it.' }));
     }else if(webOpen()){
       const rows = h('div', { class:'fhpl-rows', id:'stPlanWeb' }), go = h('div', { class:'fhpl-go', id:'stPlanGo' });
@@ -24180,7 +24182,7 @@ var FHPlan = (function(){
       });
       rows.appendChild(h('p', { class:'ob-hint', text:'Paid on our website through Paddle, our online reseller, which takes the payment and handles VAT. It renews until you cancel; switching plans charges or credits the difference straight away. Every grown-up and device in your household gets it.' }));
       box.appendChild(rows);
-      if(c.source === 'web') box.appendChild(h('button', { type:'button', class:'btn secondary', id:'stPlanWebManage', text:'Manage or cancel',
+      if(web) box.appendChild(h('button', { type:'button', class:'btn secondary', id:'stPlanWebManage', text:'Manage or cancel',
         onClick:async e => { const b = e.currentTarget; b.disabled = true; await webManage(say, go); b.disabled = false; } }));
       box.appendChild(go);
     }else if(p !== 'pro'){
