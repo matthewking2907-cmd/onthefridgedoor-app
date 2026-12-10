@@ -19579,7 +19579,9 @@ const FHBook = (function(){
     return parseFloat(s.replace(',', '.'));
   }
   const QTY = '(\\d+\\s*[½¼¾⅓⅔]|[½¼¾⅓⅔]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?)';
-  const QTY_RE = new RegExp('^' + QTY), RANGE_RE = new RegExp('^\\s*([a-zA-Z]+)?\\s*(?:-|–|—|to)\\s*' + QTY);
+  const PACK_X = new RegExp('^' + QTY + '\\s*[x×]\\s*(\\d+(?:\\.\\d+)?)\\s*(g|ml)\\s+(?:packs?|packets?|bags?|tubs?|punnets?|bunch(?:es)?)\\s+(?:of\\s+)?(.+)$', 'i');
+  const TIMES_X = new RegExp('^' + QTY + '\\s*[x×]\\s+', 'i');
+  const QTY_RE = new RegExp('^' + QTY), RANGE_RE =new RegExp('^\\s*([a-zA-Z]+)?\\s*(?:-|–|—|to)\\s*' + QTY);
   function cap(s){ s = String(s || '').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   // words that say how an ingredient is cut or what size it is, not what you buy: taken off the name
   const PREP = 'skinless|boneless|free-range|freshly|finely|roughly|thinly|coarsely|lightly|grated|chopped|minced|diced|sliced|crushed|peeled|halved|quartered|cubed|trimmed|deseeded|drained|rinsed|shredded|beaten|softened|melted|large|medium|small|ripe|unwaxed|and';
@@ -19599,7 +19601,10 @@ const FHBook = (function(){
   function parseIng(line){
     let t = String(line || '').trim().replace(/^([-*•·▢□]|\d+[.)])\s+/, '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
     if(!t) return null;
-    t = t.replace(/^(\d+)\s*[x×]\s+/i, '$1 ');
+    // "½ x 20g pack coriander" -> 10 g (a pack, bag or punnet is bought by weight); "2 x 400g tins" -> 2 tins, below
+    const px = PACK_X.exec(t);
+    if(px) t = (Math.round(num(px[1]) * +px[2] * 100) / 100) + px[3].toLowerCase() + ' ' + px[4];
+    t = t.replace(TIMES_X, '$1 ');
     let qty = 0, unit = 'each', rest = t, m = /^(an?)\s+([a-zA-Z]+)\s+(?:of\s+)?(.+)$/i.exec(t);
     if(m && UNIT_WORDS[m[2].toLowerCase()]){ qty = 1; unit = UNIT_WORDS[m[2].toLowerCase()]; rest = m[3]; }
     else if((m = QTY_RE.exec(t))){
@@ -19607,12 +19612,21 @@ const FHBook = (function(){
       let r = t.slice(m[0].length);
       const rg = RANGE_RE.exec(r);
       if(rg && (!rg[1] || UNIT_WORDS[rg[1].toLowerCase()])) r = r.slice(rg[0].length);
+      // "2 large handfuls", "1 heaped tbsp": the size word goes when a unit follows
+      const sz = /^\s*(?:large|small|big|generous|heaped|level|good|medium)\s+([a-zA-Z]+)\b/i.exec(r);
+      if(sz && UNIT_WORDS[sz[1].toLowerCase()]) r = r.replace(/^\s*[a-zA-Z]+\s+/, ' ');
       const u = /^\s*([a-zA-Z]+)?\.?\s*(.*)$/.exec(r), w = (u[1] || '').toLowerCase();
       if(UNIT_WORDS[w]){ unit = UNIT_WORDS[w]; rest = u[2]; }
       else rest = r.trim();
       // "1 400g tin chopped tomatoes" -> 1 tin
       const tin = /^(\d+\s*(?:g|ml)\s+)?(tins?|cans?|jars?|packs?|packets?)\s+(?:of\s+)?(.+)$/i.exec(rest);
       if(tin && unit === 'each'){ unit = UNIT_WORDS[tin[2].toLowerCase()]; rest = tin[3]; }
+      // "400g tin chopped tomatoes" -> 1 tin; "120g pack pomegranate seeds" -> 120 g Pomegranate seeds
+      const box = /^(tins?|cans?|jars?|packs?|packets?|bags?|tubs?|punnets?|bottles?|cartons?|boxe?s?)\s+(?:of\s+)?(.+)$/i.exec(rest);
+      if(box && /^(g|ml|kg|l)$/.test(unit)){
+        if(/^(tin|can|jar)/i.test(box[1])){ qty = 1; unit = UNIT_WORDS[box[1].toLowerCase()] || 'tin'; }
+        rest = box[2];
+      }
       rest = rest.replace(/^of\s+/i, '');
     }
     // "stewing beef, diced" -> "stewing beef"; "skinless, boneless chicken thighs" -> "chicken thighs"
@@ -19651,6 +19665,16 @@ const FHBook = (function(){
     if(/^an?\s+(pinch|handful|splash|drizzle|knob|dash|sprinkle)\b/i.test(t)) return true;
     return /^(salt|pepper|black pepper|oil|olive oil|vegetable oil|sunflower oil|butter)\b/i.test(t) && t.length < 40;
   }
+  // "Brown the lamb for 2-3 mins. Add the stock… Cover and put in the oven for 1 hr." = two steps, each with its own timer
+  // (Matthew 10 Dec 2026: a BBC Good Food step got only the first time, 3 minutes); a step with one time stays whole
+  function splitTimed(body){
+    const sents = String(body).replace(/([.!?])\s+(?=[A-Z0-9"“'‘(])/g, '$1\n').split('\n').map(x => x.trim()).filter(Boolean);
+    if(sents.filter(x => timerIn(x)).length < 2) return [{ t:cap(body), m:timerIn(body) }];
+    const out = []; let cur = [];
+    sents.forEach(x => { cur.push(x); if(timerIn(x)){ out.push({ t:cap(cur.join(' ')), m:timerIn(x) }); cur = []; } });
+    if(cur.length) out[out.length - 1].t += ' ' + cur.join(' ');
+    return out;
+  }
   function parse(text){
     const lines = String(text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const out = { name:'', serves:0, ingredients:[], steps:[] };
@@ -19681,7 +19705,7 @@ const FHBook = (function(){
       const nm = /^(?:step\s*(\d+)[.):]?|(\d+)[.):])\s+(.*)$/i.exec(t), body = nm ? nm[3] : t;
       const isStep = mode === 'step' || (!looksLikeIng(body) && body.length > (mode === 'ing' ? 50 : 25));
       if(isStep){
-        out.steps.push({ t:cap(body), m:timerIn(body) });
+        splitTimed(body).forEach(x => out.steps.push(x));
         if(mode === 'ing') mode = 'step';
         lastIng = false;
         return;
