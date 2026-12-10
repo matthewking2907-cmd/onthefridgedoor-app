@@ -3939,6 +3939,21 @@ html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tul
 .fhid-del{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;cursor:pointer;}
 .fhid-msg{color:var(--accent-dark);font-weight:700;margin:0;}
 
+/* ---- your plans in other calendars (ob_calout.js) ---- */
+.fhco-list{ display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+.fhco-row{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel,#f3f0f7); border-radius:10px; padding:10px 12px; }
+.fhco-main{ flex:1 1 200px; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.fhco-main small{ color:var(--muted,#6b6b6b); }
+.fhco-btns{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.fhco-x{ background:none; border:1px solid var(--line,#ddd); border-radius:8px; color:inherit; min-width:36px; min-height:36px; cursor:pointer; }
+.fhco-err{ color:var(--brick-strong,#b3402a); }
+.fhco-warn{ background:var(--panel,#f3f0f7); border-radius:10px; padding:8px 10px; }
+.fhco-link{ font-size:13px; width:100%; }
+.fhco-how{ margin:12px 0 4px; }
+.fhco-how ol{ margin:6px 0 0 20px; padding:0; }
+.fhco-how li{ margin:3px 0; }
+#fhcoApple{ text-decoration:none; }
+
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
 /* Runs in <head> so the right colours are in place before the first paint. */
@@ -21573,6 +21588,7 @@ function renderSettingsPage(){
   root.appendChild(FHPush.settingsCard(rr));
   { const hc = FHPush.houseCard(); if(hc) root.appendChild(hc); }
   root.appendChild(FHCal.card());
+  if(typeof FHCalOut !== 'undefined'){ const oc = FHCalOut.card(); if(oc) root.appendChild(oc); }
   if(typeof FHAI !== 'undefined'){ const ac = FHAI.settingsCard(); if(ac) root.appendChild(ac); }
   if(typeof FHPlan !== 'undefined'){ const pc = FHPlan.settingsCard(); if(pc) root.appendChild(pc); }
   root.appendChild(feedbackCard());
@@ -21614,7 +21630,7 @@ function fhSettingsGroups(root){
     ['house', '👨‍👩‍👧', 'Your household', ['stHousehold', 'stBirthdays', 'stPets', 'stMeals', 'stFood', 'stBins', 'stUnits']],
     ['plan', '⭐', 'Your plan', ['stPlan']],
     ['features', '🧩', 'Features', ['stFeatures', 'stAI']],
-    ['remind', '🔔', 'Reminders & calendars', ['stReminders', 'stHouseRem', 'stCal']],
+    ['remind', '🔔', 'Reminders & calendars', ['stReminders', 'stHouseRem', 'stCal', 'stCalOut']],
     ['sync', '🔄', 'Sync & sharing', ['stSync', 'stFriend']],
     ['device', '📱', 'This device', ['stLook', 'stCalView', 'stPetsK', 'stLock']],
     ['backup', '💾', 'Backup & setup', ['stBackup', 'stSetup']],
@@ -23567,6 +23583,136 @@ const FHPush = (function(){
   }
   function available(){ return !!vapid() && synced(); }
   return { available:available, house:house, setHouse:setHouse, houseCard:houseCard, nudgeTo:nudgeTo, savePrefs:savePrefs, buildSchedule:buildSchedule, upload:upload, soon:soon, heal:heal, stoppedCard:stoppedCard, settingsCard:settingsCard, prefs:prefs, init:init, canNudge:canNudge, openNudge:openNudge, showIncoming:showIncoming, quick:quick, disable:disable, DEFAULTS:DEFAULTS };
+})();
+
+/* ==================== YOUR PLANS IN OTHER CALENDARS (FHCalOut) ====================
+   Matthew 10 Dec 2026, step 1 of the integrations plan: a private link to the household's plans that Google Calendar,
+   Apple Calendar, Outlook or Home Assistant can subscribe to. The send-reminders function makes, lists and removes the
+   links (actions calOutList / calOutMake / calOutRemove, table cal_out in sync/supabase_calout.sql) and serves each one
+   (GET ?ics=<token>), built from the household's synced plans every time it's read: plans with their repeats, tasks
+   with a date, bin day, birthdays and anniversaries. Never notes, gift ideas, paperwork or dinners.
+   Settings › Reminders & calendars (card stCalOut): grown-ups only, signed in, not locked or on a child's device. */
+const FHCalOut = (function(){
+  const PARTS = [['plans', '📅', 'Plans', 'Everything on the calendar, with repeats'], ['tasks', '✅', 'Tasks with a date', 'Until they’re ticked off'],
+    ['bins', '🗑️', 'Bin day', ''], ['occasions', '🎂', 'Birthdays and anniversaries', 'Never gift ideas']];
+  let cache = null, err = '';
+
+  function people(){ try{ const v = JSON.parse(fhRawGet('chore-chart-people-v1') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+  function nameOf(id){ const p = people().find(x => x.id === id); return p ? p.name : ''; }
+  function signedIn(){ try{ const s = FHSync.summary(); return !!(s.configured && s.mode === 'ok' && s.household); }catch(e){ return false; } }
+  function allowed(){ return !(typeof FHLock !== 'undefined' && FHLock.isLocked()) && !(typeof fhChildDevice === 'function' && fhChildDevice()) && !(FHSync.isDevice && FHSync.isDevice()); }
+  function tz(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London'; }catch(e){ return 'Europe/London'; } }
+  function call(action, body){ return FHSync.fn('send-reminders', Object.assign({ action:action }, body || {})); }
+  function webcal(url){ return String(url || '').replace(/^https?:\/\//i, 'webcal://'); }
+  function ago(t){ try{ return typeof fhAgo === 'function' ? fhAgo(Date.parse(t)) : new Date(t).toLocaleString(); }catch(e){ return ''; } }
+  async function copy(text, btn){
+    let ok = false; try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){}
+    if(btn){ const was = btn.textContent; btn.textContent = ok ? '✓ Copied' : 'Press and hold the link to copy it'; setTimeout(() => { btn.textContent = was; }, 2500); }
+  }
+
+  async function load(){
+    try{ const r = await call('calOutList'); cache = (r && r.links) || []; err = ''; }
+    catch(e){ err = (e && e.message) || 'Couldn’t load the links.'; }
+    draw();
+  }
+
+  /* ---- Settings card ---- */
+  let box = null;
+  function card(){
+    if(!allowed()) return null;
+    box = h('div', { class:'st-card', id:'stCalOut' });
+    draw();
+    if(signedIn()) load();
+    return box;
+  }
+  function draw(){
+    if(!box) return;
+    box.innerHTML = '';
+    box.appendChild(h('h3', { text:'📤 Your plans in other calendars' }));
+    box.appendChild(h('p', { class:'ob-hint', text:'Make a private link to your family’s plans, and add it to Google Calendar, your iPhone’s Calendar, Outlook or Home Assistant. They update by themselves. Change plans here, not there.' }));
+    if(!signedIn()){ box.appendChild(h('p', { class:'ob-hint', id:'fhcoSignIn', text:'Turn on sync first (Settings › Sync & sharing): the link is read from your household’s shared plans.' })); return; }
+    if(err) box.appendChild(h('p', { class:'ob-hint fhco-err', text:err }));
+    if(!cache){ if(!err) box.appendChild(h('p', { class:'ob-hint', text:'Loading…' })); return; }
+    const list = h('div', { class:'fhco-list', id:'fhcoList' });
+    cache.forEach(l => {
+      const bits = PARTS.filter(p => l.parts && l.parts[p[0]]).map(p => p[2].toLowerCase());
+      list.appendChild(h('div', { class:'fhco-row', 'data-id':l.id },
+        h('div', { class:'fhco-main' },
+          h('b', { text:l.label || 'On the FridgeDoor' }),
+          h('small', { text:(l.who ? (nameOf(l.who) || 'One person') + '’s plans' : 'Everyone’s plans') + ': ' + bits.join(', ') }),
+          h('small', { class:'fhco-read', text:l.read ? 'Last read by a calendar ' + ago(l.read) : 'Not added to a calendar yet' })),
+        h('div', { class:'fhco-btns' },
+          h('button', { type:'button', class:'btn small secondary', 'data-help':l.id, text:'Add it', onClick:() => sheet(l) }),
+          h('button', { type:'button', class:'btn small secondary', 'data-copy':l.id, text:'Copy link', onClick:e => copy(l.url, e.target) }),
+          h('button', { type:'button', class:'fhco-x', 'data-remove':l.id, 'aria-label':'Remove this link', text:'✕', onClick:() => remove(l) }))));
+    });
+    if(cache.length) box.appendChild(list);
+    if(cache.length < 10) box.appendChild(h('button', { type:'button', class:'btn small', id:'fhcoNew', text:'＋ Make a link', onClick:() => sheet(null) }));
+  }
+  async function remove(l){
+    if(!confirm('Remove “' + (l.label || 'this link') + '”? Calendars that use it stop getting your plans, and it can’t be turned back on: you’d make a new link.')) return;
+    try{ await call('calOutRemove', { id:l.id }); cache = (cache || []).filter(x => x.id !== l.id); err = ''; }
+    catch(e){ err = (e && e.message) || 'Couldn’t remove it. Try again.'; }
+    draw();
+  }
+
+  /* ---- the sheet: make a link, then how to add it (redrawn in place, never closed and reopened) ---- */
+  function sheet(link){
+    const st = { who:'', parts:{ plans:true, tasks:false, bins:true, occasions:true }, label:'', busy:false, msg:'' };
+    const close = () => { const m = document.getElementById('fhcoSheet'); if(m) m.remove(); };
+    const chip = (on, text, attrs, fn) => h('button', Object.assign({ type:'button', class:'ob-chip' + (on ? ' on' : ''), 'aria-pressed':on ? 'true' : 'false', text:text, onClick:fn }, attrs));
+    const render = () => {
+      const body = link ? helpView(link) : makeView();
+      const inner = h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':'Your plans in other calendars' },
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:link ? '📤 Add it to a calendar' : '📤 A link to your plans' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })), body);
+      const back = document.getElementById('fhcoSheet');
+      if(back){ back.replaceChildren(inner); return; }
+      document.body.appendChild(h('div', { id:'fhcoSheet', class:'fhm-back', onClick:e => { if(e.target.id === 'fhcoSheet') close(); } }, inner));
+    };
+    const makeView = () => {
+      const ps = people();
+      const name = h('input', { class:'ob-input', id:'fhcoName', maxlength:'60', placeholder:st.who ? (nameOf(st.who) + '’s plans') : 'Our family', value:st.label, onInput:e => { st.label = e.target.value; } });
+      return h('div', { class:'fhe-form' },
+        h('div', { class:'fhe-lab', text:'Whose plans' }),
+        h('div', { class:'ob-chips', id:'fhcoWho' }, [chip(!st.who, 'Everyone', { 'data-who':'' }, () => { st.who = ''; render(); })].concat(ps.map(p => chip(st.who === p.id, p.name, { 'data-who':p.id }, () => { st.who = p.id; render(); })))),
+        st.who ? h('p', { class:'ob-hint', text:'Their own plans and everyone’s.' }) : null,
+        h('div', { class:'fhe-lab', text:'What’s in it' }),
+        h('div', { id:'fhcoParts' }, PARTS.map(p => h('label', { class:'ob-feature' }, h('span', { class:'ob-fe-ico', text:p[1] }),
+          h('span', { class:'ob-fe-txt' }, h('b', { text:p[2] }), p[3] ? h('small', { text:p[3] }) : null),
+          h('input', { type:'checkbox', 'data-part':p[0], checked:!!st.parts[p[0]], onChange:e => { st.parts[p[0]] = e.target.checked; } })))),
+        h('label', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Call it' }), name),
+        h('p', { class:'ob-hint fhco-warn', text:'Anyone with the link can see what’s in it: titles, times and people’s first names. Notes are never included. Only share it with calendars you use, and remove it here if it gets out.' }),
+        st.msg ? h('p', { class:'ob-hint fhco-err', id:'fhcoMsg', text:st.msg }) : null,
+        h('div', { class:'fhe-actions' },
+          h('button', { type:'button', class:'btn', id:'fhcoMake', disabled:st.busy, text:st.busy ? 'Making it…' : 'Make the link', onClick:make }),
+          h('button', { type:'button', class:'btn secondary', text:'Cancel', onClick:close })));
+    };
+    const make = async () => {
+      if(!Object.keys(st.parts).some(k => st.parts[k])){ st.msg = 'Tick at least one thing to include.'; render(); return; }
+      st.busy = true; st.msg = ''; render();
+      try{
+        const r = await call('calOutMake', { who:st.who, parts:st.parts, label:st.label.trim() || (st.who ? nameOf(st.who) + '’s plans' : 'Our family'), tz:tz() });
+        link = r.link; cache = (cache || []).filter(x => x.id !== r.link.id).concat([r.link]); draw();
+      }catch(e){ st.msg = (e && e.message) || 'Couldn’t make the link. Try again.'; }
+      st.busy = false; render();
+    };
+    render();
+  }
+  function helpView(l){
+    const step = (ico, title, lines) => h('div', { class:'fhco-how' }, h('b', { text:ico + ' ' + title }), h('ol', {}, lines.map(t => h('li', { text:t }))));
+    return h('div', { class:'fhe-form' },
+      h('p', { class:'ob-hint', text:'“' + (l.label || 'On the FridgeDoor') + '” is ready. Add it to as many calendars as you like.' }),
+      h('input', { class:'ob-input fhco-link', id:'fhcoLink', readonly:true, value:l.url, onFocus:e => e.target.select() }),
+      h('div', { class:'fhe-actions' },
+        h('button', { type:'button', class:'btn', id:'fhcoCopy', text:'📋 Copy the link', onClick:e => copy(l.url, e.target) }),
+        h('a', { class:'btn secondary', id:'fhcoApple', href:webcal(l.url), text:'🍎 Add to Apple Calendar' })),
+      step('🍎', 'iPhone, iPad or Mac', ['Tap “Add to Apple Calendar” above on that device, then Subscribe.', 'Or in Calendar: File › New Calendar Subscription (Mac), and paste the link.']),
+      step('📅', 'Google Calendar', ['On a computer, open calendar.google.com (the phone app can’t add links).', 'Beside “Other calendars”, press ＋ then From URL.', 'Paste the link and press Add calendar. It shows on your phone too.', 'Google updates it every few hours, sometimes less often.']),
+      step('📧', 'Outlook', ['In Outlook on the web: Add calendar › Subscribe from web.', 'Paste the link, give it a name and press Import.']),
+      step('🏠', 'Home Assistant', ['Settings › Devices & services › Add integration › Remote Calendar.', 'Paste the link. Your plans show in its calendar and can drive automations.']),
+      h('p', { class:'ob-hint', text:'Changes you make in the app reach these calendars the next time they check, from a few minutes to a few hours.' }));
+  }
+  return { card, sheet, _test:{ reset:() => { cache = null; err = ''; } } };
 })();
 
 /* ==================== SHARE THE LOAD: bring everyone in, who's cooking, hand it over ====================
