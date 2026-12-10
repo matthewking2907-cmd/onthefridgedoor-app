@@ -3954,6 +3954,12 @@ html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tul
 .fhco-how li{ margin:3px 0; }
 #fhcoApple{ text-decoration:none; }
 
+/* FHGrow (ob_grow.js): tell a friend, rate on Google Play */
+.fhgr-done{ margin-top:18px; padding-top:12px; border-top:1px solid var(--line,#e5e0d8); text-align:center; }
+.fhgr-done .ob-sub{ margin:0 0 6px; }
+.fhgr-st{ margin:10px 0 4px; }
+#fhgrRate a.btn, #stRate{ text-decoration:none; }
+
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
 /* Runs in <head> so the right colours are in place before the first paint. */
@@ -15841,9 +15847,10 @@ function fhDayDash(date, opts){
     h('div', { class:'fhd-head' }, h('span', { class:'fhd-title', text:'Plans' + (n ? ' · ' + n : '') }), acts), body));
   // ---- bring everyone in (today only, while the plan is with one person)
   // ---- or, once that's done or put off, add your own calendar (one prompt at a time)
+  // ---- or, in the Play app after a week's use, a review on Google Play (FHGrow, ob_grow.js)
   // ---- then whatever setup left for later (FHStart, ob_start.js)
   { const sc = typeof FHShare !== 'undefined' ? FHShare.todayCard(date) : null;
-    const pr = sc || (typeof FHCal !== 'undefined' ? FHCal.todayCard(date) : null);
+    const pr = sc || (typeof FHCal !== 'undefined' ? FHCal.todayCard(date) : null) || (typeof FHGrow !== 'undefined' ? FHGrow.rateCard(date) : null);
     const gs = typeof FHStart !== 'undefined' ? FHStart.card(date) : null;
     nodes.prompts = pr && gs ? h('div', { class:'fhst-wrap' }, pr, gs) : (pr || gs); }
   // ---- birthdays & occasions coming up (today only)
@@ -21698,6 +21705,7 @@ function showAllSet(){
         h('button',{type:'button',class:'ob-btn ghost',id:'obCal',text:'Add your calendar',onClick:()=>{ FHCal.openSheet(); }})));
     }
     if(typeof FHStart !== 'undefined'){ const sl = FHStart.doneList(); if(sl) box.appendChild(sl); }
+    if(typeof FHGrow !== 'undefined'){ const tr = FHGrow.doneRow(); if(tr) box.appendChild(tr); }
     document.body.appendChild(overlay);
   });
 }
@@ -21750,6 +21758,7 @@ function feedbackCard(){
     out,
     h('p',{class:'ob-hint',id:'stWorry'}, h('b',{text:'Worried about something? '}),
       'Email hello@onthefridgedoor.com about anything in the app that worries you, including how someone in your own household is using it. We reply to complaints within 5 working days. If anyone is in danger, call 999.'),
+    typeof FHGrow !== 'undefined' ? FHGrow.settingsBlock() : null,
     (typeof FHPlan !== 'undefined' && FHPlan.tipUrl()) ? h('p',{class:'ob-hint',id:'stTip'}, 'Enjoying it? ',
       h('a',{href:FHPlan.tipUrl(),target:'_blank',rel:'noopener',id:'stTipLink',text:'☕ Buy us a coffee'}), ' on Ko-fi. It unlocks nothing: it just says thank you.') : null,
     h('p',{class:'ob-hint',id:'stLegal'}, 'Questions about your data: hello@onthefridgedoor.com · ',
@@ -21772,7 +21781,8 @@ function fhOwnerCard(){
     body.appendChild(h('div',{class:'fho2-grid'},
       stat(H, 'households'), d.active1 != null ? stat(d.active1, 'active today', pct(d.active1, H)) : null,
       stat(d.active7 || 0, 'active this week', pct(d.active7 || 0, H)), stat(d.active30 || 0, 'active this month', pct(d.active30 || 0, H)),
-      stat(d.shared || 0, 'sharing the load', pct(d.shared || 0, H) + ' have a 2nd parent or a child’s device')));
+      stat(d.shared || 0, 'sharing the load', pct(d.shared || 0, H) + ' have a 2nd parent or a child’s device'),
+      d.stayed ? stat(d.stayed.joined ? pct(d.stayed.kept || 0, d.stayed.joined) : '–', 'still using it a week later', (d.stayed.kept || 0) + ' of ' + (d.stayed.joined || 0) + ' that joined 8 to 60 days ago') : null));
     body.appendChild(h('p',{class:'ob-hint',text:(d.parents || 0) + ' parent accounts · ' + (d.devices || 0) + ' children’s devices · ' + (d.twoParents || 0) + ' households with two parents · ' + (d.withDevices || 0) + ' with a child’s device'}));
     label('Switched on');
     const on = [['Meal plan', f.meals || 0], ['Shopping list', f.shopping || 0], ['Essentials', f.essentials || 0], ['Chores', f.chores || 0], ['Rewards', f.rewards || 0], ['Tasks', f.tasks || 0]];
@@ -21884,7 +21894,10 @@ function fhOwnerCard(){
     }, ()=>{});   // not set up yet (supabase_library.sql not run): leave the section out
     drawLib();
     const wk = d.weekly || [];
-    if(wk.length){ label('New households by week'); body.appendChild(bars(wk.map(x=>[new Date(x.week + 'T00:00:00').toLocaleDateString(undefined,{ day:'numeric', month:'short' }), x.n]), Math.max.apply(null, wk.map(x=>x.n)))); }
+    const wkDay = x => new Date(x.week + 'T00:00:00').toLocaleDateString(undefined,{ day:'numeric', month:'short' });
+    if(wk.length){ label('New households by week'); body.appendChild(bars(wk.map(x=>[wkDay(x), x.n]), Math.max.apply(null, wk.map(x=>x.n))));
+      const kept = wk.filter(x=>x.kept != null);
+      if(kept.length) body.appendChild(h('p',{class:'ob-hint',id:'fho2Kept',text:'Still using it a week later: ' + kept.map(x=>wkDay(x) + ' ' + x.kept + ' of ' + x.n).join(' · ')})); }
     const fb = d.feedback || [];
     label('Feedback' + (d.feedback7 != null ? ' (' + d.feedback7 + ' in the last 7 days)' : ''));
     if(!fb.length) body.appendChild(h('p',{class:'ob-hint',text:'None yet.'}));
@@ -23913,6 +23926,105 @@ const FHStart = (function(){
     return box;
   }
   return { items, left, card, doneList };
+})();
+
+/* ==================== HELPING OTHER FAMILIES FIND US (FHGrow) ====================
+   Two quiet asks (Matthew, 10 Dec 2026, from the marketing plan):
+   - Tell a friend: the phone's own share sheet (or a copied link) with a line about the app and onthefridgedoor.com.
+     In Settings › Help & feedback (#stTell) and at the foot of the all-set screen (#obTell).
+   - A review on Google Play: a Today prompt (#fhgrRate) in the Play app only, once this device has used the app on 4
+     different days over at least a week. Google's rules: nothing offered for a review, and no "Do you like it?" first,
+     so the card asks everyone the same way. *Not now* asks again in 30 days, two asks at most; *Don't ask again* stops
+     it. Settings › Help & feedback has a *Rate us on Google Play* link (#stRate) in the Play app too.
+   Never on a child's device or a locked screen. Per device `family-hub-grow-v1` {first, last, n, rated, never, later, asks}. */
+const FHGrow = (function(){
+  const KEY = 'family-hub-grow-v1';
+  const PKG = 'uk.co.mking.household';
+  const MARKET = 'market://details?id=' + PKG;
+  const SITE = 'https://onthefridgedoor.com';
+  const TELL = 'We use On the FridgeDoor for our dinners, shopping list, chores and plans, so it isn’t all in one person’s head. It’s free:';
+  const DAYS = 4, WAIT = 7, AGAIN = 30, ASKS = 2;
+
+  function iso(d){ const x = d || new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+  function addDays(s, n){ const p = s.split('-').map(Number); return iso(new Date(p[0], p[1] - 1, p[2] + n)); }
+  function get(){ try{ const v = JSON.parse(fhRawGet(KEY) || '{}'); return v && typeof v === 'object' ? v : {}; }catch(e){ return {}; } }
+  function put(v){ fhSaveJSON(KEY, v); }
+  function grownUp(){
+    try{ if(FHLock.isLocked()) return false; }catch(e){}
+    try{ if(fhChildDevice()) return false; }catch(e){}
+    try{ if(FHSync.isDevice()) return false; }catch(e){}
+    return true;
+  }
+  function inPlay(){ try{ return FHPlan.inPlay(); }catch(e){ return false; } }
+
+  /* a day the app was opened on this device */
+  function note(){
+    const v = get(), t = iso();
+    if(!v.first) v.first = t;
+    if(v.last !== t){ v.last = t; v.n = (v.n || 0) + 1; put(v); }
+  }
+
+  /* ---------- tell a friend ---------- */
+  function copyText(text){
+    try{ if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(()=>true, ()=>false); }catch(e){}
+    return Promise.resolve(false);
+  }
+  async function tell(out){
+    const msg = TELL + ' ' + SITE;
+    if(navigator.share){
+      try{ await navigator.share({ title:'On the FridgeDoor', text:TELL, url:SITE }); if(out) out.textContent = 'Thank you for telling them.'; return 'shared'; }
+      catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; }
+    }
+    const okCopy = await copyText(msg);
+    if(out) out.textContent = okCopy ? 'Copied. Paste it into a message to a friend.' : 'Send them this: ' + msg;
+    return okCopy ? 'copied' : 'shown';
+  }
+  function tellButton(id, out){
+    return h('button', { type:'button', class:'ob-btn ghost', id:id, text:'💌 Tell a friend', onClick:function(){ tell(out); } });
+  }
+  /* the all-set screen's last line */
+  function doneRow(){
+    if(!grownUp()) return null;
+    const out = h('p', { class:'ob-hint', role:'status' });
+    return h('div', { class:'fhgr-done', id:'obTellRow' },
+      h('p', { class:'ob-sub', text:'Know a family who’d find this useful?' }), tellButton('obTell', out), out);
+  }
+  /* Settings › Help & feedback */
+  function settingsBlock(){
+    if(!grownUp()) return null;
+    const out = h('p', { class:'ob-hint', role:'status' });
+    return h('div', { class:'fhgr-st', id:'stGrow' },
+      h('p', { class:'ob-hint', text:'Know a family who’d find it useful? Telling a friend is the biggest help a small app can have.' }),
+      h('div', { class:'ob-row' }, tellButton('stTell', out),
+        inPlay() ? h('a', { class:'ob-btn ghost', id:'stRate', href:MARKET, text:'⭐ Rate us on Google Play', onClick:function(){ const v = get(); v.rated = iso(); put(v); } }) : null),
+      out);
+  }
+
+  /* ---------- a review on Google Play ---------- */
+  function rateDue(date){
+    if(!inPlay() || !grownUp()) return false;
+    if(date && iso(date) !== iso()) return false;
+    const v = get(), t = iso();
+    if(v.rated || v.never || !v.first) return false;
+    if((v.asks || 0) >= ASKS) return false;
+    if(v.later && t < v.later) return false;
+    return (v.n || 0) >= DAYS && addDays(v.first, WAIT) <= t;
+  }
+  function redraw(){ try{ refreshCurrentPage(); }catch(e){} }
+  function rateCard(date){
+    if(!rateDue(date)) return null;
+    return h('section', { class:'fhd-sec fhs-card', id:'fhgrRate' },
+      h('div', { class:'fhs-card-t' }, h('b', { text:'⭐ Help other families find us' }),
+        h('span', { text:'On the FridgeDoor is a small, independent app. A review on Google Play is how other families hear about it: say what you honestly think.' })),
+      h('div', { class:'fhs-card-b' },
+        h('a', { class:'btn small', id:'fhgrRateGo', href:MARKET, text:'Review on Google Play', onClick:function(){ const x = get(); x.rated = iso(); put(x); setTimeout(redraw, 300); } }),
+        h('button', { type:'button', class:'btn small secondary', id:'fhgrRateLater', text:'Not now', onClick:function(){ const x = get(); x.later = addDays(iso(), AGAIN); x.asks = (x.asks || 0) + 1; put(x); redraw(); } }),
+        h('button', { type:'button', class:'btn small secondary', id:'fhgrRateNever', text:'Don’t ask again', onClick:function(){ const x = get(); x.never = iso(); put(x); redraw(); } })));
+  }
+
+  note();
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') note(); });
+  return { note, tell, doneRow, settingsBlock, rateCard, rateDue, MARKET, SITE, _test:{ KEY } };
 })();
 
 /* ==================== COMING UP (FHAhead) ====================
