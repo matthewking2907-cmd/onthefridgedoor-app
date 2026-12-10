@@ -3911,6 +3911,33 @@ html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tul
 @media (prefers-reduced-motion: reduce){ .fhlk-anim, .fhlk-anim *, .fhlk-tulip{ animation:none !important; } }
 .fhpl-go:empty{ display:none; }
 .fhpl-go > .btn{ display:inline-block; text-decoration:none; }
+/* kitchen display idle screen (ob_idle.js) */
+.fhid{position:absolute;inset:0;z-index:30;background:#111;color:#fff;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;}
+.fhid-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fhidIn 1.2s ease;}
+.fhid-photo[hidden]{display:none;}
+.fhid-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.15) 55%,rgba(0,0,0,0));}
+.fhid-text{position:relative;padding:5vh 6vw;transition:transform 2s ease;max-width:100%;}
+.fhid-time{font-size:clamp(64px,16vw,190px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.45);}
+.fhid-date{font-size:clamp(20px,3.4vw,40px);font-weight:700;margin:.2em 0 .5em;opacity:.92;text-shadow:0 2px 10px rgba(0,0,0,.5);}
+.fhid-lines{display:grid;gap:.25em;font-size:clamp(17px,2.6vw,30px);text-shadow:0 2px 10px rgba(0,0,0,.6);}
+.fhid-next.first,.fhid-dinner{font-weight:700;}
+.fhid-allday{opacity:.85;}
+.fhid.night{background:#000;align-items:center;justify-content:center;}
+.fhid.night .fhid-shade{display:none;}
+.fhid.night .fhid-text{text-align:center;}
+.fhid.night .fhid-time{color:#5a5a5a;text-shadow:none;font-size:clamp(48px,11vw,130px);}
+.fhid.night .fhid-date{color:#444;text-shadow:none;font-size:clamp(16px,2.4vw,26px);}
+@keyframes fhidIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fhid-photo{animation:none;}.fhid-text{transition:none;}}
+.fhid-back{z-index:4600;}
+.fhid-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.fhid-check input{width:22px;height:22px;}
+.fhid-tin{font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1.5px solid var(--panel-line);background:var(--white);color:var(--ink);}
+.fhid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;}
+.fhid-th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--panel-line);}
+.fhid-th img{width:100%;height:100%;object-fit:cover;display:block;}
+.fhid-del{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;cursor:pointer;}
+.fhid-msg{color:var(--accent-dark);font-weight:700;margin:0;}
 
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
@@ -5252,7 +5279,7 @@ const FHDays = (function(){
            modeRow, renderWeekNav, renderWeekGrid, copyLastWeek, openPlanSheet, init, setSides, place, parse };
 })();
 
-/* ==================== PEOPLE: birth month/year, age and UK school year ==================== */
+/* ==================== PEOPLE: birth month/year, age and school year (UK, or US grades) ==================== */
 /* Children store born:'YYYY-MM' (month and year only, never a full date). Age and school year are worked out
    when needed, so they never go out of date. Older data stored a fixed age; migrate() turns that into an
    estimated birth month/year (bornEstimated:true) that a parent can correct in Settings. */
@@ -5276,8 +5303,19 @@ const FHPeople = (function(){
     const academic = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
     return academic - (cohort + 5);
   }
+  /* US families (FHLocale.us()): the same September cohorts (most states' kindergarten cut-off is around 1 September),
+     so Reception = Pre-K, Year 1 = Kindergarten, Year 2-13 = 1st-12th grade. */
+  function ordinal(n){ const t = n % 100; return n + (t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
   function schoolYearLabel(n){
     if(n == null) return '';
+    let us = false; try{ us = FHLocale.us(); }catch(e){}
+    if(us){
+      if(n <= -1) return 'Preschool';
+      if(n === 0) return 'Pre-K';
+      if(n === 1) return 'Kindergarten';
+      if(n <= 13) return ordinal(n - 1) + ' grade';
+      return 'Finished school';
+    }
     if(n <= -2) return 'Pre-school';
     if(n === -1) return 'Nursery';
     if(n === 0) return 'Reception';
@@ -5906,9 +5944,10 @@ const FHRecipes = (function(){
     if(!compact && r.w >= 10) wrap.appendChild(h('span', { class:'fhr-b wait', text:'⏳ ' + fmtMin(r.w) + ' waiting' }));
     return wrap;
   }
+  /* the app's recipe, or a household's own method (own meals, adapted versions): times only when the app has them */
   function cardBits(id, date){
-    const r = get(id); if(!r) return null;
-    const row = h('div', { class:'fhr-cardbits' }, badges(id, true),
+    if(!recipeFor(id)) return null;
+    const row = h('div', { class:'fhr-cardbits' }, get(id) ? badges(id, true) : null,
       h('button', { type:'button', class:'fhr-open', text:'📖 Recipe', onClick:e => { e.stopPropagation(); open(id, date); } }));
     return row;
   }
@@ -19655,17 +19694,57 @@ const FHBook = (function(){
     if(out.serves && out.serves !== 4) out.ingredients.forEach(i => { if(i.qty) i.qty = Math.round(i.qty * 4 / out.serves * 100) / 100; });
     return out;
   }
-  function paste(){
+  // a web link, when it's most of what was pasted ("Look at this https://…" or a title and the link, from a share);
+  // a recipe pasted with its link at the end is text
+  function pageLink(text){
+    const t = String(text || '').trim(), m = /(https?:\/\/[^\s<>"']+)/i.exec(t);
+    if(!m) return '';
+    const rest = t.replace(m[1], '').trim();
+    return rest.length < 200 && rest.split(/\n+/).filter(s => s.trim()).length <= 2 ? m[1].replace(/[).,;]+$/, '') : '';
+  }
+  function linkReady(){ try{ const s = FHSync.summary(); return !!(s.configured && s.mode === 'ok'); }catch(e){ return false; } }
+  // the server's "Name: …" / "Serves: …" lines, as the paste reader expects them
+  // ("Serves: 4-6 servings" → "Serves 4"; no number = no line)
+  function linkText(t){
+    return String(t || '').replace(/^Name:\s*/i, '').replace(/^Serves:(.*)$/im, (_, v) => { const n = /\d{1,2}/.exec(v); return n ? 'Serves ' + n[0] : ''; });
+  }
+  function paste(pre){
     if(locked() || document.getElementById('fhbkPaste')) return;
     const close = () => { const el = document.getElementById('fhbkPaste'); if(el) el.remove(); };
     const ta = h('textarea', { class:'ob-input fhbk-pastein', id:'fhbkPasteIn', rows:'8', placeholder:'Paste the recipe here: its name, the ingredients and the steps', 'aria-label':'Paste a recipe' });
     const res = h('div', { class:'fhbk-pasteres', 'aria-live':'polite' });
-    let got = null;
+    let got = null, reading = false;
+    // a link to a recipe page: our server reads the recipe the site publishes for search engines (no AI), then it's read like pasted text
+    const readLink = async url => {
+      if(reading) return;
+      if(!linkReady()){ show(); return; }
+      reading = true; show();
+      try{
+        const r = await FHSync.fn('send-reminders', { action:'recipelink', url:url });
+        reading = false;
+        const g = parse(linkText(r && r.text));
+        if(!g.ingredients.length && !g.steps.length) throw new Error('That page doesn’t have its recipe in a form the app can read. Copy the recipe’s text and paste it instead.');
+        g.link = (r && r.url) || url;
+        close(); edit(null, g);
+      }catch(e){
+        reading = false; show();
+        res.appendChild(h('p', { class:'ob-hint fhbk-linkerr', id:'fhbkLinkErr', text:(e && e.message) || 'Couldn’t read that page. Copy the recipe’s text and paste it instead.' }));
+      }
+    };
     const show = () => {
       res.innerHTML = '';
       // a link a friend sent (ob_send.js) opens as that, not as recipe text
       const link = typeof FHSend !== 'undefined' ? FHSend.findLink(ta.value) : '';
       if(link){ close(); FHSend.take(link); return; }
+      const url = pageLink(ta.value);
+      if(url){
+        got = null;
+        if(reading){ res.appendChild(h('p', { class:'ob-hint', id:'fhbkLinkBusy', text:'Reading the recipe from that page…' })); return; }
+        if(!linkReady()){ res.appendChild(h('p', { class:'ob-hint', id:'fhbkLinkSignIn', text:'Reading a recipe from a link needs the app signed in (Settings › Sync & sharing). Or open the page, copy the recipe’s text and paste it here.' })); return; }
+        res.appendChild(h('p', { class:'ob-hint', text:'That’s a link. The app can read the recipe from most recipe sites.' }));
+        res.appendChild(h('button', { type:'button', class:'btn', id:'fhbkLinkGo', text:'🔗 Read the recipe from this link', onClick:() => readLink(url) }));
+        return;
+      }
       got = ta.value.trim() ? parse(ta.value) : null;
       if(!got) return;
       if(!got.ingredients.length && !got.steps.length){ res.appendChild(h('p', { class:'ob-hint', text:'Nothing found yet. Paste the ingredients and the steps, one per line.' })); return; }
@@ -19682,16 +19761,17 @@ const FHBook = (function(){
       h('div', { class:'fhm-sheet fhbk-sheet', role:'dialog', 'aria-label':'Paste a recipe' },
         h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:'📋 Paste a recipe' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
         h('div', { class:'fhbk-scroll' }, h('div', { class:'fhe-form' },
-          h('p', { class:'ob-hint', text:'Copy the recipe’s text from a website, a note or a message, and paste it here. Nothing is looked up online: the app only reads what you paste.' }),
+          h('p', { class:'ob-hint', text:'Copy the recipe’s text from a website, a note or a message, and paste it here. Or paste a link to a recipe page: our server opens it to read the recipe the site publishes, and keeps nothing.' }),
           ta, res)),
         h('div', { class:'fhe-actions fhbk-actions' },
-          h('button', { type:'button', class:'btn', id:'fhbkPasteGo', text:'Check and add', onClick:() => { show(); if(!got || (!got.ingredients.length && !got.steps.length)){ ta.focus(); return; } close(); edit(null, got); } }),
+          h('button', { type:'button', class:'btn', id:'fhbkPasteGo', text:'Check and add', onClick:() => { const url = pageLink(ta.value); if(url){ readLink(url); return; } show(); if(!got || (!got.ingredients.length && !got.steps.length)){ ta.focus(); return; } close(); edit(null, got); } }),
           h('button', { type:'button', class:'btn secondary', text:'Cancel', onClick:close }))));
     document.body.appendChild(m);
+    if(pre){ ta.value = String(pre).slice(0, 20000); show(); }
     setTimeout(() => ta.focus(), 50);
   }
 
-  return { render, edit, paste, parse, parseIng, timerIn, planInfo, settingsCard };
+  return { render, edit, paste, parse, parseIng, timerIn, planInfo, settingsCard, pageLink };
 })();
 
 // Builds (or removes, if already open) an inline meal-picker under a meal
@@ -21912,12 +21992,15 @@ const FHKitchen = (function(){
     { const sn = FHAddOns.sideNames(date, info); if(sn.length) card.appendChild(mk('div','fhk-sub','With '+sn.join(', '))); }
     { const er = typeof FHEat !== 'undefined' ? FHEat.row(date, info) : null; if(er) card.appendChild(er); }
     const r = (typeof FHRecipes !== 'undefined') ? FHRecipes.get(info.mealId) : null;
-    if(r){
-      const bits = mk('div','fhk-bits');
-      bits.appendChild(mk('span','fhr-b time','⏱ '+FHRecipes.fmtMin(FHRecipes.total(r))));
-      bits.appendChild(mk('span','fhr-b hands','✋ '+FHRecipes.fmtMin(FHRecipes.hands(r))+' hands-on'));
-      if(r.w >= 10) bits.appendChild(mk('span','fhr-b wait','⏳ '+FHRecipes.fmtMin(r.w)+' waiting'));
-      card.appendChild(bits);
+    const own = !r && (typeof FHRecipes !== 'undefined') ? FHRecipes.recipeFor(info.mealId) : null;
+    if(r || own){
+      if(r){
+        const bits = mk('div','fhk-bits');
+        bits.appendChild(mk('span','fhr-b time','⏱ '+FHRecipes.fmtMin(FHRecipes.total(r))));
+        bits.appendChild(mk('span','fhr-b hands','✋ '+FHRecipes.fmtMin(FHRecipes.hands(r))+' hands-on'));
+        if(r.w >= 10) bits.appendChild(mk('span','fhr-b wait','⏳ '+FHRecipes.fmtMin(r.w)+' waiting'));
+        card.appendChild(bits);
+      }
       const go = mk('button','fhk-go','📖 Cook it: recipe & timers'); go.type = 'button';
       go.addEventListener('click', ()=> FHRecipes.open(info.mealId));
       card.appendChild(go);
@@ -21979,19 +22062,20 @@ const FHKitchen = (function(){
     const shop = FHLayout.button('kitchen', ()=>{ const m = el && el.querySelector('.fhk-main'); if(m) m.scrollTop = 0; render(); }) || mk('span');
     if(shop.classList) shop.classList.add('fhk-btn');
     const x = mk('button','fhk-btn fhk-exit','✕ Exit'); x.type='button'; x.id='fhkExit'; x.addEventListener('click', close);
-    top.appendChild(sm); top.appendChild(lg); top.appendChild(shop); top.appendChild(auto); top.appendChild(x);
+    const idle = typeof FHIdle !== 'undefined' ? FHIdle.button() : null;
+    top.appendChild(sm); top.appendChild(lg); top.appendChild(shop); if(idle) top.appendChild(idle); top.appendChild(auto); top.appendChild(x);
     el.appendChild(top); el.appendChild(mk('div','fhk-main'));
     el.addEventListener('click', e=>{ if(e.target.closest('.fhk-main') && !e.target.closest('.fhk-go') && !FHLayout.editing.kitchen) setTimeout(()=>{ if(el && !document.getElementById('fhrOverlay')) render(); }, 250); });
     document.body.appendChild(el); document.body.classList.add('fhk-on');
-    render(); getWake();
-    timer = setInterval(()=>{ tickClock(); const m = new Date().getMinutes(); if(String(m) !== shownMin){ shownMin = String(m); if(el && !document.getElementById('fhrOverlay') && !FHLayout.editing.kitchen && m % 5 === 0) render(); } }, 5000);
+    render(); getWake(); if(typeof FHIdle !== 'undefined') FHIdle.attach(el);
+    timer = setInterval(()=>{ tickClock(); if(!wake && document.visibilityState === 'visible') getWake(); const m = new Date().getMinutes(); if(String(m) !== shownMin){ shownMin = String(m); if(el && !document.getElementById('fhrOverlay') && !FHLayout.editing.kitchen && m % 5 === 0) render(); } }, 5000);
     document.addEventListener('visibilitychange', onVis);
     document.addEventListener('keydown', onKey);
   }
   function onKey(e){ if(e.key === 'Escape' && el && !document.getElementById('fhrOverlay')) close(); }
   function close(){
     if(!el) return;
-    clearInterval(timer); timer = null; dropWake();
+    clearInterval(timer); timer = null; dropWake(); if(typeof FHIdle !== 'undefined') FHIdle.detach();
     document.removeEventListener('visibilitychange', onVis); document.removeEventListener('keydown', onKey);
     el.remove(); el = null; document.body.classList.remove('fhk-on'); FHLayout.editing.kitchen = false;
     try{ refreshCurrentPage(); }catch(e){}
@@ -22009,6 +22093,181 @@ const FHKitchen = (function(){
   // launch straight into it if asked (not while the setup wizard is up)
   setTimeout(()=>{ if(rawGet(AUTO_KEY) === '1' && !document.getElementById('obOverlay') && !el && !fhChildDevice()) open(); }, 700);
   return { open, close, isOpen, refresh:render };
+})();
+
+/* ==================== KITCHEN DISPLAY: IDLE SCREEN (FHIdle, Matthew 10 Dec 2026) ====================
+   The kitchen display can be left on all day. After a few minutes with nobody touching it, it shows a big clock, what's
+   next today and dinner, over the family's photos; between the night times it goes dark with a dim clock. The words
+   drift a little every minute so nothing burns into the screen. A tap brings the display back (the tap does nothing else).
+   Per device, never synced: settings in `family-hub-idle-v1` {after: minutes (0 = off), night, from, to}; photos in this
+   browser's IndexedDB (`fh-idle`, store `photos`), shrunk to 1920 px, never uploaded. */
+const FHIdle = (function(){
+  const KEY = 'family-hub-idle-v1', DEF = { after:5, night:true, from:'22:00', to:'06:30' }, MAX_PHOTOS = 40;
+  const AFTER = [[0, 'Never'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [30, '30 min']];
+  let host = null, last = 0, timer = null, view = null, urls = [], shown = 0, photoAt = 0, nowFn = () => new Date(), testAfterMs = 0;
+
+  function prefs(){ let v = null; try{ v = JSON.parse(fhRawGet(KEY) || 'null'); }catch(e){} return Object.assign({}, DEF, v || {}); }
+  function setPrefs(p){ fhRawSet(KEY, JSON.stringify(Object.assign(prefs(), p))); }
+  const mins = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const hm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  function isNight(d){
+    const p = prefs(); if(!p.night) return false;
+    const f = mins(p.from), t = mins(p.to), n = d.getHours() * 60 + d.getMinutes(); if(f == null || t == null || f === t) return false;
+    return f < t ? (n >= f && n < t) : (n >= f || n < t);
+  }
+
+  /* ---- photos (IndexedDB, this device only) ---- */
+  function db(){
+    return new Promise((ok, bad) => {
+      if(!('indexedDB' in window)) return bad(new Error('no storage'));
+      const r = indexedDB.open('fh-idle', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('photos', { keyPath:'id' }); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error || new Error('storage'));
+    });
+  }
+  function tx(mode, fn){ return db().then(d => new Promise((ok, bad) => { const t = d.transaction('photos', mode), s = t.objectStore('photos'); const out = fn(s); t.oncomplete = () => { d.close(); ok(out && out.result !== undefined ? out.result : out); }; t.onerror = () => { d.close(); bad(t.error); }; })); }
+  function photos(){ return tx('readonly', s => s.getAll()).then(a => (a || []).sort((x, y) => x.at - y.at)).catch(() => []); }
+  function shuffle(a, rnd){ a = a.slice(); rnd = rnd || Math.random; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function removePhoto(id){ return tx('readwrite', s => s.delete(id)).catch(() => {}); }
+  function shrink(f){
+    return new Promise((ok, bad) => {
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        try{
+          const k = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          c.toBlob(b => b ? ok(b) : bad(new Error('unreadable')), 'image/jpeg', 0.85);
+        }catch(e){ URL.revokeObjectURL(url); bad(e); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('unreadable')); };
+      img.src = url;
+    });
+  }
+  async function addPhotos(files){
+    const have = (await photos()).length; let n = 0;
+    for(const f of Array.from(files || [])){
+      if(have + n >= MAX_PHOTOS) break;
+      if(!/^image\//.test(f.type || '')) continue;
+      try{ const blob = await shrink(f); await tx('readwrite', s => s.put({ id:'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), blob, at:Date.now() + n })); n++; }catch(e){}
+    }
+    return n;
+  }
+
+  /* ---- what the idle screen says ---- */
+  function lines(now){
+    const out = { next:[], allDay:[], dinner:'' };
+    try{
+      const t = hm(now), list = FHEvents.forDay(now);
+      out.next = list.filter(ev => !ev.allDay && (ev.end || ev.start || '') >= t).slice(0, 3).map(ev => (ev.start || '') + '  ' + (ev.title || ''));
+      out.allDay = list.filter(ev => ev.allDay).slice(0, 2).map(ev => ev.title || '');
+    }catch(e){}
+    if(Feature.on('meals')){
+      try{
+        const late = now.getHours() >= 20, d = late ? shAddDays(now, 1) : now, info = MealApp.getDayDisplay(d);
+        if(info && info.mealName) out.dinner = (late ? 'Tomorrow’s dinner: ' : 'Tonight: ') + info.mealName;
+      }catch(e){}
+    }
+    return out;
+  }
+  function paint(){
+    if(!view) return;
+    const now = nowFn(), night = isNight(now);
+    view.classList.toggle('night', night);
+    view.querySelector('.fhid-time').textContent = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+    view.querySelector('.fhid-date').textContent = now.toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long' });
+    const box = view.querySelector('.fhid-lines'); box.innerHTML = '';
+    if(!night){
+      const l = lines(now);
+      l.allDay.forEach(t => box.appendChild(h('div', { class:'fhid-allday', text:t })));
+      l.next.forEach((t, i) => box.appendChild(h('div', { class:'fhid-next' + (i ? '' : ' first'), text:(i ? '' : 'Next: ') + t })));
+      if(l.dinner) box.appendChild(h('div', { class:'fhid-dinner', text:l.dinner }));
+    }
+    // a small drift every minute, so nothing stays on the same pixels
+    const dx = Math.round((Math.random() * 2 - 1) * 28), dy = Math.round((Math.random() * 2 - 1) * 20);
+    view.querySelector('.fhid-text').style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    // photos change every 30 seconds (not at night)
+    const img = view.querySelector('.fhid-photo');
+    if(night || !urls.length){ img.removeAttribute('src'); img.hidden = true; }
+    else if(!img.src || Date.now() - photoAt >= 30000){
+      // a new order each time round, never the same photo twice in a row
+      if(++shown >= urls.length){ const lastUrl = urls[urls.length - 1]; urls = shuffle(urls); if(urls.length > 1 && urls[0] === lastUrl) urls.push(urls.shift()); shown = 0; }
+      img.src = urls[shown]; img.hidden = false; photoAt = Date.now();
+    }
+  }
+  function busy(){
+    return !!(document.querySelector('#fhrOverlay, .fhm-back, #fhrDock') || (typeof FHLayout !== 'undefined' && FHLayout.editing && FHLayout.editing.kitchen));
+  }
+  async function enter(){
+    if(!host || view) return;
+    view = h('div', { id:'fhidView', class:'fhid', role:'button', 'aria-label':'Tap to show the kitchen display' },
+      h('img', { class:'fhid-photo', alt:'', hidden:true }),
+      h('div', { class:'fhid-shade' }),
+      h('div', { class:'fhid-text' }, h('div', { class:'fhid-time' }), h('div', { class:'fhid-date' }), h('div', { class:'fhid-lines' })));
+    const stop = e => { e.preventDefault(); e.stopPropagation(); leave(); };
+    view.addEventListener('pointerdown', stop); view.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+    host.appendChild(view);
+    const ps = await photos(); urls = shuffle(ps.map(p => URL.createObjectURL(p.blob))); shown = -1; photoAt = 0;
+    paint();
+  }
+  function leave(){
+    if(!view) return;
+    view.remove(); view = null; urls.forEach(u => URL.revokeObjectURL(u)); urls = []; last = Date.now();
+    try{ FHKitchen.refresh(); }catch(e){}
+  }
+  function poke(){ last = Date.now(); }
+  function tick(){
+    if(!host) return;
+    if(view){ paint(); return; }
+    const p = prefs(), ms = testAfterMs || p.after * 60000;
+    if(!ms || busy() || document.visibilityState !== 'visible') return;
+    if(Date.now() - last >= ms) enter();
+  }
+  /* FHKitchen calls these when it opens and closes */
+  function attach(el){
+    host = el; last = Date.now();
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => el.addEventListener(t, poke, { passive:true }));
+    timer = setInterval(tick, testAfterMs ? 200 : 15000);
+  }
+  function detach(){ clearInterval(timer); timer = null; if(view){ view.remove(); view = null; } urls.forEach(u => URL.revokeObjectURL(u)); urls = []; host = null; }
+
+  /* ---- the settings sheet (🌙 in the kitchen display's top bar) ---- */
+  /* redrawn in place (never closed and reopened: the back-button handling counts sheets opening and closing) */
+  async function sheet(){
+    const p = prefs(), list = await photos();
+    const close = () => { const m = document.getElementById('fhidSheet'); if(m) m.remove(); };
+    const redraw = () => sheet();
+    const chip = (on, text, attrs, fn) => h('button', Object.assign({ type:'button', class:'ob-chip' + (on ? ' on' : ''), 'aria-pressed':on ? 'true' : 'false', text, onClick:fn }, attrs));
+    const timeIn = (id, val, key) => h('input', { type:'time', id, value:val, class:'fhid-tin', onChange:e => { if(mins(e.target.value) != null) setPrefs({ [key]:e.target.value }); } });
+    const file = h('input', { type:'file', id:'fhidFile', accept:'image/*', multiple:true, hidden:true, onChange:async e => { const n = await addPhotos(e.target.files); e.target.value = ''; redraw(); if(!n) alertish('No photos were added.'); } });
+    const grid = h('div', { class:'fhid-grid', id:'fhidPhotos' }, list.map(ph => {
+      const u = URL.createObjectURL(ph.blob);
+      return h('div', { class:'fhid-th' }, h('img', { src:u, alt:'', onLoad:() => URL.revokeObjectURL(u) }),
+        h('button', { type:'button', class:'fhid-del', 'data-del':ph.id, 'aria-label':'Remove this photo', text:'✕', onClick:async () => { await removePhoto(ph.id); redraw(); } }));
+    }));
+    const body = h('div', { class:'fhe-form' },
+      h('p', { class:'ob-hint', text:'Leave this screen on all day. When nobody has touched it for a while, it shows the time, what’s next and dinner, over your photos. Tap it to come back.' }),
+      h('div', { class:'fhid-row' }, h('b', { text:'Start after' }), h('div', { class:'ob-chips', id:'fhidAfter' }, AFTER.map(a => chip(p.after === a[0], a[1], { 'data-after':a[0] }, () => { setPrefs({ after:a[0] }); redraw(); })))),
+      h('label', { class:'fhid-row fhid-check' }, h('input', { type:'checkbox', id:'fhidNight', checked:!!p.night, onChange:e => { setPrefs({ night:e.target.checked }); redraw(); } }), h('span', { text:'Dark at night' })),
+      p.night ? h('div', { class:'fhid-row' }, h('span', { text:'From' }), timeIn('fhidFrom', p.from, 'from'), h('span', { text:'to' }), timeIn('fhidTo', p.to, 'to')) : null,
+      h('div', { class:'fhid-row' }, h('b', { text:'Photos' }), h('span', { class:'ob-hint', text:list.length ? list.length + ' of ' + MAX_PHOTOS : 'None yet' })),
+      grid,
+      h('div', { class:'fhe-actions' },
+        list.length < MAX_PHOTOS ? h('button', { type:'button', class:'btn small secondary', id:'fhidAdd', text:'＋ Add photos', onClick:() => file.click() }) : null,
+        h('button', { type:'button', class:'btn small', id:'fhidTry', text:'Show it now', onClick:() => { close(); enter(); } })),
+      file,
+      h('p', { class:'ob-hint', text:'Photos stay on this device: they’re never uploaded or shared. For a screen that’s always on, keep it plugged in and set the tablet’s own auto-lock to Never.' }));
+    const inner = h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':'Idle screen' },
+      h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:'🌙 Idle screen' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })), body);
+    const back = document.getElementById('fhidSheet');
+    if(back){ const sc = back.querySelector('.fhe-form'), y = sc ? sc.scrollTop : 0; back.replaceChildren(inner); body.scrollTop = y; return; }
+    document.body.appendChild(h('div', { id:'fhidSheet', class:'fhm-back fhid-back', onClick:e => { if(e.target.id === 'fhidSheet') close(); } }, inner));
+  }
+  function alertish(t){ const s = document.querySelector('#fhidSheet .fhe-form'); if(s) s.insertBefore(h('p', { class:'fhid-msg', text:t }), s.firstChild); }
+  function button(){ return h('button', { type:'button', class:'fhk-btn', id:'fhkIdleBtn', 'aria-label':'Idle screen settings', text:'🌙', onClick:sheet }); }
+
+  return { attach, detach, button, sheet, enter, leave, prefs, isNight, photos, addPhotos, MAX:MAX_PHOTOS,
+    _test:{ shuffle, after:ms => { testAfterMs = ms; }, now:fn => { nowFn = fn || (() => new Date()); }, isOn:() => !!view } };
 })();
 
 /* ==================== PARENT LOCK (PIN) ==================== */
@@ -24950,8 +25209,14 @@ const FHQuick = (function(){
       if(!window.caches) return null;
       const c = await caches.open('fh-share');
       const t = await c.match('__share-text'), im = await c.match('__share-image');
-      const out = { text:t ? (await t.text()).trim() : '', blob:im ? await im.blob() : null };
+      const out = { text:t ? (await t.text()).trim() : '', blob:im ? await im.blob() : null, blobs:[] };
+      if(out.blob) out.blobs.push(out.blob);
       await c.delete('__share-text'); await c.delete('__share-image');
+      // more pictures shared at once (pwa/sw.js keeps up to 40)
+      for(let k = 1; out.blob && k < 40; k++){
+        const r = await c.match('__share-image-' + k); if(!r) break;
+        out.blobs.push(await r.blob()); await c.delete('__share-image-' + k);
+      }
       return out.text || out.blob ? out : null;
     }catch(e){ return null; }
   }
@@ -24961,6 +25226,10 @@ const FHQuick = (function(){
     const note = h('p', { class:'fhqa-status', id:'fhshStatus', role:'status' });
     let list = []; try{ list = FHExtras.parse(s.text); }catch(e){}
     const lines = s.text.split('\n').map(x => x.trim()).filter(Boolean);
+    // a link to a recipe page: Recipes' paste sheet reads it (ob_recipebook.js, the free link import)
+    const recipeLink = s.text && typeof FHBook !== 'undefined' && FHBook.pageLink ? FHBook.pageLink(s.text) : '';
+    const recipe = recipeLink ? h('button', { type:'button', class:'btn', id:'fhshRecipe', text:'📖 Add as a recipe', onClick:() => { close(); FHBook.paste(s.text); } }) : null;
+    if(recipeLink) list = [];
     const shop = s.text && list.length ? h('button', { type:'button', class:'btn', id:'fhshShop', text:'🛒 Add to the shopping list (' + list.length + ')', onClick:() => {
       const n = FHExtras.addMany(list, 'once', FHExtras.ck(FHExtras.nextShopDate()));
       note.textContent = '✓ ' + (n === 1 ? '1 thing' : n + ' things') + ' added to your next shop.'; shop.disabled = true; task && (task.disabled = true);
@@ -24970,20 +25239,31 @@ const FHQuick = (function(){
       all.push({ id:'t' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title:lines[0].slice(0, 100), notes:lines.slice(1).join('\n').slice(0, 300), who:'', due:'', time:'', done:'', created:new Date().toISOString() });
       FHTasks.save(all); note.textContent = '✓ Added to Tasks. Open it there to give it a date or a person.'; task.disabled = true; shop && (shop.disabled = true);
       try{ refreshCurrentPage(); }catch(e){} } }) : null;
+    // pictures: on this device's kitchen screen (ob_idle.js; they stay on the device), or read by Quick add (one picture)
+    const pics = s.text ? [] : (s.blobs && s.blobs.length ? s.blobs : s.blob ? [s.blob] : []);
+    const idle = pics.length && typeof FHIdle !== 'undefined' ? h('button', { type:'button', class:'btn', id:'fhshIdle', text:'🖼️ Add to the kitchen screen' + (pics.length > 1 ? ' (' + pics.length + ')' : ''), onClick:async () => {
+      idle.disabled = true; note.textContent = 'Adding…';
+      const n = await FHIdle.addPhotos(pics);
+      note.textContent = n ? '✓ ' + (n === 1 ? '1 photo' : n + ' photos') + ' added on this device. They show when the kitchen display goes idle (🌙 in its top bar).'
+        + (n < pics.length ? ' The kitchen screen holds ' + FHIdle.MAX + ' photos: remove some in 🌙 to add more.' : '')
+        : 'No photos were added. The kitchen screen holds ' + FHIdle.MAX + ' photos: remove some in 🌙 to add more.';
+      if(!n) idle.disabled = false; } }) : null;
+    const quick = pics.length === 1 && available() ? h('button', { type:'button', class:'btn secondary', id:'fhshQuick', text:'✨ Read it with Quick add', onClick:() => { close(); sheet({ text:'', blob:pics[0] }); } }) : null;
     const m = h('div', { id:'fhshSheet', class:'fhm-back', onClick:e => { if(e.target === m) close(); } },
       h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':'Shared with On the FridgeDoor' },
         h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:'📥 Shared with the app' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
         h('div', { class:'fhe-form' },
           s.text ? h('div', { class:'fhsh-text', id:'fhshText', text:s.text.length > 400 ? s.text.slice(0, 400) + '…' : s.text }) : null,
-          s.text ? null : h('p', { class:'fho-sub', text:'Reading photos and screenshots is part of Quick add, which isn’t on your account yet. For now, add what’s in it by hand.' }),
-          h('div', { class:'fhe-actions fhqa-actions' }, shop, task), note)));
+          s.text || available() ? null : h('p', { class:'fho-sub', text:'Reading what’s in a photo or screenshot is part of Quick add, which isn’t on your account yet. For now, add what’s in it by hand.' }),
+          h('div', { class:'fhe-actions fhqa-actions' }, recipe, idle, quick, shop, task), note)));
     document.body.appendChild(m);
   }
   function openShared(s){
     // a link a friend sent from their FridgeDoor (ob_send.js): open what it carries
     const link = typeof FHSend !== 'undefined' ? FHSend.findLink(s.text) : '';
     if(link){ FHSend.take(link); return; }
-    if(available()) sheet({ text:s.text, blob:s.blob }); else shareSheet(s);
+    // words go to Quick add for the owner; pictures alone ask where they go (the kitchen screen, or Quick add)
+    if(available() && s.text) sheet({ text:s.text, blob:s.blob }); else shareSheet(s);
   }
   // after setup is finished: never on top of the setup screens
   function whenReady(fn){ let n = 0; const t = setInterval(() => { if(document.querySelector('.ob-overlay') && n++ < 900) return; clearInterval(t); fn(); }, 700); }

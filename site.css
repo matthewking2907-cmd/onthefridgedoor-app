@@ -54,3 +54,6 @@ footer{ max-width:1040px; margin:0 auto; padding:24px 20px 40px; color:var(--mut
 .pay h1{ margin-top:0; }
 .pay .btn{ margin:4px 8px 4px 0; border:0; font:inherit; font-weight:700; cursor:pointer; }
 .pay .btn.ghost{ border:2px solid var(--accent); }
+/* "use the tablet you already have" */
+.tablet{ max-width:1040px; margin:0 auto; padding:0 20px 24px; }
+.tablet .card{ border-left:4px solid var(--accent); }

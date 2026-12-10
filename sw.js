@@ -1,7 +1,7 @@
 // Minimal offline cache for On the FridgeDoor — caches the app shell on install so
 // it still opens (with whatever data localStorage already has) with no
 // signal, and always tries the network first for a fresh copy when online.
-const CACHE_NAME = 'family-hub-onboarding-v134';
+const CACHE_NAME = 'family-hub-onboarding-v137';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 const SHARE_CACHE = 'fh-share';   // what another app shared, until the app picks it up (src/ob_quickadd.js)
 
@@ -31,11 +31,19 @@ self.addEventListener('fetch', (event) => {
       const fd = await event.request.formData();
       const title = String(fd.get('title') || '').trim(), text = String(fd.get('text') || '').trim(), link = String(fd.get('url') || '').trim();
       const words = [title && text.indexOf(title) < 0 ? title : '', text, link && text.indexOf(link) < 0 ? link : ''].filter(Boolean).join('\n');
-      const file = fd.getAll('image').find((f) => f && typeof f !== 'string' && /^image\//.test(f.type || ''));
+      // every picture (photos for the kitchen screen come several at once): the first as __share-image (Quick add reads it),
+      // the rest as __share-image-1… up to 40, 25 MB each and 200 MB in all
+      const files = fd.getAll('image').filter((f) => f && typeof f !== 'string' && /^image\//.test(f.type || '') && f.size < 25000000);
       const cache = await caches.open(SHARE_CACHE);
       await cache.put('__share-text', new Response(words.slice(0, 6000)));
-      if (file && file.size < 25000000) await cache.put('__share-image', new Response(file, { headers: { 'Content-Type': file.type } }));
-      else await cache.delete('__share-image');
+      let total = 0, kept = 0;
+      for (const f of files.slice(0, 40)) {
+        if (total + f.size > 200000000) break;
+        await cache.put(kept ? '__share-image-' + kept : '__share-image', new Response(f, { headers: { 'Content-Type': f.type } }));
+        total += f.size; kept++;
+      }
+      if (!kept) await cache.delete('__share-image');
+      for (let k = Math.max(1, kept); k < 40; k++) await cache.delete('__share-image-' + k);   // nothing left from an earlier share
     } catch (e) {}
     return Response.redirect(new URL('index.html?share=1', self.location.href).href, 303);
   })());
