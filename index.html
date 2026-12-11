@@ -4080,6 +4080,14 @@ b, strong{ font-weight:600; }
 body.fh-navbar #fhNavHead:not([hidden]) ~ .page .fhch-dup{ display:none; }
 body.fh-navbar #fhNavHead:not([hidden]) ~ .page .fhch-top:has(> .fhch-dup){ justify-content:flex-end; }
 body.fh-navbar #fhNavHead:not([hidden]) ~ .page .fhch-top:has(> .fhch-dup:only-child){ display:none; }
+/* … and Coming up, Tasks, Routines (11 Dec 2026, second round) */
+body.fh-navbar #fhNavHead:not([hidden]) ~ .page .fht-head:has(> .fhch-dup){ justify-content:flex-end; }
+body.fh-navbar #fhNavHead:not([hidden]) ~ .page .fho-headrow:has(> .fhch-dup:only-child){ display:none; }
+/* Today: the Getting started block already has the title; each item's why is on the all-set screen, not here */
+.fhly-card[data-block="prompts"] #fhStart .fhst-head > b{ display:none; }
+#fhStart .fhst-row:not(.done) .fhst-t small{ display:none; }
+/* small print on job rows a touch bigger (they show on Today, the calendar and Chores) */
+.fhch-t small{ font-size:.84rem; }
 /* Meal plan: the how-to is said once, above the days */
 .fhbk-shelfhint{ display:none; }
 body.fh-navbar #fhNavHead:not([hidden]) ~ .page #fhbkToRecipes{ display:none; }   /* the Recipes tab is just above */
@@ -4104,11 +4112,11 @@ body.fh-navbar #fhNavHead:not([hidden]) ~ .page #fhbkToRecipes{ display:none; } 
 var FHTheme = (function(){
   var KEY = 'fhob:family-hub-theme-v1';
   var PALETTES = {
-    lavender:{ name:'Lavender', a:'#6C4F8A', ad:'#543A70', t:'#F3EEF8', t2:'#EADFF5', n:{ cream:'#F4F3F8', panel:'#EAE7F0', line:'#DCD8E5', ink:'#2B2530', muted:'#7A7284' }, da:'#8A67B8', dad:'#BCA4E3', dt:'#33283F', dt2:'#40314F' },
-    ocean:   { name:'Ocean',    a:'#2F6F9F', ad:'#22567B', t:'#E8F1F8', t2:'#D6E7F3', n:{ cream:'#F6F9FB', panel:'#E6EDF3', line:'#D2DEE8', ink:'#1F2A33', muted:'#657A8A' }, da:'#3F86BD', dad:'#9CC8EA', dt:'#1F3042', dt2:'#27405A' },
-    forest:  { name:'Forest',   a:'#3F7D58', ad:'#2E6143', t:'#E6F2EA', t2:'#D3E9DB', n:{ cream:'#F7FAF6', panel:'#E7EEE8', line:'#D3E0D6', ink:'#212B25', muted:'#6A7D70' }, da:'#4C9A6C', dad:'#9AD3B1', dt:'#1F3329', dt2:'#27443A' },
-    sunset:  { name:'Sunset',   a:'#C2573F', ad:'#9E4330', t:'#FBEBE6', t2:'#F6D9D1', n:{ cream:'#FBF7F4', panel:'#F1E7E2', line:'#E6D6CF', ink:'#2E2522', muted:'#85726B' }, da:'#D4684F', dad:'#F0A998', dt:'#3F2620', dt2:'#53322A' },
-    slate:   { name:'Slate',    a:'#4A5568', ad:'#2D3748', t:'#EDF0F4', t2:'#DDE2EA', n:{ cream:'#F7F8FA', panel:'#E8EBF0', line:'#D5DAE2', ink:'#1A202C', muted:'#667085' }, da:'#6B7A94', dad:'#B4C0D4', dt:'#262C38', dt2:'#303847' }
+    lavender:{ name:'Lavender', a:'#6C4F8A', ad:'#543A70', t:'#F3EEF8', t2:'#EADFF5', n:{ cream:'#F4F3F8', panel:'#EAE7F0', line:'#DCD8E5', ink:'#2B2530', muted:'#696272' }, da:'#8A67B8', dad:'#BCA4E3', dt:'#33283F', dt2:'#40314F' },
+    ocean:   { name:'Ocean',    a:'#2F6F9F', ad:'#22567B', t:'#E8F1F8', t2:'#D6E7F3', n:{ cream:'#F6F9FB', panel:'#E6EDF3', line:'#D2DEE8', ink:'#1F2A33', muted:'#576977' }, da:'#3F86BD', dad:'#9CC8EA', dt:'#1F3042', dt2:'#27405A' },
+    forest:  { name:'Forest',   a:'#3F7D58', ad:'#2E6143', t:'#E6F2EA', t2:'#D3E9DB', n:{ cream:'#F7FAF6', panel:'#E7EEE8', line:'#D3E0D6', ink:'#212B25', muted:'#5B6C60' }, da:'#4C9A6C', dad:'#9AD3B1', dt:'#1F3329', dt2:'#27443A' },
+    sunset:  { name:'Sunset',   a:'#C2573F', ad:'#9E4330', t:'#FBEBE6', t2:'#F6D9D1', n:{ cream:'#FBF7F4', panel:'#F1E7E2', line:'#E6D6CF', ink:'#2E2522', muted:'#72625C' }, da:'#D4684F', dad:'#F0A998', dt:'#3F2620', dt2:'#53322A' },
+    slate:   { name:'Slate',    a:'#4A5568', ad:'#2D3748', t:'#EDF0F4', t2:'#DDE2EA', n:{ cream:'#F7F8FA', panel:'#E8EBF0', line:'#D5DAE2', ink:'#1A202C', muted:'#586072' }, da:'#6B7A94', dad:'#B4C0D4', dt:'#262C38', dt2:'#303847' }
   };
   /* Themes (Plus, specs/tiers-and-pricing.md): a whole look, light and dark, in place of the palette. Their decorations
      and the Follow the calendar choice live in ob_looks.js (FHLooks); this part only paints the colours before the
@@ -4305,7 +4313,7 @@ var FHTheme = (function(){
         <input type="checkbox" id="expiryEnabledCheckbox">
         <span>Freshness check — flag meals whose ingredients will expire before their cooking day, with a suggested swap</span>
       </label>
-      <p class="panel-note" style="margin:8px 0 0;">Recipes are written for 4 people and scale to your household size. To change a meal’s ingredients, open it in Recipes and tap ✏️ Edit.</p>
+      <p class="panel-note" style="margin:8px 0 0;">Recipes scale to your household. To change one, open it in Recipes and tap ✏️ Edit.</p>
     </div>
   </details>
 
@@ -5518,7 +5526,7 @@ const FHPeople = (function(){
   function settingsCard(rerender){
     const kids = people().filter(function(p){ return p.role === 'child' && p.name; });
     const card = h('div', { class:'st-card', id:'stBirthdays' }, h('h3', { text:'Children’s birthdays' }),
-      h('p', { class:'ob-hint', text:'Birth month and year only, never the full date. Ages and school years work themselves out from this, so chores keep suiting each child as they grow.' }));
+      h('p', { class:'ob-hint', text:'Birth month and year only, never the full date.' }));
     if(!kids.length){ card.appendChild(h('p', { class:'ob-hint', text:'No children in the household yet.' })); return card; }
     kids.forEach(function(p){
       card.appendChild(h('div', { class:'fhp-row' },
@@ -5537,7 +5545,7 @@ const FHPeople = (function(){
   function peopleCard(rerender){
     const ps = people().filter(function(p){ return p && p.name; });
     const card = h('div', { class:'st-card', id:'stHousehold' }, h('h3', { text:'Your people' }),
-      h('p', { class:'ob-hint', text:'Everyone in the household. Chores, meals, reminders, food needs and routines all use this list.' }));
+      null);
     const redo = function(){ if(rerender) rerender(); };
     ps.forEach(function(p){
       const name = h('input', { class:'fhe-in fhp-in', value:p.name, maxlength:'30', 'aria-label':'Name', 'data-person':p.id });
@@ -14586,7 +14594,7 @@ const FHOcc = (function(){
     const chosen = chosenFest();
     return h('div', { class:'fho-pick' + (compact ? ' compact' : ''), id:'fhoPick' },
       h('h3', { class:'fho-pick-h', text:'Which celebrations does your family mark?' }),
-      h('p', { class:'fho-sub', text:'Pick any, or none. We only remind you about the ones you choose, and you can change this any time.' }),
+      h('p', { class:'fho-sub', text:'Only the ones you pick are added.' }),
       h('div', { class:'ob-chips' }, festOffer().map(f => { const on = !!chosen[f.id];
         return h('button', { type:'button', class:'ob-chip' + (on ? ' on' : ''), 'aria-pressed':on ? 'true' : 'false', 'data-fest':f.id, text:f.emoji + ' ' + f.name, onClick:() => setFest(f.id, !on) }); })),
       compact ? null : h('div', { class:'fho-pick-row' }, h('button', { type:'button', class:Object.keys(chosen).length ? 'btn' : 'btn secondary', id:'fhoPickSkip', text:Object.keys(chosen).length ? 'Done' : 'Not now', onClick:() => { fhSaveJSON(PREFS, Object.assign(prefs(), { picked:true })); try{ refreshCurrentPage(); }catch(e){} } })));
@@ -14611,7 +14619,7 @@ const FHOcc = (function(){
     const all = load().map(o => ({ o, when:next(o) }));
     const known = all.filter(x => x.when).sort((a, b) => a.when - b.when);
     root.appendChild(h('div', { class:'fho-headrow' },
-      h('div', {}, h('h2', { class:'fho-h', text:'Birthdays & occasions' }), h('p', { class:'fho-sub', text:'Add a date once and get reminded to buy a present or send a card in good time. Keep gift ideas here too.' }))));
+      h('div', {}, h('h2', { class:'fho-h', text:'Birthdays & occasions' }), h('p', { class:'fho-sub', text:'Reminders in time for a present or a card.' }))));
     const group = (id, icon, name, kinds, addId, addText, kind, empty, extra) => {
       const items = known.filter(x => kinds.indexOf(x.o.kind) >= 0);
       const sec = h('section', { class:'fho-group', id:id },
@@ -14622,7 +14630,7 @@ const FHOcc = (function(){
       else if(empty) sec.appendChild(h('p', { class:'fho-sub fho-empty', text:empty }));
       root.appendChild(sec);
     };
-    group('fhoBirthdays', '🎂', 'Birthdays', ['birthday'], 'fhoAddBirthday', '＋ Add a birthday', 'birthday', 'No birthdays yet. Add family and friends so you never miss one.');
+    group('fhoBirthdays', '🎂', 'Birthdays', ['birthday'], 'fhoAddBirthday', '＋ Add a birthday', 'birthday', 'None yet.');
     group('fhoAnnivs', '💍', 'Anniversaries', ['anniversary'], 'fhoAddAnniv', '＋ Add an anniversary', 'anniversary', 'None yet.');
     group('fhoCelebs', '🎉', 'Celebrations', ['festival', 'other'], 'fhoAddOwn', '＋ Add your own', 'other', 'Choose the celebrations your family marks, or add your own.',
       [h('button', { type:'button', class:'btn small secondary', id:'fhoCelebrations', text:'Choose celebrations', 'aria-expanded':showPick ? 'true' : 'false', onClick:() => { showPick = !showPick; render(root); } })]);
@@ -15129,7 +15137,7 @@ const FHCal = (function(){
       let s = null; try{ s = FHSync.summary(); }catch(e){}
       if(!s || !s.configured){ box.appendChild(h('p', { class:'ob-hint', text:'Calendar import needs sync, which is not set up in this build.' })); return; }
       if(s.mode !== 'ok' || !s.household){
-        box.appendChild(h('p', { class:'ob-hint', text:'Turn on sync first (Settings › Sync & sharing). Then each parent can add their Google, Outlook or iCloud calendar here and everyone sees it here. It is read-only: edit events in the original calendar.' }));
+        box.appendChild(h('p', { class:'ob-hint', text:'Turn on sync first (Settings › Sync & sharing). Calendars show here read-only: change events where they came from.' }));
         box.appendChild(help(s.email));
         return;
       }
@@ -15893,9 +15901,8 @@ const FHTasks = (function(){
     container.innerHTML = '';
     const all = load(), ppl = people().filter(function(p){ return p.name; });
     if(filter !== 'all' && filter !== 'done' && !ppl.some(function(p){ return p.id === filter; })) filter = 'all';
-    container.appendChild(h('div', { class:'fht-head' }, h('h2', { class:'fhes-h', text:'Tasks' }),
+    container.appendChild(h('div', { class:'fht-head' }, h('h2', { class:'fhes-h fhch-dup', text:'Tasks' }),
       h('button', { type:'button', class:'btn fht-admin', text:'＋ Add task', onClick:function(){ openEditor({}); } })));
-    container.appendChild(h('p', { class:'fhes-sub', text:'One-off jobs for the family. Give one a date and it shows on the calendar and on that day.' }));
     const quickIn = h('input', { type:'text', class:'fhe-in', maxlength:'100', placeholder:'Quick add: type a task and press Enter', autocomplete:'off', 'aria-label':'Quick add a task' });
     quickIn.addEventListener('keydown', function(e){
       if(e.key !== 'Enter') return; e.preventDefault(); const v = quickIn.value.trim(); if(!v) return;
@@ -16312,7 +16319,7 @@ const FHPaper = (function(){
     const all = load().sort((a, b) => a.date.localeCompare(b.date));
     root.appendChild(h('div', { class:'fho-headrow' },
       h('div', {}, h('h2', { class:'fho-h', text:'Paperwork' }),
-        h('p', { class:'fho-sub', text:'Passports, MOT, insurance and deals that end, all in one place. Add the date once and we remind the parents in good time.' }))));
+        h('p', { class:'fho-sub', text:'Renewals and deals that end, with reminders in good time.' }))));
     const open = all.filter(x => isOpen(x)), later = all.filter(x => !isOpen(x));
     let into = root;
     const group = (id, title, list, small) => { if(!list.length) return;
@@ -16338,7 +16345,7 @@ const FHPaper = (function(){
     }
     root.appendChild(h('section', { class:'fho-group', id:'fhpwAdd' },
       h('div', { class:'fho-group-h' }, h('h3', { text:all.length ? 'Add more' : 'Add your first' })),
-      all.length ? null : h('p', { class:'fho-sub fho-empty', text:'Tap one to add its date. Start with whatever runs out soonest.' }),
+      all.length ? null : h('p', { class:'fho-sub fho-empty', text:'Tap one to add its date.' }),
       h('div', { class:'ob-chips fhpw-kinds' }, kinds().map(k => h('button', { type:'button', class:'ob-chip', 'data-kind':k.id, text:k.icon + ' ' + (us() && k.usName ? k.usName : k.chip), onClick:() => editor(null, k.id) })))));
   }
 
@@ -17294,7 +17301,7 @@ const FHRoutines = (function(){
     if(!root) return; root.innerHTML = '';
     const d = data(), lk = locked();
     root.appendChild(h('div', { class:'fho-headrow' },
-      h('div', {}, h('h2', { class:'fho-h', text:'Routines & habits' }),
+      h('div', { class:'fhch-dup' }, h('h2', { class:'fho-h', text:'Routines & habits' }),
         h('p', { class:'fho-sub', text:'Routines are steps done by a time, like teeth and shoes by 8:00. Habits are once a day or a few times a week, like reading or a workout. Both can earn ' + fhRwWord() + ' towards prizes.' }))));
     const group = (id, title, kind, btnText) => {
       const list = d.items.filter(it => it.kind === kind);
@@ -17311,14 +17318,14 @@ const FHRoutines = (function(){
     const br = d.breaks.filter(b => (b.to || b.from) >= today).sort((a, b) => a.from.localeCompare(b.from));
     const bsec = h('section', { class:'fho-group', id:'fhrtBreaks' }, h('div', { class:'fho-group-h' }, h('h3', { text:'🏫 School holidays and trips' }),
       lk ? null : h('button', { type:'button', class:'btn small', id:'fhrtBreakAdd', text:'＋ Add dates', onClick:() => breakEditor(null) })));
-    bsec.appendChild(h('p', { class:'fho-sub', text:'School-day routines and habits pause on these dates. Trips away pause everything for whoever’s going.' }));
+    bsec.appendChild(h('p', { class:'fho-sub', text:'Routines pause on these dates.' }));
     br.forEach(b => bsec.appendChild(h('button', { type:'button', class:'fhrt-brk', disabled:lk, onClick:() => breakEditor(b) },
       h('span', { 'aria-hidden':'true', text:b.kind === 'away' ? '🧳' : '🏫' }), h('b', { text:b.name }),
       h('small', { text:fmt(b.from) + (b.to && b.to !== b.from ? ' to ' + fmt(b.to) : '') }))));
     root.appendChild(bsec);
     // kit days
     const ksec = h('section', { class:'fho-group', id:'fhrtKit' }, h('div', { class:'fho-group-h' }, h('h3', { text:'🎒 Kit days' })));
-    ksec.appendChild(h('p', { class:'fho-sub', text:'What to pack on which days. It shows on the bag step, and the evening before. Events that mention PE, swimming or kit are picked up too.' }));
+    ksec.appendChild(h('p', { class:'fho-sub', text:'What to pack, and on which days.' }));
     people().filter(p => p.role === 'child').forEach(p => {
       const ks = d.kit[p.id] || [];
       ksec.appendChild(h('div', { class:'fhrt-kitrow', 'data-person':p.id }, h('b', { style:'color:' + colorOf(p.id), text:p.name }),
@@ -19000,7 +19007,7 @@ const FHPet = (function(){
     const kids = children(); if(!kids.length) return null;
     const v = data();
     const card = h('div', { class:'st-card', id:'stPets' }, h('h3', { text:'Pets' }),
-      h('p', { class:'ob-hint', text:'A pet each child raises from the rewards they earn, on their own device: a bao to start, then dogs, cats, birds and pandas. It hatches after a day’s worth of rewards and grows with each good week. Rewards also go in a purse for food, baths, things to wear and places; prizes still count everything.' }));
+      h('p', { class:'ob-hint', text:'A pet each child grows from their rewards, on their own device. Prizes still count everything.' }));
     kids.forEach(function(p){
       const k = v.kids[p.id] || {}, isOn = !!k.on, vw = isOn ? view(p.id) : null, sl = sleepOf(v, p.id), collects = !p.noStars;
       const sel = function(list, val, label, key){
@@ -22011,7 +22018,7 @@ function renderSettingsPage(){
     toggle('essentials','🧻','Household essentials','Tap what is running low and it goes on your next shop. Needs the shopping list', !F.on('shopping')),
     toggle('occasions','🎂','Birthdays & occasions','Birthdays, anniversaries and celebrations, with reminders and gift ideas'),
     toggle('paperwork','📄','Paperwork','Passports, MOT, insurance and deals that end'),
-    h('p',{class:'ob-hint',text:'Turning something off only hides it — your data is kept and comes back if you turn it on again.'})));
+    h('p',{class:'ob-hint',text:'Turning one off hides it; nothing is deleted.'})));
   const th = FHTheme.get();
   const rr = ()=>{ renderSettingsPage(); };
   const swatches = h('div',{class:'th-row'}, Object.keys(FHTheme.palettes).map(k=>{
@@ -22054,7 +22061,7 @@ function renderSettingsPage(){
   const msg = h('p',{class:'ob-hint',id:'stMsg'});
   const file = h('input',{type:'file',accept:'.json,application/json',style:'display:none',onChange:e=>{ if(e.target.files[0]) fhImportBackup(e.target.files[0], t=>{ msg.textContent=t; }); }});
   root.appendChild(h('div',{class:'st-card',id:'stBackup'}, h('h3',{text:'Backup'}),
-    h('p',{class:'ob-hint',text:'Save everything to a file, or restore from one. Handy before re-running setup or moving to a new phone.'}),
+    h('p',{class:'ob-hint',text:'Save everything to a file, or restore from one.'}),
     h('div',{class:'ob-row'}, h('button',{type:'button',class:'ob-btn ghost',id:'stExport',text:'⬇️ Export backup',onClick:fhExportBackup}),
       h('button',{type:'button',class:'ob-btn ghost',text:'⬆️ Import backup',onClick:()=>file.click()})), file, msg));
   root.appendChild(fhSyncCard());
@@ -22068,7 +22075,7 @@ function renderSettingsPage(){
   root.appendChild(feedbackCard());
   { const oc = fhOwnerCard(); if(oc) root.appendChild(oc); }
   root.appendChild(h('div',{class:'st-card',id:'stSetup'}, h('h3',{text:'Setup'}),
-    h('p',{class:'ob-hint',text:'Run the setup questions again to start fresh with a new household, rooms, chores and meal plan.'}),
+    h('p',{class:'ob-hint',text:'Start fresh with the setup questions.'}),
     h('div',{class:'ob-row'},
       h('button',{type:'button',class:'ob-btn ghost',id:'stRerun',text:'🔁 Run setup again',onClick:()=>OBW.open('rerun')}),
       h('button',{type:'button',class:'ob-btn ghost',id:'stReset',text:'🗑️ Erase everything',onClick:()=>{
@@ -22217,7 +22224,7 @@ function feedbackCard(){
   }});
   const mail = 'mailto:hello@onthefridgedoor.com?subject=' + encodeURIComponent('On the FridgeDoor feedback');
   return h('div',{class:'st-card',id:'stFeedbackCard'}, h('h3',{text:'Send feedback'}),
-    h('p',{class:'ob-hint',text:'Found a bug, or have an idea? Tell us what’s working, what isn’t, or what would help next. We read every message.'}),
+    h('p',{class:'ob-hint',text:'A bug, an idea, or what would help next. We read every message.'}),
     ta,
     signedIn ? h('div',{class:'ob-row'}, send, h('button',{type:'button',class:'ob-btn ghost',id:'stFeedback',text:'Copy instead',onClick:copy}))
              : h('div',{class:'ob-row'}, h('a',{class:'ob-btn primary',id:'stFeedbackMail',href:mail,text:'Email us'}), h('button',{type:'button',class:'ob-btn ghost',id:'stFeedback',text:'📋 Copy message and details',onClick:copy})),
@@ -22446,7 +22453,7 @@ function fhFoodPrefsCard(rr){
   const clash = fhPlannedBlocked(diets);
   return h('div',{class:'st-card',id:'stFood'}, h('h3',{text:'Food'}),
     h('p',{class:'ob-label',text:'What your household doesn’t eat'}),
-    h('p',{class:'ob-hint',text:'Those meals are left out of the meal chooser and suggestions.'}),
+    h('p',{class:'ob-hint',text:'Those meals are left out of suggestions; your own meals never are.'}),
     h('div',{class:'ob-chips'}, OB_DIETS.filter(d=> d.id !== 'nuts' || diets.indexOf('nuts')>=0).map(chip)),
     diets.indexOf('nuts')>=0 ? h('p',{class:'ob-hint',text:'A nut allergy is better added to the person who has it, below: their meals are marked, with swaps.'}) : null,
     h('div',{class:'ob-chips',style:'margin-top:8px'}, OB_HOUSE.map(chip)),
@@ -22457,7 +22464,7 @@ function fhFoodPrefsCard(rr){
         fhFoodSwapMsg = n ? '✓ Swapped '+n+' planned dinner'+(n===1?'':'s')+' for ones that fit. Change any of them on the Meal plan page.' : '';
         try{ refreshCurrentPage(); }catch(e){} rr(); }}))) : null,
     fhFoodSwapMsg && !clash.length ? h('p',{class:'ob-hint',id:'stFoodSwapped',role:'status',text:fhFoodSwapMsg}) : null,
-    h('p',{class:'ob-hint',text:'Meals you added yourself are never left out.'}));
+    null);
 }
 
 /* ==================== KITCHEN DISPLAY (tablet / wall screen) ==================== */
@@ -22933,7 +22940,7 @@ const FHLock = (function(){
     card.appendChild(mk('h3',null,'Parent PIN'));
     const btn = (label, id, fn, cls)=>{ const b = mk('button','ob-btn '+(cls||'ghost'),label); b.type='button'; if(id) b.id = id; b.addEventListener('click', fn); return b; };
     if(!isSet()){
-      card.appendChild(mk('p','ob-hint','Set a PIN so you can lock the app for children. While locked they can still tick chores, see today and tomorrow, and use the kitchen display. Settings, the meal plan, shopping list, calendar and all editing are hidden until you enter the PIN.'));
+      card.appendChild(mk('p','ob-hint','Lock the app for children: they can still see their day and tick chores; settings and editing are hidden.'));
       card.appendChild(mk('div','ob-row')).appendChild(btn('🔒 Set a PIN','stPinSet',()=>setNew(rerender),'primary'));
     } else {
       card.appendChild(mk('p','ob-hint','PIN is set. Use “Lock for kids” in the menu to lock. Children can still tick chores and use the kitchen display; everything else is hidden until you unlock.'));
@@ -24256,7 +24263,7 @@ const FHShare = (function(){
   function todayCard(date){
     if(iso(date) !== iso(new Date()) || !needsSharing() || fhRawGet(DISMISS)) return null;
     return h('section', { class:'fhd-sec fhs-card', id:'fhsToday' },
-      h('div', { class:'fhs-card-t' }, h('b', { text:'👪 Bring everyone in' }), h('span', { text:'Right now this plan lives with you. Share it so everyone sees their own day and gets their own reminders.' })),
+      h('div', { class:'fhs-card-t' }, h('b', { text:'👪 Bring everyone in' }), h('span', { text:'Share the plan so everyone gets their own day and reminders.' })),
       h('div', { class:'fhs-card-b' },
         h('button', { type:'button', class:'btn small', id:'fhsOpen', text:'Share with my household', onClick:openSheet }),
         h('button', { type:'button', class:'btn small secondary', id:'fhsLater', text:'Not now', onClick:() => { fhRawSet(DISMISS, '1'); try{ refreshCurrentPage(); }catch(e){} } })));
@@ -24609,8 +24616,7 @@ const FHAhead = (function(){
     root = root || document.getElementById('aheadContent'); if(!root) return;
     const today = d0(new Date()), pick = chosen(), all = collect(today);
     root.innerHTML = '';
-    root.appendChild(h('h2', { class:'fhah-h', text:'Coming up' }));
-    root.appendChild(h('p', { class:'fhch-note', text:'Plans, tasks, birthdays and reminders in one list, nearest first. Pick one time or several.' }));
+    root.appendChild(h('h2', { class:'fhah-h fhch-dup', text:'Coming up' }));   // the tab says Coming up (hidden under the menu's tabs)
     const counts = {}; RANGES.forEach(r => { counts[r[0]] = sections(all, today, [r[0]])[0].items.length; });
     root.appendChild(h('div', { class:'ob-chips fhah-chips', role:'group', 'aria-label':'Show' }, RANGES.map(r => {
       const on = pick.indexOf(r[0]) >= 0;
@@ -25649,7 +25655,6 @@ const FHLooks = (function(){
     const celebs = CELEBS.filter(id => !UK_ONLY[id] || uk() || t.look === id);
     return h('div', { class:'fhlk-block', id:'stLooks' },
       h('p', { class:'ob-label' }, 'Themes', live ? FHPlan.badge('themes') : null),
-      h('p', { class:'ob-hint', text:'Each one dresses the fridge door: tape on the cards, a magnet or two, and something for the day on Today. Light and dark follow the mode above.' }),
       h('div', { class:'fhlk-grid' }, card('', 'Just colours', 'The colour above')),
       h('p', { class:'fhlk-head', text:'The seasons' }),
       h('div', { class:'fhlk-grid', id:'stLooksSeasons' }, SEASONS.map(id => card(id, FHTheme.looks[id].name, FHTheme.looks[id].line))),
@@ -26954,7 +26959,7 @@ const FHSend = (function(){
     const go = () => { const code = findLink(inp.value); if(!code){ err.textContent = 'That doesn’t look like a FridgeDoor link. It has “#take=” in it.'; return; } err.textContent = ''; inp.value = ''; take(code); };
     inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); go(); } });
     return h('div', { class:'st-card', id:'stFriend' }, h('h3', { text:'Send to a friend' }),
-      h('p', { class:'ob-hint', text:'Send another family a copy of a recipe you wrote, a routine or some of your chores: open it and tap 📤 Send to a friend (for chores, Chores › ✏️ Jobs). Names are taken out first, and it goes as a link or a QR code.' }),
+      h('p', { class:'ob-hint', text:'Open a recipe you wrote, a routine or Chores › ✏️ Jobs and tap 📤 Send to a friend. Names are taken out first.' }),
       typeof FHHood !== 'undefined' ? h('p', { class:'ob-hint', id:'stFriendHood', text:FHHood.available() ? 'Or find what other families have shared, and share with families you know: menu › Sharing (the library and neighbourhoods).'
         : FHHood.sharedHidden() ? 'This is a shared family screen, so Sharing (the library and neighbourhoods) is hidden here until a grown-up unlocks it with the parent PIN (Settings › This device).'
         : 'The library and neighbourhoods (sharing with other families) need sync: sign in above.' }) : null,
