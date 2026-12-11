@@ -3975,6 +3975,7 @@ html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tul
 .fhco-btns{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
 .fhco-x{ background:none; border:1px solid var(--line,#ddd); border-radius:8px; color:inherit; min-width:36px; min-height:36px; cursor:pointer; }
 .fhco-err{ color:var(--brick-strong,#b3402a); }
+.fhco-done{ font-weight:600; }
 .fhco-warn{ background:var(--panel,#f3f0f7); border-radius:10px; padding:8px 10px; }
 .fhco-link{ font-size:13px; width:100%; }
 .fhco-how{ margin:12px 0 4px; }
@@ -24492,11 +24493,18 @@ const FHPush = (function(){
    links (actions calOutList / calOutMake / calOutRemove, table cal_out in sync/supabase_calout.sql) and serves each one
    (GET ?ics=<token>), built from the household's synced plans every time it's read: plans with their repeats, tasks
    with a date, bin day, birthdays and anniversaries. Never notes, gift ideas, paperwork or dinners.
-   Settings › Reminders & calendars (card stCalOut): grown-ups only, signed in, not locked or on a child's device. */
+   Settings › Reminders & calendars (card stCalOut): grown-ups only, signed in, not locked or on a child's device.
+   Straight into Google Calendar (11 Dec 2026, step 2): the same choices, but FridgeDoor makes its own calendar in the
+   grown-up's Google account (one narrow permission, calendar.app.created; action calOutGoogle → Google's page →
+   connected.html → back here with ?gcal=write) and the server writes changes every few minutes. Offered when the
+   server says so (calOutList's `google`: the owner until Google approves the permission, then everyone, secret
+   GCAL_WRITE); Plus, like Connect Google Calendar. Only whoever added one can take it out (it's in their account). */
 const FHCalOut = (function(){
   const PARTS = [['plans', '📅', 'Plans', 'Everything on the calendar, with repeats'], ['tasks', '✅', 'Tasks with a date', 'Until they’re ticked off'],
     ['bins', '🗑️', 'Bin day', ''], ['occasions', '🎂', 'Birthdays and anniversaries', 'Never gift ideas']];
-  let cache = null, err = '';
+  let cache = null, err = '', canGoogle = false, justDone = false;
+  const WPEND = 'family-hub-gcal-write-pending';   // per device: a sign-in for FridgeDoor's own Google calendar started here (ms)
+  let go = url => { location.href = url; };
 
   function people(){ try{ const v = JSON.parse(fhRawGet('chore-chart-people-v1') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
   function nameOf(id){ const p = people().find(x => x.id === id); return p ? p.name : ''; }
@@ -24512,7 +24520,7 @@ const FHCalOut = (function(){
   }
 
   async function load(){
-    try{ const r = await call('calOutList'); cache = (r && r.links) || []; err = ''; }
+    try{ const r = await call('calOutList'); cache = (r && r.links) || []; canGoogle = !!(r && r.google); err = ''; }
     catch(e){ err = (e && e.message) || 'Couldn’t load the links.'; }
     draw();
   }
@@ -24530,12 +24538,14 @@ const FHCalOut = (function(){
     if(!box) return;
     box.innerHTML = '';
     box.appendChild(h('h3', { text:'📤 Your plans in other calendars' }));
-    box.appendChild(h('p', { class:'ob-hint', text:'Make a private link to your family’s plans, and add it to Google Calendar, your iPhone’s Calendar, Outlook or Home Assistant. They update by themselves. Change plans here, not there.' }));
+    box.appendChild(h('p', { class:'ob-hint', text:'Put your family’s plans in Google Calendar, your iPhone’s Calendar, Outlook or Home Assistant. They update by themselves. Change plans here, not there.' }));
     if(!signedIn()){ box.appendChild(h('p', { class:'ob-hint', id:'fhcoSignIn', text:'Turn on sync first (Settings › Sync & sharing): the link is read from your household’s shared plans.' })); return; }
     if(err) box.appendChild(h('p', { class:'ob-hint fhco-err', text:err }));
+    if(justDone) box.appendChild(h('p', { class:'ob-hint fhco-done', id:'fhcoDone', text:'✓ Your plans are going into Google Calendar. They show there in a few minutes.' }));
     if(!cache){ if(!err) box.appendChild(h('p', { class:'ob-hint', text:'Loading…' })); return; }
     const list = h('div', { class:'fhco-list', id:'fhcoList' });
     cache.forEach(l => {
+      if(l.kind === 'google'){ list.appendChild(googleRow(l)); return; }
       const bits = PARTS.filter(p => l.parts && l.parts[p[0]]).map(p => p[2].toLowerCase());
       list.appendChild(h('div', { class:'fhco-row', 'data-id':l.id },
         h('div', { class:'fhco-main' },
@@ -24548,10 +24558,47 @@ const FHCalOut = (function(){
           h('button', { type:'button', class:'fhco-x', 'data-remove':l.id, 'aria-label':'Remove this link', text:'✕', onClick:() => remove(l) }))));
     });
     if(cache.length) box.appendChild(list);
-    if(cache.length < 10) box.appendChild(h('button', { type:'button', class:'btn small', id:'fhcoNew', text:'＋ Make a link', onClick:() => sheet(null) }));
+    if(cache.length < 10) box.appendChild(h('button', { type:'button', class:'btn small', id:'fhcoNew', text:canGoogle ? '＋ Add to a calendar' : '＋ Make a link', onClick:() => sheet(null) }));
+  }
+  function googleRow(l){
+    const bits = PARTS.filter(p => l.parts && l.parts[p[0]]).map(p => p[2].toLowerCase());
+    const state = l.status === 'reconnect' ? 'Google needs you to sign in again' : l.status === 'gone' ? 'Deleted in Google Calendar' :
+      l.synced ? 'In Google Calendar · up to date ' + ago(l.synced) : 'Putting your plans in Google Calendar…';
+    return h('div', { class:'fhco-row', 'data-id':l.id, 'data-kind':'google' },
+      h('div', { class:'fhco-main' },
+        h('b', { text:'📅 ' + (l.label || 'On the FridgeDoor') }),
+        h('small', { text:(l.who ? (nameOf(l.who) || 'One person') + '’s plans' : 'Everyone’s plans') + ': ' + bits.join(', ') }),
+        h('small', { class:'fhco-read' + (l.status !== 'ok' ? ' fhco-err' : ''), text:state + (l.mine ? '' : ' · added by another grown-up') })),
+      h('div', { class:'fhco-btns' },
+        l.mine && l.status === 'reconnect' ? h('button', { type:'button', class:'btn small secondary', 'data-again':l.id, text:'Sign in again', onClick:() => startGoogle({ again:l.id }).catch(e => { err = e.message || 'Couldn’t start Google sign-in.'; draw(); }) }) : null,
+        l.mine ? h('button', { type:'button', class:'fhco-x', 'data-remove':l.id, 'aria-label':'Take it out of Google Calendar', text:'✕', onClick:() => remove(l) }) : null));
+  }
+  async function startGoogle(body){
+    const r = await call('calOutGoogle', Object.assign({ tz:tz() }, body));
+    if(!r || !r.url) throw new Error('Couldn’t start Google sign-in. Try again.');
+    fhRawSet(WPEND, String(Date.now()));
+    go(r.url);
+  }
+  /* back from Google's page (?gcal=write, or the app coming back to the front soon after, as on an iPhone) */
+  function back(){
+    const flag = /[?&]gcal=write\b/.test(location.search);
+    if(flag){ try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){} }
+    const at = +(fhRawGet(WPEND) || 0);
+    if(!flag && !(at && Date.now() - at < 20 * 60000)) return;
+    if(!signedIn() || !allowed()) return;
+    fhRawSet(WPEND, '');
+    call('calOutList').then(r => {
+      cache = (r && r.links) || []; canGoogle = !!(r && r.google); err = '';
+      justDone = cache.some(l => l.kind === 'google' && l.mine && (Date.parse(l.at) >= at - 60000 || flag));
+      if(!justDone && !flag) return;   // they didn't finish on Google's page: nothing to show
+      try{ showPage('settings'); }catch(e){}
+      setTimeout(() => { draw(); try{ fhSettingsOpen('stCalOut'); }catch(e){} }, 150);
+    }).catch(() => {});
   }
   async function remove(l){
-    if(!confirm('Remove “' + (l.label || 'this link') + '”? Calendars that use it stop getting your plans, and it can’t be turned back on: you’d make a new link.')) return;
+    const q = l.kind === 'google' ? 'Take “' + (l.label || 'On the FridgeDoor') + '” out of your Google Calendar? FridgeDoor’s calendar is deleted from your Google account, and FridgeDoor can’t reach it any more.'
+      : 'Remove “' + (l.label || 'this link') + '”? Calendars that use it stop getting your plans, and it can’t be turned back on: you’d make a new link.';
+    if(!confirm(q)) return;
     try{ await call('calOutRemove', { id:l.id }); cache = (cache || []).filter(x => x.id !== l.id); err = ''; }
     catch(e){ err = (e && e.message) || 'Couldn’t remove it. Try again.'; }
     draw();
@@ -24559,13 +24606,13 @@ const FHCalOut = (function(){
 
   /* ---- the sheet: make a link, then how to add it (redrawn in place, never closed and reopened) ---- */
   function sheet(link){
-    const st = { who:'', parts:{ plans:true, tasks:false, bins:true, occasions:true }, label:'', busy:false, msg:'' };
+    const st = { where:canGoogle ? 'google' : 'link', who:'', parts:{ plans:true, tasks:false, bins:true, occasions:true }, label:'', busy:false, msg:'' };
     const close = () => { const m = document.getElementById('fhcoSheet'); if(m) m.remove(); };
     const chip = (on, text, attrs, fn) => h('button', Object.assign({ type:'button', class:'ob-chip' + (on ? ' on' : ''), 'aria-pressed':on ? 'true' : 'false', text:text, onClick:fn }, attrs));
     const render = () => {
       const body = link ? helpView(link) : makeView();
       const inner = h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':'Your plans in other calendars' },
-        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:link ? '📤 Add it to a calendar' : '📤 A link to your plans' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })), body);
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:link ? '📤 Add it to a calendar' : st.where === 'google' ? '📅 Into Google Calendar' : '📤 A link to your plans' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })), body);
       const back = document.getElementById('fhcoSheet');
       if(back){ back.replaceChildren(inner); return; }
       document.body.appendChild(h('div', { id:'fhcoSheet', class:'fhm-back', onClick:e => { if(e.target.id === 'fhcoSheet') close(); } }, inner));
@@ -24573,7 +24620,13 @@ const FHCalOut = (function(){
     const makeView = () => {
       const ps = people();
       const name = h('input', { class:'ob-input', id:'fhcoName', maxlength:'60', placeholder:st.who ? (nameOf(st.who) + '’s plans') : 'Our family', value:st.label, onInput:e => { st.label = e.target.value; } });
+      const g = st.where === 'google';
       return h('div', { class:'fhe-form' },
+        canGoogle ? h('div', { class:'fhe-lab', text:'Where' }) : null,
+        canGoogle ? h('div', { class:'ob-chips', id:'fhcoWhere' },
+          chip(g, '📅 Google Calendar', { 'data-where':'google' }, () => { st.where = 'google'; st.msg = ''; render(); }),
+          chip(!g, '🔗 Any calendar (a link)', { 'data-where':'link' }, () => { st.where = 'link'; st.msg = ''; render(); })) : null,
+        g ? h('p', { class:'ob-hint', id:'fhcoGHint', text:'FridgeDoor makes its own calendar in your Google account and keeps it up to date within minutes. It can’t see or change your other calendars.' }) : null,
         h('div', { class:'fhe-lab', text:'Whose plans' }),
         h('div', { class:'ob-chips', id:'fhcoWho' }, [chip(!st.who, 'Everyone', { 'data-who':'' }, () => { st.who = ''; render(); })].concat(ps.map(p => chip(st.who === p.id, p.name, { 'data-who':p.id }, () => { st.who = p.id; render(); })))),
         st.who ? h('p', { class:'ob-hint', text:'Their own plans and everyone’s.' }) : null,
@@ -24582,11 +24635,21 @@ const FHCalOut = (function(){
           h('span', { class:'ob-fe-txt' }, h('b', { text:p[2] }), p[3] ? h('small', { text:p[3] }) : null),
           h('input', { type:'checkbox', 'data-part':p[0], checked:!!st.parts[p[0]], onChange:e => { st.parts[p[0]] = e.target.checked; } })))),
         h('label', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Call it' }), name),
-        h('p', { class:'ob-hint fhco-warn', text:'Anyone with the link can see what’s in it: titles, times and people’s first names. Notes are never included. Only share it with calendars you use, and remove it here if it gets out.' }),
+        g ? h('p', { class:'ob-hint fhco-warn', text:'Titles, times and people’s first names go into it, never notes. Anyone you share that Google calendar with sees them.' })
+          : h('p', { class:'ob-hint fhco-warn', text:'Anyone with the link can see what’s in it: titles, times and people’s first names. Notes are never included. Only share it with calendars you use, and remove it here if it gets out.' }),
         st.msg ? h('p', { class:'ob-hint fhco-err', id:'fhcoMsg', text:st.msg }) : null,
         h('div', { class:'fhe-actions' },
-          h('button', { type:'button', class:'btn', id:'fhcoMake', disabled:st.busy, text:st.busy ? 'Making it…' : 'Make the link', onClick:make }),
+          g ? h('button', { type:'button', class:'btn', id:'fhcoGoogle', disabled:st.busy, text:st.busy ? 'Opening Google…' : 'Continue to Google', onClick:toGoogle })
+            : h('button', { type:'button', class:'btn', id:'fhcoMake', disabled:st.busy, text:st.busy ? 'Making it…' : 'Make the link', onClick:make }),
           h('button', { type:'button', class:'btn secondary', text:'Cancel', onClick:close })));
+    };
+    const toGoogle = async () => {
+      if(!Object.keys(st.parts).some(k => st.parts[k])){ st.msg = 'Tick at least one thing to include.'; render(); return; }
+      if(!fhPlanNeed('gcal')) return;
+      st.busy = true; st.msg = ''; render();
+      try{ await startGoogle({ who:st.who, parts:st.parts, label:st.label.trim() || (st.who ? nameOf(st.who) + '’s plans' : 'Our family') }); }
+      catch(e){ st.msg = (e && e.message) || 'Couldn’t start Google sign-in. Try again.'; }
+      st.busy = false; render();
     };
     const make = async () => {
       if(!Object.keys(st.parts).some(k => st.parts[k])){ st.msg = 'Tick at least one thing to include.'; render(); return; }
@@ -24613,7 +24676,9 @@ const FHCalOut = (function(){
       step('🏠', 'Home Assistant', ['Settings › Devices & services › Add integration › Remote Calendar.', 'Paste the link. Your plans show in its calendar and can drive automations.']),
       h('p', { class:'ob-hint', text:'Changes you make in the app reach these calendars the next time they check, from a few minutes to a few hours.' }));
   }
-  return { card, sheet, _test:{ reset:() => { cache = null; err = ''; } } };
+  setTimeout(back, 1300);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(back, 450); });
+  return { card, sheet, back, _go:f => { go = f; }, _test:{ reset:() => { cache = null; err = ''; canGoogle = false; justDone = false; } } };
 })();
 
 /* ==================== SHARE THE LOAD: bring everyone in, who's cooking, hand it over ====================

@@ -38,16 +38,18 @@
   var q = new URLSearchParams(location.search), code = q.get('code'), state = q.get('state'), err = q.get('error');
   try { history.replaceState(null, '', location.pathname); } catch (e) {}   // the code is used once: keep it out of history
   var title = document.getElementById('title'), msg = document.getElementById('msg'), back = document.getElementById('back');
-  function show(ok, t, m){ title.textContent = t; msg.textContent = m; msg.className = ok ? '' : 'err'; back.hidden = false; document.querySelector('.big').textContent = ok ? '✅' : '⚠️'; }
+  function show(ok, t, m, href){ title.textContent = t; msg.textContent = m; msg.className = ok ? '' : 'err'; if (href) back.href = href; back.hidden = false; document.querySelector('.big').textContent = ok ? '✅' : '⚠️'; }
   if (err || !code || !state) {
-    show(false, 'Not connected', err === 'access_denied' ? 'You didn’t allow FridgeDoor to see your calendars, so nothing was connected. You can try again any time.' : 'Something went wrong on Google’s page. Go back to FridgeDoor and try again.');
+    show(false, 'Not connected', err === 'access_denied' ? 'You didn’t give FridgeDoor permission, so nothing was connected. You can try again any time.' : 'Something went wrong on Google’s page. Go back to FridgeDoor and try again.', './');
     return;
   }
   fetch(FN, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:KEY, Authorization:'Bearer ' + KEY }, body:JSON.stringify({ action:'gcalCallback', code:code, state:state }) })
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok:r.ok, j:j }; }); })
     .then(function(x){
-      if (x.ok && x.j.ok) show(true, 'Google Calendar connected', 'Go back to FridgeDoor and tick the calendars you’d like to see. Nothing in your Google Calendar changes.');
-      else show(false, 'Not connected', (x.j && x.j.error) || 'Something went wrong. Go back to FridgeDoor and try again.');
+      var write = x.j && x.j.mode === 'write';   // FridgeDoor's own calendar, for your plans
+      if (x.ok && x.j.ok && write) show(true, 'Your plans are going into Google Calendar', 'FridgeDoor has made its own calendar in your Google account. Your plans show there in a few minutes. Your other calendars aren’t touched.', './?gcal=write');
+      else if (x.ok && x.j.ok) show(true, 'Google Calendar connected', 'Go back to FridgeDoor and tick the calendars you’d like to see. Nothing in your Google Calendar changes.');
+      else show(false, 'Not connected', (x.j && x.j.error) || 'Something went wrong. Go back to FridgeDoor and try again.', './');
     })
     .catch(function(){ show(false, 'Not connected', 'You seem to be offline. Go back to FridgeDoor and try again when you’re connected.'); });
 })();
