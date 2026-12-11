@@ -3959,6 +3959,58 @@ html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tul
 .fhgr-done .ob-sub{ margin:0 0 6px; }
 .fhgr-st{ margin:10px 0 4px; }
 #fhgrRate a.btn, #stRate{ text-decoration:none; }
+/* FHNav (ob_nav.js): five groups in a bar along the bottom on a phone, a group's pages as tabs at the top */
+#fhNavBar, #fhNavHead{ display:none; }
+:root{ --fhnav-h:0px; }
+@media (max-width:780px){
+  body.fh-navbar{ --fhnav-h:calc(62px + env(safe-area-inset-bottom, 0px)); padding-bottom:0; }
+  body.fh-navbar .topbar, body.fh-navbar .drawer-backdrop{ display:none !important; }
+  body.fh-navbar .main-content{ padding-bottom:calc(var(--fhnav-h) + 24px); }
+  #fhNavBar{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; position:fixed; left:0; right:0; bottom:0; z-index:2900;
+    height:var(--fhnav-h); padding:6px 4px env(safe-area-inset-bottom, 0px); background:var(--white,#fff); border-top:1px solid var(--panel-line,#DCD7E4);
+    box-shadow:0 -2px 12px rgba(43,37,48,.05); }
+  body.fhnav-typing #fhNavBar{ display:none; }
+  body.fhnav-typing{ --fhnav-h:0px; }
+  .fhnav-b{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px; min-width:0; padding-top:2px;
+    color:var(--muted,#7A7284); text-decoration:none; font-size:.72rem; font-weight:700; -webkit-tap-highlight-color:transparent; }
+  .fhnav-b span:last-child{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fhnav-i{ display:flex; align-items:center; justify-content:center; width:56px; height:30px; border-radius:15px; transition:background .15s; }
+  .fhnav-b.on{ color:var(--accent-dark,#543A70); }
+  .fhnav-b.on .fhnav-i{ background:var(--panel,#EDEAF1); color:var(--accent,#6C4F8A); }
+  .fhnav-b:focus-visible{ outline:none; }
+  .fhnav-b:focus-visible .fhnav-i{ outline:2px solid var(--accent,#6C4F8A); outline-offset:1px; }
+  /* the title scrolls away, the tabs stay (12px + 28px + 8px above them) */
+  #fhNavHead{ display:block; position:sticky; top:-48px; z-index:55; background:var(--cream,#FAF8F6); padding:12px 14px 0; border-bottom:1px solid var(--panel-line,#DCD7E4); }
+  #fhNavHead[hidden]{ display:none; }
+  .fhnav-t{ margin:0 0 8px; font-weight:700; font-size:1.15rem; line-height:28px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #fhNavHead:not(:has(.fhnav-tabs)){ position:static; padding-bottom:4px; }
+  .fhnav-tabs{ display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:0 14px; }
+  .fhnav-tabs::-webkit-scrollbar{ display:none; }
+  .fhnav-tab{ flex:0 0 auto; border:0; background:none; font:inherit; font-weight:700; font-size:.92rem; color:var(--muted,#7A7284); padding:8px 10px 10px; border-bottom:3px solid transparent; cursor:pointer; }
+  .fhnav-tab.on{ color:var(--ink,#2B2530); border-bottom-color:var(--accent,#6C4F8A); }
+  /* what sits along the bottom moves up above the bar */
+  body.fh-navbar #fhrDock{ bottom:calc(var(--fhnav-h) + 10px); }
+  body.fh-navbar .fhsl-bar, body.fh-navbar .fhsl-undo{ bottom:calc(var(--fhnav-h) + 12px); }
+  body.fh-navbar .fhun-bar{ bottom:calc(var(--fhnav-h) + 14px); }
+  body.fh-navbar .fhrw-toast, body.fh-navbar #fhSyncToast{ bottom:calc(var(--fhnav-h) + 12px) !important; }
+  body.fh-navbar .fhlk-toast{ bottom:calc(var(--fhnav-h) + 16px); }
+  body.fh-navbar .fhbk-pickbar{ bottom:calc(var(--fhnav-h) + 10px); }
+  body.fh-navbar .fhmv-bar{ bottom:var(--fhnav-h); }
+  body.fh-navbar:not(.fhk-on) .fhlk-door{ bottom:var(--fhnav-h); }
+  /* the side menu is never opened on a phone now: keep its shadow off the screen's edge */
+  body.fh-navbar .sidebar{ visibility:hidden; box-shadow:none; }
+}
+/* the More page */
+.fhnav-mt{ font-size:1.4rem; margin:4px 0 14px; }
+.fhnav-sec{ margin:0 0 18px; }
+.fhnav-sec h2{ font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted,#7A7284); margin:0 0 6px 4px; }
+.fhnav-card{ background:var(--white,#fff); border:1px solid var(--panel-line,#DCD7E4); border-radius:14px; overflow:hidden; }
+.fhnav-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:10px 14px; border:0; border-top:1px solid var(--panel-line,#DCD7E4); background:none; font:inherit; font-weight:700; font-size:1rem; color:var(--ink,#2B2530); text-align:left; cursor:pointer; }
+.fhnav-row:first-child{ border-top:0; }
+.fhnav-row:active{ background:var(--panel,#EDEAF1); }
+.fhnav-ri{ display:flex; width:34px; height:34px; border-radius:10px; align-items:center; justify-content:center; background:var(--panel,#EDEAF1); color:var(--accent,#6C4F8A); flex:0 0 auto; }
+.fhnav-rl{ flex:1; }
+.fhnav-rc{ display:flex; color:var(--muted,#7A7284); }
 
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
@@ -4097,25 +4149,24 @@ var FHTheme = (function(){
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <nav class="sidebar" id="sidebar">
     <div class="sidebar-head">On the FridgeDoor</div>
-    <div class="nav-label-grp">Family planner</div>
     <button class="nav-item active" data-page="today"><span class="nav-icon">☀️</span><span class="nav-label">Today</span></button>
+    <div class="nav-label-grp">Plans</div>
     <button class="nav-item" data-page="calendar"><span class="nav-icon">🗓️</span><span class="nav-label">Calendar</span></button>
     <button class="nav-item" data-page="ahead"><span class="nav-icon">📆</span><span class="nav-label">Coming up</span></button>
-    <div class="nav-label-grp">Food &amp; shopping</div>
+    <button class="nav-item" data-page="tasks"><span class="nav-icon">☑️</span><span class="nav-label">Tasks</span></button>
+    <div class="nav-label-grp">Food</div>
+    <button class="nav-item" data-page="shopping"><span class="nav-icon">🛒</span><span class="nav-label">Shopping list</span></button>
     <button class="nav-item" data-page="mealplan"><span class="nav-icon">🍽️</span><span class="nav-label">Meal plan</span></button>
     <button class="nav-item" data-page="recipes"><span class="nav-icon">📖</span><span class="nav-label">Recipes</span></button>
-    <button class="nav-item" data-page="shopping"><span class="nav-icon">🛒</span><span class="nav-label">Shopping list</span></button>
     <div class="nav-label-grp">Family</div>
     <button class="nav-item" data-page="chores"><span class="nav-icon">🧹</span><span class="nav-label">Chores</span></button>
     <button class="nav-item" data-page="routines"><span class="nav-icon">🌅</span><span class="nav-label">Routines</span></button>
     <button class="nav-item" data-page="rewards"><span class="nav-icon">🏆</span><span class="nav-label">Rewards</span></button>
     <button class="nav-item" data-page="pet"><span class="nav-icon">🥟</span><span class="nav-label">Your pet</span></button>
-    <button class="nav-item" data-page="hood"><span class="nav-icon">🏘️</span><span class="nav-label">Sharing</span></button>
-    <div class="nav-label-grp">Home</div>
-    <button class="nav-item" data-page="tasks"><span class="nav-icon">☑️</span><span class="nav-label">Tasks</span></button>
+    <div class="nav-label-grp">More</div>
     <button class="nav-item" data-page="occasions"><span class="nav-icon">🎂</span><span class="nav-label">Occasions</span></button>
     <button class="nav-item" data-page="paperwork"><span class="nav-icon">📄</span><span class="nav-label">Paperwork</span></button>
-    <div class="nav-label-grp">App</div>
+    <button class="nav-item" data-page="hood"><span class="nav-icon">🏘️</span><span class="nav-label">Sharing</span></button>
     <button class="nav-item" data-page="settings"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></button>
     <div class="nav-spacer"></div>
     <button class="collapse-btn" id="collapseBtn">«</button>
@@ -27055,6 +27106,166 @@ const FHLib = (function(){
   /* the page was opened again: fetch afresh */
   function refresh(){ items = null; yours = null; }
   return { available, submit, render, refresh, setKind, load, _items:() => items };
+})();
+
+/* ==================== Five groups and the bottom bar (FHNav) ====================
+   Matthew, 10 Dec 2026 (canvas "FridgeDoor UI uplift ideas"): on a phone the menu becomes a bar along the bottom with five
+   groups, and a group's pages are tabs at the top of the page:
+     Today · Plans (Calendar, Coming up, Tasks) · Food (Shopping, Meal plan, Recipes) · Family (Chores, Routines, Rewards,
+     Your pet) · More (a page: Occasions, Paperwork, Sharing, Kitchen display, Settings, Help & feedback).
+   Food always opens on Shopping; the other groups open on the tab last used on this device (per device KEY). A page is
+   there when its menu item is (feature switched on, not hidden on a child's device or by the lock), so the side menu
+   stays the one place that decides; a group with nothing in it leaves the bar, and a group with one page has no tabs.
+   A child's own device: Today · Chores · Rewards · Your pet · More. Tablets and computers keep the side menu, in the
+   same groups (chores_patch.py). The bar hides while typing, so the keyboard has the room. */
+const FHNav = (function(){
+  const KEY = 'family-hub-nav-last';
+  const ICON = {
+    today:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/>',
+    plans:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',
+    family:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5.5"/>',
+    more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+    chores:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    rewards:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+    pet:'<path d="M5 15c0-4 3-8 7-8s7 4 7 8c0 2.5-3 4-7 4s-7-1.5-7-4z"/><path d="M9 7c1-2 5-2 6 0"/>',
+    calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    ahead:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+    tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+    shopping:'<path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+    mealplan:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',
+    recipes:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+    routines:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    occasions:'<path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM4 15c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0M12 11V7"/>',
+    paperwork:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    hood:'<circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M9.2 10.8l5.6-3.4M9.2 13.2l5.6 3.4"/>',
+    kitchen:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M9 21h6"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.1"/>',
+    lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    chev:'<path d="M9 6l6 6-6 6"/>'
+  };
+  // short names for tabs and the More page (the side menu keeps its own)
+  // (pairs, not an object literal: build.py patches PAGE_TITLES by its text, which must stay unique)
+  const NAME = {};
+  [['today', 'Today'], ['calendar', 'Calendar'], ['ahead', 'Coming up'], ['tasks', 'Tasks'], ['shopping', 'Shopping'], ['mealplan', 'Meal plan'],
+    ['recipes', 'Recipes'], ['chores', 'Chores'], ['routines', 'Routines'], ['rewards', 'Rewards'], ['pet', 'Your pet'], ['occasions', 'Occasions'],
+    ['paperwork', 'Paperwork'], ['hood', 'Sharing'], ['kitchen', 'Kitchen display'], ['settings', 'Settings'], ['help', 'Help & feedback'], ['more', 'More']]
+    .forEach(function(p){ NAME[p[0]] = p[1]; });
+  const PARENT = [
+    { id:'today', label:'Today', pages:['today'] },
+    { id:'plans', label:'Plans', pages:['calendar', 'ahead', 'tasks'] },
+    { id:'food', label:'Food', pages:['shopping', 'mealplan', 'recipes'], home:'shopping' },
+    { id:'family', label:'Family', pages:['chores', 'routines', 'rewards', 'pet'] },
+    { id:'more', label:'More', pages:['more'] }
+  ];
+  const KID = [
+    { id:'today', label:'Today', pages:['today'] },
+    { id:'chores', label:'Chores', pages:['chores'], icon:'chores' },
+    { id:'rewards', label:'Rewards', pages:['rewards'], icon:'rewards' },
+    { id:'pet', label:'Your pet', pages:['pet'], icon:'pet' },
+    { id:'more', label:'More', pages:['more'] }
+  ];
+  // the More page lists whatever isn't in the bar, in these sections
+  const MORE = [['Plans', ['calendar', 'ahead', 'tasks']], ['Food', ['shopping', 'mealplan', 'recipes']], ['Family', ['chores', 'routines', 'rewards', 'pet']],
+    ['Home', ['occasions', 'paperwork']], ['Together', ['hood']], ['This device', ['lock', 'kitchen', 'settings', 'help']]];
+  // pages reached from inside another: they belong to that one's group and tab
+  const ALIAS = { tomorrow:'today', essentials:'shopping', tasklists:'chores' };
+
+  function svg(p, n){ return '<svg aria-hidden="true" width="' + (n || 22) + '" height="' + (n || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
+  function groups(){ return typeof fhChildDevice === 'function' && fhChildDevice() ? KID : PARENT; }
+  function shows(el){ return !!el && el.style.display !== 'none' && !el.classList.contains('kid-hidden') && !el.classList.contains('lock-hidden'); }
+  function visible(pg){
+    if(pg === 'today' || pg === 'more') return true;
+    if(pg === 'help') return visible('settings');   // it opens Settings
+    if(pg === 'kitchen') return shows(document.getElementById('navKitchen'));
+    if(pg === 'lock') return !!document.getElementById('navLock');   // the parent lock's button, once a PIN is set (ob_lock.js)
+    if(!document.getElementById('page-' + pg)) return false;
+    return shows(document.querySelector('#sidebar .nav-item[data-page="' + pg + '"]'));
+  }
+  function pagesOf(g){ return g.pages.filter(visible); }
+  function groupOf(pg){
+    const p = ALIAS[pg] || pg, gs = groups();
+    return gs.find(g=>g.pages.indexOf(p) >= 0) || gs[gs.length - 1];
+  }
+  function last(){ try{ return JSON.parse(fhRawGet(KEY) || '{}') || {}; }catch(e){ return {}; } }
+  function remember(g, pg){ if(g.id === 'more' || g.home) return; const v = last(); if(v[g.id] === pg) return; v[g.id] = pg; fhRawSet(KEY, JSON.stringify(v)); }
+
+  function go(id){
+    const g = groups().find(x=>x.id === id); if(!g) return;
+    const here = groupOf(currentPage), list = pagesOf(g);
+    if(!list.length) return;
+    // the group you're in: back to the top, and Food back to Shopping, More back to its list
+    if(here === g){
+      const back = g.id === 'more' ? 'more' : (g.home && list.indexOf(g.home) >= 0 ? g.home : null);
+      if(back && currentPage !== back) showPage(back);
+      window.scrollTo(0, 0); return;
+    }
+    const want = g.home && list.indexOf(g.home) >= 0 ? g.home : (list.indexOf(last()[g.id]) >= 0 ? last()[g.id] : list[0]);
+    showPage(want);
+    window.scrollTo(0, 0);
+  }
+  function open(pg){
+    if(pg === 'kitchen' || pg === 'lock'){ const b = document.getElementById(pg === 'kitchen' ? 'navKitchen' : 'navLock'); if(b) b.click(); return; }
+    if(pg === 'help'){ showPage('settings'); setTimeout(()=>{ try{ fhSettingsOpen('stFeedbackCard'); }catch(e){} }, 60); return; }
+    showPage(pg); window.scrollTo(0, 0);
+  }
+
+  let bar = null, head = null, more = null;
+  function build(){
+    if(bar) return;
+    bar = document.createElement('nav'); bar.id = 'fhNavBar'; bar.setAttribute('aria-label', 'Main');
+    document.body.appendChild(bar);
+    head = document.createElement('div'); head.id = 'fhNavHead';
+    const main = document.querySelector('.main-content'); if(main) main.insertBefore(head, main.firstChild);
+    more = document.createElement('section'); more.className = 'page'; more.id = 'page-more';
+    more.innerHTML = '<div class="app"><div id="moreContent"></div></div>';
+    if(main) main.appendChild(more);
+    try{ PAGE_TITLES.more = 'More'; }catch(e){}
+    document.body.classList.add('fh-navbar');
+    bar.addEventListener('click', e=>{ const b = e.target.closest('[data-fhnav]'); if(b){ e.preventDefault(); go(b.dataset.fhnav); } });
+    head.addEventListener('click', e=>{ const b = e.target.closest('[data-fhtab]'); if(b){ showPage(b.dataset.fhtab); window.scrollTo(0, 0); } });
+    more.addEventListener('click', e=>{ const b = e.target.closest('[data-fhmore]'); if(b) open(b.dataset.fhmore); });
+    // the keyboard needs the room
+    document.addEventListener('focusin', e=>{ const t = e.target; if(t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|color|file)$/i.test(t.type))) document.body.classList.add('fhnav-typing'); });
+    document.addEventListener('focusout', ()=>{ setTimeout(()=>{ const a = document.activeElement; if(!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) document.body.classList.remove('fhnav-typing'); }, 80); });
+    // the side menu decides what's there (feature switches, a child's device, the lock): follow it
+    const sb = document.getElementById('sidebar');
+    if(sb && typeof MutationObserver !== 'undefined'){
+      let t = 0; new MutationObserver(()=>{ clearTimeout(t); t = setTimeout(update, 30); }).observe(sb, { subtree:true, childList:true, attributes:true, attributeFilter:['style', 'class'] });
+    }
+  }
+  function update(){
+    if(!bar) return;
+    const gs = groups(), here = groupOf(currentPage);
+    bar.innerHTML = gs.filter(g=>g.id === 'more' || pagesOf(g).length).map(g=>{
+      const on = g === here;
+      return '<a href="#" data-fhnav="' + g.id + '" class="fhnav-b' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '><span class="fhnav-i">' + svg(ICON[g.icon || g.id]) + '</span><span>' + g.label + '</span></a>';
+    }).join('');
+    // the group's pages as tabs; a group of one shows its name (Today and More have their own)
+    const tabs = here.id === 'more' ? [] : pagesOf(here), cur = ALIAS[currentPage] || currentPage;
+    if(here.id === 'today' || here.id === 'more'){ head.innerHTML = ''; head.hidden = true; }
+    else {
+      head.hidden = false;
+      head.innerHTML = '<p class="fhnav-t">' + (tabs.length > 1 ? here.label : (NAME[cur] || here.label)) + '</p>'
+        + (tabs.length > 1 ? '<div class="fhnav-tabs" role="tablist">' + tabs.map(p=>'<button type="button" role="tab" data-fhtab="' + p + '" class="fhnav-tab' + (p === cur ? ' on' : '') + '" aria-selected="' + (p === cur) + '">' + NAME[p] + '</button>').join('') + '</div>' : '');
+    }
+    if(currentPage === 'more') renderMore();
+  }
+  function lockName(){ const b = document.getElementById('navLock'), l = b && b.querySelector('.nav-label'); return l ? l.textContent : 'Lock for kids'; }
+  function renderMore(){
+    const box = document.getElementById('moreContent'); if(!box) return;
+    const inBar = {}; groups().filter(g=>g.id !== 'more').forEach(g=>g.pages.forEach(p=>{ inBar[p] = 1; }));
+    const secs = MORE.map(s=>[s[0], s[1].filter(p=>!inBar[p] && visible(p))]).filter(s=>s[1].length);
+    box.innerHTML = '<h1 class="fhnav-mt">More</h1>' + secs.map(s=>'<div class="fhnav-sec"><h2>' + s[0] + '</h2><div class="fhnav-card">'
+      + s[1].map(p=>'<button type="button" class="fhnav-row" data-fhmore="' + p + '"><span class="fhnav-ri">' + svg(ICON[p], 20) + '</span><span class="fhnav-rl">' + (p === 'lock' ? lockName() : NAME[p]) + '</span><span class="fhnav-rc">' + svg(ICON.chev, 18) + '</span></button>').join('')
+      + '</div></div>').join('');
+  }
+
+  build();
+  try{ const show = showPage; showPage = function(pg){ const r = show.apply(this, arguments); try{ remember(groupOf(currentPage), ALIAS[currentPage] || currentPage); update(); }catch(e){} return r; }; }catch(e){}
+  setTimeout(update, 0);
+  return { go, update, groupOf:function(pg){ return groupOf(pg).id; }, visible, _test:{ KEY } };
 })();
 
 /* ==================== Startup (setup-aware) ==================== */
