@@ -2595,7 +2595,7 @@ body.kid-locked .fhly-btn{ display:none !important; }
 .fhly-bar > span{ display:block; height:100%; background:var(--accent,#6C4F8A); }
 .fhly-card{ background:var(--white,#fff); border:1px solid var(--panel-line,#ddd); border-radius:18px; margin:0 0 14px; overflow:hidden; }
 .fhly-head{ font:inherit; color:inherit; width:100%; display:flex; align-items:center; gap:12px; padding:12px 14px; min-height:58px; background:none; border:0; text-align:left; cursor:pointer; }
-.fhly-head:disabled{ cursor:default; opacity:1; }
+.fhly-head:disabled, .fhly-head[aria-disabled="true"]{ cursor:default; opacity:1; }
 .fhly-head-ico{ font-size:22px; flex:0 0 auto; }
 .fhly-head-txt{ display:flex; flex-direction:column; flex:1 1 auto; min-width:0; }
 .fhly-head-txt b{ font-size:1.02rem; }
@@ -2615,37 +2615,65 @@ body.kid-locked .fhly-btn{ display:none !important; }
 .fhly-sheetbody .fhd-sec{ margin:0; border:0; padding:0; background:transparent; }
 .fhly-sheetbody .fhd-head .fhd-title{ display:none; }
 .fhday-head .fhly-btn{ min-height:34px; padding:4px 12px; margin-left:4px; }
-/* edit mode */
+/* arranging (press and hold a block, ob_layout.js) */
+.fhly-hold [data-block]{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
 .fhly-editing{ background:var(--accent-tint,#F1ECF6); border-radius:18px; padding:10px; }
-.fhly-ebar{ display:flex; align-items:center; gap:10px; background:var(--accent,#6C4F8A); color:#fff; border-radius:14px; padding:10px 12px; margin-bottom:12px; position:sticky; top:8px; z-index:5; }
-.fhly-ebar-t{ display:flex; flex-direction:column; flex:1; }
-.fhly-ebar-t small{ opacity:.85; font-weight:600; }
-.fhly-done{ font:inherit; font-weight:700; font-size:1rem; padding:8px 20px; min-height:42px; border-radius:21px; border:0; background:#fff; color:var(--accent-dark,#543A70); cursor:pointer; }
+.fhly-ebar{ display:flex; align-items:center; gap:10px; background:var(--accent,#6C4F8A); color:#fff; border-radius:14px; padding:8px; margin-bottom:8px; position:sticky; top:8px; z-index:5; }
+@media (max-width:400px){ .fhly-ebar{ gap:6px; } .fhly-ebar-w, .fhly-eitem.tile .fhly-eico{ display:none; } }
+.fhly-ebar-t{ flex:1; min-width:0; text-align:center; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fhly-ebtn, .fhly-done{ font:inherit; font-weight:700; font-size:.92rem; min-height:40px; padding:6px 13px; flex:0 0 auto; border-radius:20px; cursor:pointer; }
+.fhly-ebtn{ border:1.5px solid rgba(255,255,255,.6); background:transparent; color:#fff; }
+.fhly-ebtn-gap{ width:64px; }
+.fhly-done{ border:0; background:#fff; color:var(--accent-dark,#543A70); }
+.fhly-hint{ text-align:center; color:var(--muted,#777); font-size:.85rem; font-weight:700; margin:2px 0 10px; }
 .fhly-lab{ display:block; font-size:0.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted,#777); margin:0 0 6px; }
-.fhly-presetrow{ margin:0 0 12px; }
 .fhly-elist{ display:flex; flex-wrap:wrap; gap:10px; }
-.fhly-eitem{ flex:1 1 100%; background:var(--white,#fff); border:2px dashed #9B85B5; border-radius:16px; padding:8px 10px; display:flex; flex-direction:column; gap:8px; box-sizing:border-box; min-width:0; touch-action:pan-y; }
-.fhly-eitem.tile{ flex:0 0 calc(50% - 5px); }
-.fhly-eitem.dragging{ border-style:solid; border-color:var(--accent,#6C4F8A); box-shadow:0 8px 22px rgba(60,40,90,.2); }
-.fhly-erow{ display:flex; align-items:center; gap:6px; min-width:0; }
-.fhly-erow2{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.fhly-ename{ flex:1 1 auto; font-weight:700; min-width:0; overflow-wrap:anywhere; line-height:1.2; }
-.fhly-eitem .fhly-grip{ touch-action:none; cursor:grab; font-size:20px; padding:6px 4px; color:var(--muted,#777); user-select:none; }
+.fhly-eitem{ flex:1 1 100%; display:flex; align-items:center; gap:8px; box-sizing:border-box; min-width:0; min-height:60px; padding:8px 12px 8px 4px; background:var(--white,#fff); border:2px solid #D9CFE6; border-radius:16px; cursor:pointer; touch-action:pan-y; transition:box-shadow .15s, transform .15s; }
+.fhly-eitem:focus-visible{ outline:3px solid var(--accent,#6C4F8A); outline-offset:2px; }
+.fhly-eitem.s-row{ min-height:52px; }
+.fhly-eitem.tile{ flex:0 0 calc(50% - 5px); min-height:88px; display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto 1fr; align-items:start; column-gap:4px; row-gap:8px; padding:8px 10px 10px 2px; }
+.fhly-eitem.tile .fhly-esize{ grid-column:2; justify-self:start; align-self:end; }
+.fhly-eitem.s-big{ min-height:110px; }
+.fhly-eitem.dragging{ border-color:var(--accent,#6C4F8A); box-shadow:0 10px 26px rgba(60,40,90,.25); transform:scale(1.02); position:relative; z-index:2; }
+.fhly-eitem.pulse{ animation:fhlyPulse 1.2s ease-out 1; }
+@keyframes fhlyPulse{ 0%{ box-shadow:0 0 0 0 rgba(108,79,138,.55); } 100%{ box-shadow:0 0 0 14px rgba(108,79,138,0); } }
+.fhly-ename{ flex:1 1 auto; font-weight:700; min-width:0; overflow-wrap:anywhere; line-height:1.25; }
+.fhly-eitem .fhly-grip{ touch-action:none; cursor:grab; font-size:22px; line-height:1; padding:10px 6px; color:var(--muted,#777); user-select:none; align-self:center; }
+.fhly-eitem.tile .fhly-grip{ align-self:start; padding:4px 6px; }
+.fhly-eitem.tile .fhly-ename{ padding-top:4px; font-size:.92rem; }
+.fhly-esize{ flex:0 0 auto; font-size:.75rem; font-weight:700; color:var(--accent-dark,#543A70); background:var(--panel,#EDEAF1); border-radius:999px; padding:3px 9px; }
 .fhly-mv{ font:inherit; width:36px; height:36px; flex:0 0 auto; border-radius:10px; border:1.5px solid var(--panel-line,#ddd); background:var(--white,#fff); color:inherit; cursor:pointer; }
 .fhly-mv:disabled{ opacity:.35; cursor:default; }
-.fhly-hide{ color:var(--muted,#777); }
 .fhly-seg{ display:flex; flex:1 1 150px; border:1.5px solid #D6CCE0; border-radius:10px; overflow:hidden; }
 .fhly-seg button{ font:inherit; flex:1; min-height:36px; border:0; background:transparent; color:inherit; font-size:0.85rem; font-weight:700; cursor:pointer; }
 .fhly-seg button.on{ background:var(--accent,#6C4F8A); color:#fff; }
-.fhly-fold{ display:flex; align-items:center; gap:6px; font-size:0.85rem; font-weight:700; }
-.fhly-fold input{ width:20px; height:20px; accent-color:var(--accent,#6C4F8A); }
-.fhly-eitem.tile .fhly-seg{ flex-basis:100%; }
-.fhly-tmv{ justify-content:space-between; flex-wrap:nowrap; gap:4px; }
-.fhly-eitem.tile .fhly-mv{ width:32px; height:34px; }
-.fhly-eitem.tile{ padding:8px; }
 .fhly-add{ border:2px dashed #B9A9CC; border-radius:16px; padding:10px; margin-top:12px; }
 .fhly-efoot{ display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:12px; text-align:center; }
 @media (min-width:820px){ .fhly-eitem.tile{ flex:0 0 calc(25% - 8px); } }
+/* the block and layouts sheets (over the kitchen display too) */
+.fhly-back{ z-index:4600; }
+.fhly-sbody{ display:flex; flex-direction:column; gap:14px; padding:4px 16px 18px; }
+.fhly-shapes{ display:grid; grid-template-columns:repeat(auto-fit, minmax(80px, 1fr)); gap:10px; }
+.fhly-shape{ font:inherit; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 8px; border-radius:14px; border:1.5px solid var(--panel-line,#DCD7E4); background:var(--white,#fff); color:var(--ink,#2B2530); cursor:pointer; }
+.fhly-shape.on{ border:2px solid var(--accent,#6C4F8A); background:var(--accent-tint,#F6F2FA); }
+.fhly-shape-pic{ display:block; height:34px; width:56px; border-radius:6px; background:var(--panel-line,#D9CFE6); }
+.fhly-shape.on .fhly-shape-pic{ background:var(--accent,#6C4F8A); }
+.fhly-shape-pic.s-tile{ width:30px; height:30px; }
+.fhly-shape-pic.s-card{ height:18px; margin:8px 0; }
+.fhly-shape-pic.s-big{ height:40px; }
+.fhly-shape-pic.s-h{ width:28px; }
+.fhly-srow{ display:flex; align-items:center; justify-content:space-between; gap:12px; font-weight:700; min-height:44px; }
+.fhly-sbtns{ display:flex; gap:8px; }
+.fhly-switch{ width:22px; height:22px; accent-color:var(--accent,#6C4F8A); }
+.fhly-off{ font:inherit; font-weight:700; min-height:44px; border-radius:12px; border:1.5px solid var(--panel-line,#DCD7E4); background:transparent; color:#B3261E; cursor:pointer; }
+.fhly-laygrid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin:0 0 4px; }
+.fhly-lay{ font:inherit; text-align:left; display:flex; flex-direction:column; gap:3px; padding:12px; border-radius:14px; border:1.5px solid var(--panel-line,#DCD7E4); background:var(--white,#fff); color:var(--ink,#2B2530); cursor:pointer; }
+.fhly-lay small{ color:var(--muted,#777); font-weight:600; line-height:1.3; }
+.fhly-lay.on{ border:2px solid var(--accent,#6C4F8A); background:var(--accent-tint,#F6F2FA); }
+/* the one-off tip above Today's blocks and under the kitchen display's */
+.fhly-tip{ display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:10px 10px 10px 14px; border-radius:14px; background:var(--panel,#EDEAF1); font-size:.9rem; font-weight:600; color:var(--ink,#2B2530); }
+.fhly-tip-t{ flex:1; }
+.fhly-tip-x{ font:inherit; font-weight:700; border:0; background:var(--white,#fff); color:var(--accent-dark,#543A70); border-radius:999px; padding:6px 12px; min-height:36px; cursor:pointer; }
 /* Routines and habits (ob_routines.js) */
 .fhrt-strip{ display:flex; flex-direction:column; }
 .fhrt-row{ font:inherit; color:inherit; display:flex; align-items:center; gap:10px; width:100%; padding:9px 2px; background:none; border:0; border-top:1px solid var(--panel-line,#eee); text-align:left; cursor:pointer; }
@@ -3971,6 +3999,9 @@ html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tul
     box-shadow:0 -2px 12px rgba(43,37,48,.05); }
   body.fhnav-typing #fhNavBar{ display:none; }
   body.fhnav-typing{ --fhnav-h:0px; }
+  /* anything scrolled into view (a focused box, a button) lands clear of the bar and the tabs */
+  html:has(body.fh-navbar){ scroll-padding-bottom:calc(70px + env(safe-area-inset-bottom, 0px)); }
+  html:has(body.fh-navbar):has(#fhNavHead .fhnav-tabs){ scroll-padding-top:56px; }
   .fhnav-b{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px; min-width:0; padding-top:2px;
     color:var(--muted,#7A7284); text-decoration:none; font-size:.72rem; font-weight:700; -webkit-tap-highlight-color:transparent; }
   .fhnav-b span:last-child{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -16028,8 +16059,7 @@ function fhDayPage(root, page, base){
     h('button', { type:'button', class:'fhday-arrow', 'aria-label':'Previous day', text:'‹', onClick:function(){ go(-1); } }),
     h('div', { class:'dash-heading fhday-title', text:(rel ? rel + ' — ' : '') + date.toLocaleDateString(undefined, window.innerWidth < 520 ? { weekday:'short', day:'numeric', month:'short' } : { weekday:'long', day:'numeric', month:'long' }) }),
     n !== 0 ? h('button', { type:'button', class:'fhday-today', text:'↩ Today', onClick:home }) : null,
-    h('button', { type:'button', class:'fhday-arrow', 'aria-label':'Next day', text:'›', onClick:function(){ go(1); } }),
-    FHLayout.editButton(function(){ fhDayPage(root, page, base); })));
+    h('button', { type:'button', class:'fhday-arrow', 'aria-label':'Next day', text:'›', onClick:function(){ go(1); } })));
   if(n === 0 && typeof FHPush !== 'undefined' && FHPush.stoppedCard){ const rs = FHPush.stoppedCard(date); if(rs) root.appendChild(rs); }   // reminders stopped on this phone: above everything
   if(n === 0 && typeof FHQuick !== 'undefined'){ const q = FHQuick.bar(); if(q) root.appendChild(q); }   // owner's account only
   const dash = fhDayDash(date, { layout:true, redraw:function(){ fhDayPage(root, page, base); } });
@@ -16328,9 +16358,9 @@ const FHPaper = (function(){
    - Tile: a square, two to a row on a phone (four on a wide screen), icon + one big fact; tap opens the block in a sheet.
    - Card: a header line that still says the one thing that matters; tap folds or opens it (remembered on this device).
    - Big: always open, larger text.
-   "Edit" on Today turns the page itself into the editor: ready-made layouts, Tile / Card / Big, folded, drag or ↑ ↓,
-   ✕ to hide, + Add a block. Kitchen display: half or full width blocks, edited the same way on the screen itself.
-   Both hidden behind the parent lock. */
+   Press and hold a block (see Arrange below) turns the page itself into the arranger: ready-made layouts, Tile / Card /
+   Big, folded, drag, up / down, take it off, ＋ add a block. Kitchen display: half or full width blocks, arranged the
+   same way on the screen itself. Both hidden behind the parent lock. */
 const FHLayout = (function(){
   const BLOCKS = {
     today: [
@@ -16421,7 +16451,8 @@ const FHLayout = (function(){
       h('span', { class:'fhly-head-txt' }, h('b', { text:(f.title || b.name) + (f.count ? ' · ' + f.count : '') }), sum ? h('small', { text:sum }) : null),
       big ? null : h('span', { class:'fhly-chev', 'aria-hidden':'true', text:'›' }));
     const el = h('section', { class:'fhly-card' + (big ? ' big' : '') + (b.folded && !big ? ' folded' : ''), 'data-block':b.id }, head, body);
-    if(big) head.disabled = true;
+    // Big is always open: its header does nothing, but stays pressable (a disabled button ignores press and hold)
+    if(big){ head.setAttribute('aria-disabled', 'true'); head.tabIndex = -1; }
     else head.addEventListener('click', () => {
       const fold = !el.classList.contains('folded'); el.classList.toggle('folded', fold); head.setAttribute('aria-expanded', fold ? 'false' : 'true');
       setOne('today', b.id, x => { x[3] = fold ? 1 : 0; });
@@ -16441,6 +16472,8 @@ const FHLayout = (function(){
   /* Today's blocks into `wrap`: faces = { blockId: face or null } */
   function placeToday(wrap, faces, redraw){
     if(editing.today && !locked()) return editView(wrap, faces, redraw);
+    hold(wrap, 'today', redraw);
+    if(redraw){ const t = tip('today'); if(t) wrap.appendChild(t); }
     let grid = null;
     get('today').forEach(b => {
       const f = faces[b.id]; if(!b.on || !f) return;
@@ -16456,78 +16489,185 @@ const FHLayout = (function(){
     });
   }
 
-  /* ---- Edit on the page (Today and the kitchen display alike) ---- */
+  /* ---- Arrange (Matthew 11 Dec 2026, canvas "FridgeDoor UI uplift ideas": no Edit button) ----
+     Press and hold any block on Today or the kitchen display (or right-click it on a computer) and the page itself
+     becomes the arranger: Layouts · Arrange Today · Done along the top, each block with its dots and size, drag by the
+     dots (or hold a block a moment, then drag), tap a block for its sheet (Tile / Card / Big or Half / Full, Start
+     folded, Up / Down, Take it off), ＋ chips to add one back. A one-off tip says so (per device TIP_KEY). */
   const SIZE_LABEL = { tile:'Tile', card:'Card', big:'Big', h:'Half', f:'Full' };
-  const EDIT_TEXT = {
-    today:{ title:'Editing Today', sub:'Just for this device', help:'Hold the dots and drag, or use the arrows. Tiles sit two to a row.' },
-    kitchen:{ title:'Editing the kitchen display', sub:'Just for this screen', help:'Hold the dots and drag, or use the arrows. Half-width blocks sit side by side; full-width ones go across the screen.' }
+  const ARR_TEXT = {
+    today:{ title:'Arrange Today', off:'Take it off Today', tip:'Press and hold a block to arrange Today.' },
+    kitchen:{ title:'Arrange this screen', off:'Take it off this screen', tip:'Press and hold a block to arrange this screen.' }
   };
-  function startEdit(redraw, kind){ editing[kind || 'today'] = true; redraw(); }
+  const TIP_KEY = 'family-hub-arrange-tip';
+  function tipSeen(kind){ try{ return !!(JSON.parse(fhRawGet(TIP_KEY) || '{}') || {})[kind]; }catch(e){ return false; } }
+  function tipDone(kind){ try{ const v = JSON.parse(fhRawGet(TIP_KEY) || '{}') || {}; if(v[kind]) return; v[kind] = 1; fhRawSet(TIP_KEY, JSON.stringify(v)); }catch(e){} }
+  function tip(kind){
+    if(locked() || tipSeen(kind)) return null;
+    const K = kind === 'kitchen' ? 'K' : '';
+    const el = h('div', { class:'fhly-tip', id:'fhlyTip' + K, role:'note' }, h('span', { class:'fhly-tip-t', text:'💡 ' + ARR_TEXT[kind].tip }),
+      h('button', { type:'button', class:'fhly-tip-x', id:'fhlyTipX' + K, text:'Got it', onClick:() => { tipDone(kind); el.remove(); } }));
+    return el;
+  }
+
+  /* press and hold: a still finger for HOLD_MS on any block. Moving, scrolling or lifting first cancels it; the click
+     that ends the press is swallowed, so a held tile doesn't open as well. */
+  const HOLD_MS = 500;
+  let holdT = 0, swallow = false;
+  const holdStop = () => { clearTimeout(holdT); holdT = 0; };
+  window.addEventListener('scroll', holdStop, { passive:true, capture:true });
+  // a phone may end a long press with pointercancel and no click at all: either way the next tap is a fresh one
+  const lift = () => { holdStop(); if(swallow) setTimeout(() => { swallow = false; }, 80); };
+  window.addEventListener('pointerup', lift, true);
+  window.addEventListener('pointercancel', lift, true);
+  window.addEventListener('pointerdown', () => { swallow = false; }, true);
+  window.addEventListener('click', e => { if(swallow){ swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  window.addEventListener('contextmenu', e => { if(swallow) e.preventDefault(); }, true);
+  function hold(wrap, kind, redraw){
+    if(!redraw || locked()) return;
+    wrap.__fhlyHold = { kind:kind, redraw:redraw };
+    wrap.classList.add('fhly-hold');
+    if(wrap.__fhlyHeld) return;   // the kitchen display keeps one scroller: listen once
+    wrap.__fhlyHeld = true;
+    let sx = 0, sy = 0;
+    const blockAt = t => { const b = t && t.closest && t.closest('[data-block]'); return b && wrap.contains(b) && !t.closest('input, textarea, select, [contenteditable="true"]') ? b : null; };
+    wrap.addEventListener('pointerdown', e => {
+      holdStop();
+      const hd = wrap.__fhlyHold; if(e.button > 0 || !hd || editing[hd.kind]) return;
+      const b = blockAt(e.target); if(!b) return;
+      sx = e.clientX; sy = e.clientY;
+      holdT = setTimeout(() => { holdT = 0; swallow = true; arrange(hd.kind, hd.redraw, b.getAttribute('data-block')); }, HOLD_MS);
+    });
+    wrap.addEventListener('pointermove', e => { if(holdT && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) holdStop(); });
+    wrap.addEventListener('contextmenu', e => {
+      const hd = wrap.__fhlyHold, b = blockAt(e.target); if(!hd || !b) return;
+      e.preventDefault(); holdStop();
+      if(!editing[hd.kind]) arrange(hd.kind, hd.redraw, b.getAttribute('data-block'));
+    });
+  }
+  function arrange(kind, redraw, id){
+    if(locked() || editing[kind]) return;
+    try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+    editing[kind] = true; tipDone(kind); redraw();
+    // the block that was held, in view
+    requestAnimationFrame(() => {
+      const it = document.querySelector((kind === 'kitchen' ? '#fhKitchen ' : '.page.active ') + '.fhly-eitem[data-id="' + id + '"]');
+      if(it){ try{ it.scrollIntoView({ block:'center' }); }catch(e){} it.classList.add('pulse'); }
+    });
+  }
+  function startEdit(redraw, kind){ arrange(kind || 'today', redraw, ''); }
+  // leaving Today ends arranging it
+  try{ const sp = showPage; showPage = function(pg){ if(pg !== 'today' && pg !== 'tomorrow') editing.today = false; return sp.apply(this, arguments); }; }catch(e){}
+
+  function sizeLabel(kind, b, x, wide){
+    if(b.kind === 'row') return 'Strip';
+    if(kind === 'kitchen') return wide ? SIZE_LABEL[x[2]] : '';
+    return SIZE_LABEL[x[2]] + (x[2] === 'card' && x[3] ? ', folded' : '');
+  }
+  function sizesFor(kind, b, wide){
+    if(b.kind === 'row') return [];
+    if(kind === 'kitchen') return wide ? SIZES.kitchen : [];
+    return SIZES.today.filter(s => !(s === 'tile' && b.kind === 'notile'));
+  }
+  // a sheet over the page (and over the kitchen display), redrawn in place
+  function sheet(id, title, fill){
+    let m = document.getElementById(id);
+    const close = () => { const x = document.getElementById(id); if(x) x.remove(); };
+    const body = h('div', { class:'fhly-sbody' });
+    const inner = h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':title },
+      h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:title }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })), body);
+    fill(body, close);
+    if(m) m.replaceChildren(inner);
+    else { m = h('div', { id:id, class:'fhm-back fhly-back', onClick:e => { if(e.target === m) close(); } }, inner); document.body.appendChild(m); }
+    return close;
+  }
+  /* one block's sheet: its size, folded, up / down, take it off */
+  function blockSheet(kind, id, redraw){
+    const K = kind === 'kitchen' ? 'K' : '', b = info(kind, id), wide = window.innerWidth >= WIDE[kind];
+    const change = fn => { const v = load(kind), x = v.list.find(i => i[0] === id); if(!x) return; fn(v, x); v.preset = ''; save(kind, v); redraw(); draw(); };
+    const draw = () => sheet('fhlyBlock', b.icon + ' ' + b.name, (body, close) => {
+      const v = load(kind), x = v.list.find(i => i[0] === id); if(!x || !x[1]){ close(); return; }
+      const shown = v.list.filter(i => i[1]), at = shown.indexOf(x);
+      const sizes = sizesFor(kind, b, wide);
+      if(sizes.length) body.appendChild(h('div', { class:'fhly-shapes', id:'fhlySizes', role:'group', 'aria-label':'Size' }, sizes.map(s => h('button', { type:'button', class:'fhly-shape' + (x[2] === s ? ' on' : ''), 'data-size':s, 'aria-pressed':x[2] === s ? 'true' : 'false',
+        onClick:() => change((vv, xx) => { xx[2] = s; }) }, h('span', { class:'fhly-shape-pic s-' + s, 'aria-hidden':'true' }), h('span', { text:SIZE_LABEL[s] })))));
+      if(kind === 'today' && x[2] === 'card' && b.kind !== 'row') body.appendChild(h('label', { class:'fhly-srow' }, h('span', { text:'Start folded' }),
+        h('input', { type:'checkbox', class:'fhly-switch', id:'fhlyFold', checked:!!x[3], onChange:e => change((vv, xx) => { xx[3] = e.target.checked ? 1 : 0; }) })));
+      const mv = d => change((vv, xx) => { const sh = vv.list.filter(i => i[1]), i = sh.indexOf(xx), tgt = sh[i + d]; if(!tgt) return; const a = vv.list.indexOf(xx), j = vv.list.indexOf(tgt); vv.list[a] = tgt; vv.list[j] = xx; });
+      body.appendChild(h('div', { class:'fhly-srow' }, h('span', { text:'Move' }), h('span', { class:'fhly-sbtns' },
+        h('button', { type:'button', class:'btn small secondary', id:'fhlyUp', text:'↑ Up', disabled:at <= 0, onClick:() => mv(-1) }),
+        h('button', { type:'button', class:'btn small secondary', id:'fhlyDown', text:'↓ Down', disabled:at >= shown.length - 1, onClick:() => mv(1) }))));
+      body.appendChild(h('button', { type:'button', class:'fhly-off', id:'fhlyHide', text:ARR_TEXT[kind].off, onClick:() => { change((vv, xx) => { xx[1] = 0; }); close(); } }));
+    });
+    draw();
+  }
+  /* ready-made layouts, and back to the standard one */
+  function layoutsSheet(kind, redraw){
+    const K = kind === 'kitchen' ? 'K' : '';
+    sheet('fhlyLaySheet', 'Start from a layout', (body, close) => {
+      const v = load(kind);
+      body.appendChild(h('div', { class:'fhly-presets fhly-laygrid' }, PRESETS[kind].map(p => h('button', { type:'button', class:'fhly-lay' + (v.preset === p[0] ? ' on' : ''), 'data-preset':p[0], 'aria-pressed':v.preset === p[0] ? 'true' : 'false',
+        onClick:() => { save(kind, fromPreset(kind, p[0])); redraw(); close(); } }, h('b', { text:p[1] }), h('small', { text:p[2] })))));
+      body.appendChild(h('button', { type:'button', class:'fhly-off', id:'fhlyReset' + K, text:kind === 'kitchen' ? 'Reset this screen' : 'Reset Today', onClick:() => { reset(kind); redraw(); close(); } }));
+    });
+  }
   function editView(wrap, faces, redraw, kind){
     kind = kind || 'today';
-    const K = kind === 'kitchen' ? 'K' : '', T = EDIT_TEXT[kind], wide = window.innerWidth >= WIDE[kind];
+    const K = kind === 'kitchen' ? 'K' : '', T = ARR_TEXT[kind], wide = window.innerWidth >= WIDE[kind];
     let v = load(kind);
-    const commit = (keep) => { if(!keep) v.preset = ''; save(kind, v); redraw(); };
+    const commit = () => { v.preset = ''; save(kind, v); redraw(); };
+    const done = () => { editing[kind] = false; ['fhlyBlock', 'fhlyLaySheet'].forEach(i => { const m = document.getElementById(i); if(m) m.remove(); }); redraw(); };
+    const plus = fhPlanHas('layout');
     wrap.classList.add('fhly-editing');
     wrap.appendChild(h('div', { class:'fhly-ebar' },
-      h('div', { class:'fhly-ebar-t' }, h('b', { text:T.title }), h('small', { text:T.sub })),
-      h('button', { type:'button', class:'fhly-done', id:'fhlyDone' + K, text:'Done', onClick:() => { editing[kind] = false; redraw(); } })));
-    wrap.appendChild(h('div', { class:'fhly-presetrow' }, h('span', { class:'fhly-lab', text:'Start from' }),
-      h('div', { class:'ob-chips fhly-presets' }, PRESETS[kind].map(p => h('button', { type:'button', class:'ob-chip' + (v.preset === p[0] ? ' on' : ''), 'aria-pressed':v.preset === p[0] ? 'true' : 'false', 'data-preset':p[0], title:p[2], text:p[1],
-        onClick:() => { v = fromPreset(kind, p[0]); commit(true); } })))));
-    if(!fhPlanHas('layout')){
+      plus ? h('button', { type:'button', class:'fhly-ebtn', id:'fhlyLayouts' + K, text:'Layouts', onClick:() => layoutsSheet(kind, redraw) }) : h('span', { class:'fhly-ebtn-gap' }),
+      h('b', { class:'fhly-ebar-t' }, 'Arrange', h('span', { class:'fhly-ebar-w', text:T.title.replace('Arrange', '') })),
+      h('button', { type:'button', class:'fhly-done', id:'fhlyDone' + K, text:'Done', onClick:done })));
+    if(!plus){
       // Free: the ready-made layouts (a layout arranged before still shows as it was); arranging your own comes with Plus
+      wrap.appendChild(h('div', { class:'fhly-presets fhly-laygrid' }, PRESETS[kind].map(p => h('button', { type:'button', class:'fhly-lay' + (v.preset === p[0] ? ' on' : ''), 'data-preset':p[0], 'aria-pressed':v.preset === p[0] ? 'true' : 'false',
+        onClick:() => { v = fromPreset(kind, p[0]); save(kind, v); redraw(); } }, h('b', { text:p[1] }), h('small', { text:p[2] })))));
       wrap.appendChild(h('div', { class:'fhly-efoot' },
         h('p', { class:'fho-sub', text:'Arranging your own, with sizes, folded cards and blocks of your choice, comes with Plus.' }),
         h('button', { type:'button', class:'btn secondary', id:'fhlyPlus' + K, text:'⭐ Arrange your own', onClick:() => FHPlan.need('layout') }),
-        h('button', { type:'button', class:'btn secondary', id:'fhlyReset' + K, text:'Back to the standard layout', onClick:() => { reset(kind); v = load(kind); redraw(); } })));
+        h('button', { type:'button', class:'btn secondary', id:'fhlyReset' + K, text:'Back to the standard layout', onClick:() => { reset(kind); redraw(); } })));
       return;
     }
+    wrap.appendChild(h('p', { class:'fhly-hint', text:'Drag to move · tap to change' }));
     const box = h('div', { class:'fhly-elist' });
-    const shown = v.list.filter(x => x[1]);
-    shown.forEach((x, i) => {
-      const b = info(kind, x[0]);
-      const sizes = b.kind === 'row' ? [] : kind === 'kitchen' ? (wide ? SIZES.kitchen : []) : SIZES.today.filter(s => !(s === 'tile' && b.kind === 'notile'));
-      const asTile = kind === 'today' && x[2] === 'tile';
-      const seg = sizes.length ? h('div', { class:'fhly-seg', role:'group', 'aria-label':b.name + ' size' }, sizes.map(s => h('button', { type:'button', class:x[2] === s ? 'on' : '', 'aria-pressed':x[2] === s ? 'true' : 'false', text:SIZE_LABEL[s], onClick:() => { x[2] = s; commit(); } }))) : null;
-      const fold = kind === 'today' && x[2] === 'card' && b.kind !== 'row' ? h('label', { class:'fhly-fold' }, h('input', { type:'checkbox', checked:!!x[3], onChange:e => { x[3] = e.target.checked ? 1 : 0; commit(); } }), h('span', { text:'Folded' })) : null;
-      const mv = (d) => { const a = v.list.indexOf(x), tgt = shown[i + d]; if(!tgt) return; const j = v.list.indexOf(tgt); v.list[a] = tgt; v.list[j] = x; commit(); };
-      const hide = h('button', { type:'button', class:'fhly-mv fhly-hide', 'aria-label':'Hide ' + b.name, text:'✕', onClick:() => { x[1] = 0; commit(); } });
-      box.appendChild(h('div', { class:'fhly-eitem' + (asTile ? ' tile' : ''), 'data-id':x[0] },
-        h('div', { class:'fhly-erow' },
-          h('span', { class:'fhly-grip', 'aria-hidden':'true', text:'⠿' }),
-          h('span', { class:'fhly-ename' }, h('span', { 'aria-hidden':'true', text:b.icon + ' ' }), b.name, kind === 'kitchen' ? h('small', { class:'fhly-esub', text:b.sub }) : null),
-          asTile ? null : h('button', { type:'button', class:'fhly-mv', 'aria-label':'Move ' + b.name + ' up', text:'↑', disabled:i === 0, onClick:() => mv(-1) }),
-          asTile ? null : h('button', { type:'button', class:'fhly-mv', 'aria-label':'Move ' + b.name + ' down', text:'↓', disabled:i === shown.length - 1, onClick:() => mv(1) }),
-          asTile ? null : hide),
-        seg || fold ? h('div', { class:'fhly-erow2' }, seg, fold) : null,
-        asTile ? h('div', { class:'fhly-erow2 fhly-tmv' },
-          h('button', { type:'button', class:'fhly-mv', 'aria-label':'Move ' + b.name + ' earlier', text:'←', disabled:i === 0, onClick:() => mv(-1) }),
-          h('button', { type:'button', class:'fhly-mv', 'aria-label':'Move ' + b.name + ' later', text:'→', disabled:i === shown.length - 1, onClick:() => mv(1) }),
-          hide) : null));
+    v.list.filter(x => x[1]).forEach(x => {
+      const b = info(kind, x[0]), lab = sizeLabel(kind, b, x, wide);
+      const asTile = kind === 'today' && x[2] === 'tile' && b.kind !== 'notile';
+      const it = h('div', { class:'fhly-eitem s-' + (b.kind === 'row' ? 'row' : x[2]) + (asTile ? ' tile' : ''), 'data-id':x[0], role:'button', tabindex:'0', 'aria-label':b.name + (lab ? ', ' + lab : '') + '. Tap to change',
+          onClick:e => { if(e.target.closest('.fhly-grip') || Date.now() - lastDrag < 300) return; blockSheet(kind, x[0], redraw); },
+          onKeydown:e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); blockSheet(kind, x[0], redraw); } } },
+        h('span', { class:'fhly-grip', 'aria-hidden':'true', text:'⠿' }),
+        h('span', { class:'fhly-ename' }, h('span', { class:'fhly-eico', 'aria-hidden':'true', text:b.icon + ' ' }), b.name, kind === 'kitchen' ? h('small', { class:'fhly-esub', text:b.sub }) : null),
+        lab ? h('span', { class:'fhly-esize', text:lab }) : null);
+      box.appendChild(it);
     });
     wrap.appendChild(box);
     const hidden = v.list.filter(x => !x[1]);
-    if(hidden.length) wrap.appendChild(h('div', { class:'fhly-add' }, h('span', { class:'fhly-lab', text:'＋ Add a block' }),
+    if(hidden.length) wrap.appendChild(h('div', { class:'fhly-add' }, h('span', { class:'fhly-lab', text:'Add a block' }),
       h('div', { class:'ob-chips' }, hidden.map(x => { const b = info(kind, x[0]);
-        return h('button', { type:'button', class:'ob-chip', 'data-add':x[0], text:b.icon + ' ' + b.name, title:b.sub, onClick:() => { x[1] = 1; if(b.kind === 'notile' && x[2] === 'tile') x[2] = 'card'; commit(); } }); }))));
-    wrap.appendChild(h('div', { class:'fhly-efoot' },
-      h('p', { class:'fho-sub', text:T.help }),
-      h('button', { type:'button', class:'btn secondary', id:'fhlyReset' + K, text:'Back to the standard layout', onClick:() => { reset(kind); v = load(kind); redraw(); } })));
+        return h('button', { type:'button', class:'ob-chip', 'data-add':x[0], title:b.sub, text:'＋ ' + b.icon + ' ' + b.name, onClick:() => { x[1] = 1; if(b.kind === 'notile' && x[2] === 'tile') x[2] = 'card'; commit(); } }); }))));
     dragSort(box, order => { const rest = v.list.filter(x => !x[1]); const on = order.map(id => v.list.find(x => x[0] === id)); v.list = on.concat(rest); commit(); }, kind === 'kitchen' ? wrap : null);
   }
-  /* drag items (tiles and cards together) by their dots; scrolls near the screen's edges (the page, or the kitchen
-     display's own scroller). The edge-scrolling stops the moment the finger lifts anywhere, the drag is cancelled, or
-     the list is re-drawn under it (a sync arriving mid-drag): a drag that never heard "lifted" used to keep scrolling
-     to the bottom for good. */
-  let stopDrag = null;
+  /* drag a block by its dots straight away, or hold it a moment (HOLD_DRAG) and drag; scrolls near the screen's edges
+     (the page, or the kitchen display's own scroller). The edge-scrolling stops the moment the finger lifts anywhere,
+     the drag is cancelled, or the list is re-drawn under it (a sync arriving mid-drag): a drag that never heard
+     "lifted" used to keep scrolling to the bottom for good. */
+  const HOLD_DRAG = 300;
+  let stopDrag = null, lastDrag = 0;
   function dragSort(box, done, scroller){
     if(stopDrag) stopDrag(false);
-    let drag = null, raf = 0, lastY = 0, moved = false;
+    let drag = null, raf = 0, lastY = 0, moved = false, pend = null;
+    const unpend = () => { if(pend){ clearTimeout(pend.t); pend = null; } };
     const end = (save) => {
+      unpend();
       if(!drag) return;
       cancelAnimationFrame(raf); raf = 0;
-      const it = drag; drag = null; stopDrag = null;
+      const it = drag; drag = null; stopDrag = null; lastDrag = Date.now();
       it.classList.remove('dragging');
       window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', cancel, true); window.removeEventListener('blur', cancel);
       document.removeEventListener('visibilitychange', cancel);
@@ -16543,17 +16683,30 @@ const FHLayout = (function(){
       if(dy) (scroller || window).scrollBy(0, dy);
       raf = requestAnimationFrame(scroll);
     };
-    box.addEventListener('pointerdown', e => {
-      const g = e.target.closest('.fhly-grip'); if(!g) return;
-      const it = g.closest('.fhly-eitem'); e.preventDefault();
+    const begin = (it, y, pid, cap) => {
       if(drag) end(false);
-      drag = it; moved = false; it.classList.add('dragging'); lastY = e.clientY;
+      drag = it; moved = false; lastDrag = Date.now(); it.classList.add('dragging'); lastY = y;
       stopDrag = end;
+      try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
       window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', cancel, true); window.addEventListener('blur', cancel);
       document.addEventListener('visibilitychange', cancel);
-      try{ g.setPointerCapture(e.pointerId); }catch(err){}
+      try{ cap.setPointerCapture(pid); }catch(err){}
+    };
+    box.addEventListener('pointerdown', e => {
+      const it = e.target.closest('.fhly-eitem'); if(!it || !box.contains(it) || e.button > 0) return;
+      const g = e.target.closest('.fhly-grip');
+      if(g){ e.preventDefault(); begin(it, e.clientY, e.pointerId, g); return; }
+      unpend();
+      const p = { it:it, x:e.clientX, y:e.clientY, id:e.pointerId };
+      p.t = setTimeout(() => { if(pend === p){ pend = null; begin(it, p.y, p.id, it); } }, HOLD_DRAG);
+      pend = p;
     });
+    box.addEventListener('pointerup', unpend); box.addEventListener('pointercancel', unpend);
+    // once a block is being dragged, the finger moves it rather than the page
+    box.addEventListener('touchmove', e => { if(drag && e.cancelable) e.preventDefault(); }, { passive:false });
+    box.addEventListener('contextmenu', e => { if(drag || pend) e.preventDefault(); });
     box.addEventListener('pointermove', e => {
+      if(pend){ if(Math.abs(e.clientX - pend.x) + Math.abs(e.clientY - pend.y) > 8) unpend(); return; }
       if(!drag) return;
       if(!(e.buttons & 1) && e.pointerType === 'mouse'){ end(true); return; }
       lastY = e.clientY;
@@ -16565,14 +16718,11 @@ const FHLayout = (function(){
       if(ref !== drag && drag.nextSibling !== ref){ box.insertBefore(drag, ref); moved = true; }
     });
   }
-  function editButton(redraw){
-    if(locked() || editing.today) return null;
-    return h('button', { type:'button', class:'fhly-btn', id:'fhlyOpen', 'aria-label':'Edit Today', text:'✏️ Edit', onClick:() => startEdit(redraw) });
-  }
 
   /* ---------------- Kitchen display (half / full) ---------------- */
   function place(kind, wrap, nodes, redraw){
     if(editing[kind] && redraw && !locked()) return editView(wrap, nodes, redraw, kind);
+    hold(wrap, kind, redraw);
     const wide = window.innerWidth >= WIDE[kind];
     let run = null;
     get(kind).forEach(b => {
@@ -16583,6 +16733,7 @@ const FHLayout = (function(){
       if(!run){ run = h('div', { class:'fhly-cols' }, h('div', { class:'fhly-col' }), h('div', { class:'fhly-col' })); run.__items = []; wrap.appendChild(run); }
       run.__items.push(n); run.children[(run.__items.length - 1) % 2].appendChild(n);
     });
+    if(redraw){ const t = tip(kind); if(t) wrap.appendChild(t); }
     // once on screen, fill the shorter column first (in order) so a tall block isn't left beside a gap
     requestAnimationFrame(() => wrap.querySelectorAll('.fhly-cols').forEach(r => {
       if(!r.isConnected || !r.__items) return;
@@ -16590,14 +16741,7 @@ const FHLayout = (function(){
       r.__items.forEach((n, i) => { const c = t[0] <= t[1] ? 0 : 1; cols[c].appendChild(n); t[c] += hs[i] + 12; });
     }));
   }
-  /* the kitchen display's "✏️ Edit": turns the screen itself into the editor, as on Today */
-  function button(kind, redraw){
-    if(locked()) return null;
-    return h('button', { type:'button', class:'fhly-btn', id:'fhlyOpen' + (kind === 'kitchen' ? 'K' : ''), text:editing[kind] ? '✏️ Editing' : '✏️ Edit', 'aria-label':'Edit the kitchen display', 'aria-pressed':editing[kind] ? 'true' : 'false',
-      onClick:() => { editing[kind] = !editing[kind]; redraw(); } });
-  }
-
-  return { BLOCKS, PRESETS, register, presetAdd, get, isOn, place, placeToday, editButton, editing, button, load, reset };
+  return { BLOCKS, PRESETS, register, presetAdd, get, isOn, place, placeToday, editing, arrange:startEdit, load, reset };
 })();
 
 /* ==================== ROUTINES AND HABITS (specs/routines-and-habits.md) ====================
@@ -22123,7 +22267,7 @@ const FHKitchen = (function(){
     el.querySelector('.fhk-date').textContent = now.toLocaleDateString(undefined,{ weekday:'long', day:'numeric', month:'long' });
     tickClock();
     const wrap = el.querySelector('.fhk-main'); wrap.innerHTML = '';
-    // the screen's blocks, in this device's order and widths (FHLayout, "✏️ Edit" in the top bar turns the screen into the editor)
+    // the screen's blocks, in this device's order and widths (FHLayout: press and hold a block to arrange the screen)
     const nodes = { routines:(typeof FHRoutines !== 'undefined' && Feature.on('routines') ? FHRoutines.kitchenNode(now) : null), shopping:shopCard(now), plans:FHEvents.kitchenCard(now), tasks:FHTasks.kitchenCard(now), upcoming:FHTasks.kitchenUpcoming(now), pets:(typeof FHPet !== 'undefined' ? FHPet.kitchenNode(now) : null) };
     if(Feature.on('meals')){
       nodes.dinner = mealCard(now);
@@ -22138,8 +22282,6 @@ const FHKitchen = (function(){
       nodes.chores = c;
     }
     FHLayout.place('kitchen', wrap, nodes, render);
-    // the top bar's Edit button follows whether the screen is being edited
-    const eb = el.querySelector('#fhlyOpenK'); if(eb){ const on = !!FHLayout.editing.kitchen; eb.textContent = on ? '✏️ Editing' : '✏️ Edit'; eb.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     wrap.scrollTop = st;
   }
   function tickClock(){
@@ -22163,11 +22305,9 @@ const FHKitchen = (function(){
     auto.appendChild(cb); auto.appendChild(mk('span',null,'Open here on launch'));
     // the old "Shopping reminder" switch is now the Shopping block: carry an "off" over once
     if(rawGet(SHOP_KEY) === '0'){ try{ if(!fhRawGet('family-hub-layout-kitchen')){ const v = FHLayout.load('kitchen'); v.list.forEach(x=>{ if(x[0] === 'shopping') x[1] = 0; }); fhRawSet('family-hub-layout-kitchen', JSON.stringify(v)); } fhRawRemove(SHOP_KEY); }catch(e){} }
-    const shop = FHLayout.button('kitchen', ()=>{ const m = el && el.querySelector('.fhk-main'); if(m) m.scrollTop = 0; render(); }) || mk('span');
-    if(shop.classList) shop.classList.add('fhk-btn');
     const x = mk('button','fhk-btn fhk-exit','✕ Exit'); x.type='button'; x.id='fhkExit'; x.addEventListener('click', close);
     const idle = typeof FHIdle !== 'undefined' ? FHIdle.button() : null;
-    top.appendChild(sm); top.appendChild(lg); top.appendChild(shop); if(idle) top.appendChild(idle); top.appendChild(auto); top.appendChild(x);
+    top.appendChild(sm); top.appendChild(lg); if(idle) top.appendChild(idle); top.appendChild(auto); top.appendChild(x);
     el.appendChild(top); el.appendChild(mk('div','fhk-main'));
     el.addEventListener('click', e=>{ if(e.target.closest('.fhk-main') && !e.target.closest('.fhk-go') && !FHLayout.editing.kitchen) setTimeout(()=>{ if(el && !document.getElementById('fhrOverlay')) render(); }, 250); });
     document.body.appendChild(el); document.body.classList.add('fhk-on');
