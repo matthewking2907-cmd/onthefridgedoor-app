@@ -4105,6 +4105,45 @@ body.fh-navbar #fhNavHead:not([hidden]) ~ .page #fhbkToRecipes{ display:none; } 
 .fhhm-n.sw{ box-shadow:inset 0 0 0 2px var(--accent,#6C4F8A); }
 .fhhm-times{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .fhch-away{ margin:0 0 10px; padding:8px 12px; border-radius:12px; background:var(--panel,#EAE7F0); font-size:.9rem; font-weight:600; }
+/* FHMeds (ob_meds.js): medicine */
+.fhmd-today{ margin:0 0 14px; padding:12px 14px; border-radius:16px; background:var(--white,#fff); border:1.5px solid var(--accent-tint2,var(--accent-tint2, #EADFF5)); box-shadow:var(--shadow,none); }
+.fhmd-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 6px; }
+.fhmd-head b{ font-size:1rem; }
+.fhmd-all, .fhmd-link, .fhmd-stop{ font:inherit; background:none; border:0; padding:6px 2px; color:var(--accent-dark,#543A70); font-weight:600; font-size:.88rem; cursor:pointer; }
+.fhmd-item{ padding:8px 0; border-top:1px solid var(--panel-line,#DCD8E5); }
+.fhmd-item:first-of-type{ border-top:0; }
+.fhmd-mt{ display:flex; flex-direction:column; min-width:0; }
+.fhmd-mt b{ overflow-wrap:anywhere; }
+.fhmd-mt small, .fhmd-how{ color:var(--muted); font-size:.84rem; }
+.fhmd-doses{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px; }
+.fhmd-dose, .fhmd-give{ font:inherit; font-weight:600; font-size:.9rem; min-height:40px; padding:6px 14px; border-radius:999px; border:1.5px solid var(--accent,#6C4F8A); background:var(--white,#fff); color:var(--accent-dark,#543A70); cursor:pointer; }
+.fhmd-dose.given{ background:var(--good-tint,#E3F4EA); border-color:var(--good,#2E8B57); color:var(--ink); }
+.fhmd-dose.late{ border-color:#B45309; color:#8A3D06; background:#FFF4E5; }
+.fhmd-give{ background:var(--accent,#6C4F8A); color:#fff; }
+.fhmd-last{ font-size:.88rem; color:var(--ink); }
+.fhmd-last.wait{ color:#8A3D06; }
+.fhmd-warn{ margin:0; padding:8px 10px; border-radius:10px; background:#FFF4E5; color:#8A3D06; font-size:.9rem; }
+.fhmd-warn[hidden]{ display:none; }
+.fhmd-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; }
+.fhmd-h{ margin:0; }
+.fhmd-none{ color:var(--muted); }
+.fhmd-card{ margin:0 0 12px; padding:12px 14px; border-radius:16px; background:var(--white,#fff); border:1px solid var(--panel-line,#DCD8E5); }
+.fhmd-card.past{ opacity:.8; }
+.fhmd-ct{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.fhmd-hist{ margin-top:8px; font-size:.88rem; }
+.fhmd-hist summary, .fhmd-past > summary{ cursor:pointer; font-weight:600; color:var(--accent-dark,#543A70); padding:4px 0; }
+.fhmd-hist ul{ margin:6px 0 0; padding-left:18px; color:var(--muted); }
+.fhmd-past{ margin:6px 0 12px; }
+.fhmd-where{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin-top:16px; color:var(--muted); }
+.fhmd-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.fhmd-times{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
+.fhmd-time{ display:inline-flex; align-items:center; gap:2px; }
+.fhmd-time .fhe-in{ width:auto; }
+.fhmd-tx{ font:inherit; background:none; border:0; color:var(--muted); padding:8px; cursor:pointer; }
+.fhmd-hint{ display:block; color:var(--muted); font-size:.82rem; margin-top:4px; }
+.fhmd-check{ display:flex; align-items:center; gap:8px; }
+.fhmd-check input{ width:20px; height:20px; }
+.fhmd-dyn{ display:flex; flex-direction:column; gap:12px; }
 
 </style>
 <script>/* ==================== THEME: colour palettes + light / dark / auto ==================== */
@@ -4260,6 +4299,7 @@ var FHTheme = (function(){
     <div class="nav-label-grp">More</div>
     <button class="nav-item" data-page="occasions"><span class="nav-icon">🎂</span><span class="nav-label">Occasions</span></button>
     <button class="nav-item" data-page="paperwork"><span class="nav-icon">📄</span><span class="nav-label">Paperwork</span></button>
+    <button class="nav-item" data-page="medicine"><span class="nav-icon">💊</span><span class="nav-label">Medicine</span></button>
     <button class="nav-item" data-page="hood"><span class="nav-icon">🏘️</span><span class="nav-label">Sharing</span></button>
     <button class="nav-item" data-page="settings"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></button>
     <div class="nav-spacer"></div>
@@ -4614,6 +4654,10 @@ var FHTheme = (function(){
 
     <section class="page" id="page-hood">
       <div class="app"><div id="hoodContent"></div></div>
+    </section>
+
+    <section class="page" id="page-medicine">
+      <div class="app"><div id="medicineContent"></div></div>
     </section>
 
     <section class="page" id="page-paperwork">
@@ -16143,6 +16187,7 @@ function fhDayPage(root, page, base){
     h('button', { type:'button', class:'fhday-arrow', 'aria-label':'Next day', text:'›', onClick:function(){ go(1); } })));
   if(n === 0 && typeof FHPush !== 'undefined' && FHPush.stoppedCard){ const rs = FHPush.stoppedCard(date); if(rs) root.appendChild(rs); }   // reminders stopped on this phone: above everything
   if(n === 0 && typeof FHQuick !== 'undefined'){ const q = FHQuick.bar(); if(q) root.appendChild(q); }   // owner's account only
+  if(n === 0 && typeof FHMeds !== 'undefined'){ const md = FHMeds.todayCard(date); if(md) root.appendChild(md); }   // doses due today (ob_meds.js)
   const dash = fhDayDash(date, { layout:true, redraw:function(){ fhDayPage(root, page, base); } });
   if(root.dataset.slide){ dash.classList.add('fhday-in-' + root.dataset.slide); delete root.dataset.slide; }
   root.appendChild(dash);
@@ -17694,6 +17739,375 @@ const FHHomes = (function(){
   }
 
   return { KEY, PATS, load, kid, nightAway, away, evening, backOn, events, kitLines, summary, settingsCard, sheet, other:pid => other(kid(pid)) };
+})();
+
+/* ==================== MEDICINE (FHMeds) ====================
+   Medicine reminders (Matthew, 11 Dec 2026, from the "What's possible next" briefing): a course of antibiotics, a daily
+   inhaler or Calpol when needed, with a tick when a dose is given so the other grown-up can see it's done.
+   Health information, so nothing is saved until someone agrees (consentSheet, the same choice as food needs):
+     Share with our household: synced family-hub-medicine-v1 (the medicines, an array with ids so two phones merge),
+       family-hub-medicine-log-v1 (doses given, one entry per dose so two phones ticking at once both count) and
+       family-hub-medicine-consent-v1 { at, where:'household', text }.
+     Keep on this device only: family-hub-medicine-local-v1 { consent, meds, log }, never synced, and no reminders
+       (reminders go through our server, so a dose time would leave the phone).
+   A medicine: { id, pid, name, dose ('5 ml'), how:'times'|'needed', times:['08:00','18:00'] (times), gap (hours) and max
+     (in 24 hours) (needed), from:'YYYY-MM-DD', days (0 = ongoing), stop:'YYYY-MM-DD' (stopped early), note, remind }
+   The log: { 'YYYY-MM-DD|medId|08:00' or 'YYYY-MM-DD|medId|n<ms>': { by:personId|'', t:ms } }, kept 90 days.
+   Where it shows: More › Medicine (the list, add and change, history), a card at the top of Today while doses are due,
+   and reminders at each dose time to the grown-ups (a grown-up's own medicine: just them), with a "still to give" 30
+   minutes later if nobody has ticked it; both come through quiet hours (loud:1, send-reminders). Grown-ups only: never
+   on a child's device or a locked screen. The app only shows what the household typed in: never advice, never "safe". */
+const FHMeds = (function(){
+  const KEY = 'family-hub-medicine-v1', LOG = 'family-hub-medicine-log-v1', CONSENT = 'family-hub-medicine-consent-v1', LOCAL = 'family-hub-medicine-local-v1';
+  const TEXT = 1, KEEP = 90, LATE = 30;
+  const pad = n => (n < 10 ? '0' : '') + n;
+  const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const mid = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+  const mins = t => { const m = /^(\d{2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function parse(s){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function read(k){ try{ const v = JSON.parse(fhRawGet(k) || 'null'); return v && typeof v === 'object' ? v : null; }catch(e){ return null; } }
+
+  /* ---------- where it's kept ---------- */
+  function where(){
+    const loc = read(LOCAL); if(loc && loc.consent && loc.consent.at) return 'device';
+    const c = read(CONSENT); return c && c.at ? 'household' : '';
+  }
+  function load(){
+    const w = where();
+    if(w === 'device'){ const loc = read(LOCAL) || {}; return { where:w, meds:Array.isArray(loc.meds) ? loc.meds : [], log:loc.log && typeof loc.log === 'object' ? loc.log : {} }; }
+    if(w === 'household'){ const m = read(KEY), l = read(LOG); return { where:w, meds:Array.isArray(m) ? m : [], log:l && !Array.isArray(l) ? l : {} }; }
+    return { where:'', meds:[], log:{} };
+  }
+  function prune(log){ const cut = iso(add(new Date(), -KEEP)), out = {}; Object.keys(log).forEach(k => { if(k.slice(0, 10) >= cut) out[k] = log[k]; }); return out; }
+  function save(d){
+    const log = prune(d.log || {});
+    if(where() === 'device'){ const loc = read(LOCAL) || {}; fhSaveJSON(LOCAL, { consent:loc.consent, meds:d.meds, log:log }); }
+    else { fhSaveJSON(KEY, d.meds); fhSaveJSON(LOG, log); }
+    changed();
+  }
+  function changed(){ try{ refreshCurrentPage(); }catch(e){} try{ FHPush.soon(); }catch(e){} }
+  function agree(w){
+    const c = { at:new Date().toISOString(), where:w, text:TEXT };
+    if(w === 'device') fhSaveJSON(LOCAL, { consent:c, meds:[], log:{} }); else fhSaveJSON(CONSENT, c);
+  }
+  /* move between the household and this device (the copy left behind is emptied) */
+  function move(w){
+    const d = load(); if(!d.where || d.where === w) return;
+    const c = { at:new Date().toISOString(), where:w, text:TEXT };
+    if(w === 'device'){ fhSaveJSON(LOCAL, { consent:c, meds:d.meds, log:d.log }); fhSaveJSON(KEY, []); fhSaveJSON(LOG, {}); fhSaveJSON(CONSENT, { moved:'device' }); }
+    else { fhRawRemove(LOCAL); fhSaveJSON(CONSENT, c); fhSaveJSON(KEY, d.meds); fhSaveJSON(LOG, d.log); }
+    changed();
+  }
+  function deleteAll(){
+    fhRawRemove(LOCAL);
+    if(read(CONSENT) || read(KEY)){ fhSaveJSON(KEY, []); fhSaveJSON(LOG, {}); fhSaveJSON(CONSENT, {}); }
+    changed();
+  }
+
+  /* ---------- who ---------- */
+  function people(){ try{ const v = JSON.parse(fhRawGet('chore-chart-people-v1') || '[]'); return (Array.isArray(v) ? v : []).filter(p => p && p.id && p.name); }catch(e){ return []; } }
+  function nameOf(pid){ const p = people().find(x => x.id === pid); return p ? p.name : ''; }
+  function parents(){ return people().filter(p => p.role !== 'child').map(p => p.id); }
+  function me(){ try{ return (FHPush.prefs() || {}).person || ''; }catch(e){ return ''; } }
+  function on(){ try{ return Feature.on('medicine'); }catch(e){ return true; } }
+  function allowed(){
+    try{ if(FHLock.isLocked()) return false; }catch(e){}
+    try{ if(fhChildDevice() || (FHSync.isDevice && FHSync.isDevice())) return false; }catch(e){}
+    return on();
+  }
+
+  /* ---------- a medicine on a day ---------- */
+  // stop = the day it was stopped: no doses from that day on
+  function lastDay(m){ const f = parse(m.from); if(!f) return null; const ends = m.days > 0 ? add(f, m.days - 1) : null, st = parse(m.stop) ? add(parse(m.stop), -1) : null; return ends && st ? (st < ends ? st : ends) : (ends || st); }
+  function activeOn(m, date){
+    const f = parse(m.from); if(!f || mid(date) < f) return false;
+    const l = lastDay(m); return !l || mid(date) <= l;
+  }
+  function finished(m, date){ const l = lastDay(m); return !!l && mid(date || new Date()) > l; }
+  function slots(m){ return m.how === 'needed' ? [] : (Array.isArray(m.times) ? m.times.filter(t => mins(t) !== null) : []).slice().sort(); }
+  function dayN(m, date){ const f = parse(m.from); return f ? Math.round((mid(date) - f) / 864e5) + 1 : 0; }
+  function courseText(m, date){
+    if(finished(m, date)) return m.stop && (!m.days || parse(m.stop) <= lastDay({ from:m.from, days:m.days })) ? 'Stopped ' + shortDate(parse(m.stop)) : 'Finished ' + shortDate(lastDay(m));
+    if(!m.days) return parse(m.from) > mid(date) ? 'Starts ' + shortDate(parse(m.from)) : 'Ongoing';
+    const n = dayN(m, date);
+    if(n < 1) return 'Starts ' + shortDate(parse(m.from));
+    return n === m.days ? 'Last day (' + m.days + ' of ' + m.days + ')' : 'Day ' + n + ' of ' + m.days;
+  }
+  function shortDate(d){ if(!d) return ''; const t = mid(new Date()), n = Math.round((mid(d) - t) / 864e5); return n === 0 ? 'today' : n === -1 ? 'yesterday' : n === 1 ? 'tomorrow' : DAY[d.getDay()] + ' ' + d.getDate(); }
+  function howText(m){
+    if(m.how === 'needed') return 'When needed' + (m.gap ? ', ' + m.gap + ' hours apart' : '') + (m.max ? ', up to ' + m.max + ' in 24 hours' : '');
+    const s = slots(m); return s.length === 1 ? 'Once a day at ' + s[0] : s.slice(0, -1).join(', ') + ' and ' + s[s.length - 1];
+  }
+  function given(log, m, date, slot){ return log[iso(date) + '|' + m.id + '|' + slot] || null; }
+  /* as needed: every dose given, newest first */
+  function neededDoses(log, m){
+    const out = []; Object.keys(log).forEach(k => { const p = k.split('|'); if(p[1] === m.id && /^n\d+$/.test(p[2] || '')) out.push({ key:k, t:+log[k].t || +p[2].slice(1), by:log[k].by || '' }); });
+    return out.sort((a, b) => b.t - a.t);
+  }
+  function neededInfo(log, m, now){
+    now = now || new Date();
+    const ds = neededDoses(log, m), last = ds[0] || null, day = ds.filter(x => now - x.t < 864e5).length;
+    const next = last && m.gap ? new Date(last.t + m.gap * 36e5) : null;
+    return { last:last, n24:day, next:next && next > now ? next : null, full:!!(m.max && day >= m.max) };
+  }
+
+  /* ---------- giving a dose ---------- */
+  function give(id, date, slot, by, t){
+    const d = load(), m = d.meds.find(x => x.id === id); if(!m) return;
+    const k = iso(date) + '|' + id + '|' + slot;
+    d.log[k] = { by:by != null ? by : me(), t:t || Date.now() };
+    save(d);
+  }
+  function ungive(key){ const d = load(); delete d.log[key]; save(d); }
+  function giveNeeded(id, by, t){
+    const d = load(), m = d.meds.find(x => x.id === id); if(!m) return;
+    const when = t || Date.now();
+    d.log[iso(new Date(when)) + '|' + id + '|n' + when] = { by:by != null ? by : me(), t:when };
+    save(d);
+  }
+
+  /* ---------- reminders (FHPush): at each dose time and LATE minutes after, until it's ticked ---------- */
+  function pushItems(day){
+    const out = [];
+    if(!on() || where() !== 'household') return out;
+    const d = load(), date = mid(day), now = new Date(), ps = parents();
+    if(date < mid(now)) return out;
+    d.meds.forEach(m => {
+      if(m.remind === false || m.how === 'needed' || !activeOn(m, date)) return;
+      const p = people().find(x => x.id === m.pid); if(!p) return;
+      const who = p.role === 'child' ? ps : [p.id];
+      if(!who.length) return;
+      const title = p.name + ': ' + m.name + (m.dose ? ' ' + m.dose : '');
+      slots(m).forEach(s => {
+        if(given(d.log, m, date, s)) return;
+        const k = 'md:' + m.id + ':' + iso(date) + ':' + s, late = mins(s) + LATE;
+        out.push({ k:'at', key:k, date:iso(date), at:s, who:who, loud:1, title:'💊 ' + title, body:(m.note ? m.note + ' · ' : '') + 'Tick it off in the app when it’s given' });
+        if(late < 1440) out.push({ k:'at', key:k + ':l', date:iso(date), at:pad(Math.floor(late / 60)) + ':' + pad(late % 60), who:who, loud:1, title:'💊 Still to give: ' + title, body:'Due at ' + s + '. Tick it off in the app when it’s given' });
+      });
+    });
+    return out;
+  }
+
+  /* ---------- a medicine's doses for a day (Today and the page) ---------- */
+  function doseRow(m, date, d, redraw){
+    const now = new Date(), today = iso(date) === iso(now), row = h('div', { class:'fhmd-doses' });
+    if(m.how === 'needed'){
+      const inf = neededInfo(d.log, m, now);
+      const line = inf.last ? 'Last ' + (iso(new Date(inf.last.t)) === iso(now) ? hhmm(new Date(inf.last.t)) : DAY[new Date(inf.last.t).getDay()] + ' ' + hhmm(new Date(inf.last.t))) + (inf.last.by ? ' (' + nameOf(inf.last.by) + ')' : '') +
+        (inf.next ? ' · next from ' + hhmm(inf.next) : '') + (m.max ? ' · ' + inf.n24 + ' of ' + m.max + ' in 24 hours' : '') : 'None given yet';
+      row.appendChild(h('span', { class:'fhmd-last' + (inf.next || inf.full ? ' wait' : ''), text:line }));
+      if(today) row.appendChild(h('button', { type:'button', class:'fhmd-give', 'data-give':m.id, text:'Give a dose', onClick:e => { e.stopPropagation(); giveSheet(m, redraw); } }));
+      return row;
+    }
+    slots(m).forEach(s => {
+      const g = given(d.log, m, date, s), late = today && !g && mins(hhmm(now)) > mins(s) + LATE;
+      const label = g ? s + ' ✓' + (g.by ? ' ' + nameOf(g.by) : '') : s;
+      row.appendChild(h('button', { type:'button', class:'fhmd-dose' + (g ? ' given' : '') + (late ? ' late' : ''), 'data-med':m.id, 'data-slot':s, 'aria-pressed':g ? 'true' : 'false',
+        'aria-label':m.name + ' at ' + s + (g ? ', given' + (g.by ? ' by ' + nameOf(g.by) : '') + ' at ' + hhmm(new Date(g.t)) : late ? ', not given yet' : ''), text:label,
+        onClick:e => { e.stopPropagation(); if(g) doseSheet(m, date, s, redraw); else { give(m.id, date, s); if(redraw) redraw(); } } }));
+    });
+    return row;
+  }
+  function medLine(m, date, withWho){
+    return h('div', { class:'fhmd-mt' }, h('b', { text:m.name + (m.dose ? ' · ' + m.dose : '') }),
+      h('small', { text:[withWho ? nameOf(m.pid) : '', courseText(m, date), m.note || ''].filter(Boolean).join(' · ') }));
+  }
+  /* Today: every medicine on today, in a card at the top */
+  function todayCard(date){
+    if(!allowed() || !where()) return null;
+    const d = load(), list = d.meds.filter(m => activeOn(m, date) && people().some(p => p.id === m.pid));
+    if(!list.length) return null;
+    const box = h('section', { class:'fhmd-today', id:'fhmdToday', 'aria-label':'Medicine today' },
+      h('div', { class:'fhmd-head' }, h('b', { text:'💊 Medicine' }), h('button', { type:'button', class:'fhmd-all', text:'All', onClick:() => showPage('medicine') })));
+    list.forEach(m => box.appendChild(h('div', { class:'fhmd-item', 'data-med':m.id }, medLine(m, date, true), doseRow(m, date, d, null))));
+    return box;
+  }
+
+  /* change a dose already ticked: the time, who gave it, or not given after all */
+  function doseSheet(m, date, slot, redraw){
+    if(document.getElementById('fhmdDoseSheet')) return;
+    const d = load(), key = iso(date) + '|' + m.id + '|' + slot, g = d.log[key]; if(!g) return;
+    const close = () => { const x = document.getElementById('fhmdDoseSheet'); if(x) x.remove(); };
+    let by = g.by || '';
+    const timeIn = h('input', { class:'fhe-in', id:'fhmdAt', type:'time', value:hhmm(new Date(g.t)), 'aria-label':'Given at' });
+    const whoRow = h('div', { class:'ob-chips', id:'fhmdBy', role:'group', 'aria-label':'Given by' });
+    const drawWho = () => whoRow.replaceChildren.apply(whoRow, people().filter(p => p.role !== 'child').map(p => h('button', { type:'button', class:'ob-chip' + (by === p.id ? ' on' : ''), 'data-pid':p.id, 'aria-pressed':by === p.id ? 'true' : 'false', text:p.name, onClick:() => { by = by === p.id ? '' : p.id; drawWho(); } })));
+    drawWho();
+    const m2 = h('div', { id:'fhmdDoseSheet', class:'fhm-back', onClick:e => { if(e.target === m2) close(); } },
+      h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':m.name + ' at ' + slot },
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:m.name + ' · ' + slot }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
+        h('div', { class:'fhe-form' },
+          h('label', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Given at' }), timeIn),
+          h('div', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Given by' }), whoRow),
+          h('div', { class:'fhe-actions' },
+            h('button', { type:'button', class:'btn secondary', id:'fhmdUngive', text:'Not given', onClick:() => { ungive(key); close(); if(redraw) redraw(); } }),
+            h('button', { type:'button', class:'btn', id:'fhmdDoseSave', text:'Save', onClick:() => {
+              const t = mins(timeIn.value), at = t === null ? new Date(g.t) : new Date(date.getFullYear(), date.getMonth(), date.getDate(), Math.floor(t / 60), t % 60);
+              give(m.id, date, slot, by, at.getTime()); close(); if(redraw) redraw(); } })))));
+    document.body.appendChild(m2);
+  }
+  /* a dose of something given when needed: now or earlier, with a word if it's sooner than the household set */
+  function giveSheet(m, redraw){
+    if(document.getElementById('fhmdGiveSheet')) return;
+    const d = load(), close = () => { const x = document.getElementById('fhmdGiveSheet'); if(x) x.remove(); };
+    const now = new Date(), timeIn = h('input', { class:'fhe-in', id:'fhmdGiveAt', type:'time', value:hhmm(now), 'aria-label':'Given at' });
+    const warn = h('p', { class:'fhmd-warn', id:'fhmdWarn' });
+    const check = () => {
+      const t = mins(timeIn.value), at = t === null ? now : new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(t / 60), t % 60);
+      const ds = neededDoses(d.log, m).filter(x => x.t <= at.getTime()), last = ds[0], n24 = ds.filter(x => at - x.t < 864e5).length;
+      const msgs = [];
+      if(last && m.gap && at - last.t < m.gap * 36e5) msgs.push('That’s sooner than the ' + m.gap + ' hours you set (last at ' + hhmm(new Date(last.t)) + ').');
+      if(m.max && n24 >= m.max) msgs.push('That would be more than the ' + m.max + ' in 24 hours you set.');
+      warn.textContent = msgs.join(' '); warn.hidden = !msgs.length;
+      return at;
+    };
+    timeIn.addEventListener('change', check);
+    const sheet = h('div', { id:'fhmdGiveSheet', class:'fhm-back', onClick:e => { if(e.target === sheet) close(); } },
+      h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':'Give ' + m.name },
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:m.name + (m.dose ? ' · ' + m.dose : '') + ' for ' + nameOf(m.pid) }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
+        h('div', { class:'fhe-form' },
+          h('label', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Given at' }), timeIn),
+          warn,
+          h('div', { class:'fhe-actions' }, h('button', { type:'button', class:'btn', id:'fhmdGiveSave', text:'Given', onClick:() => { const at = check(); giveNeeded(m.id, me(), at.getTime()); close(); if(redraw) redraw(); } })))));
+    check();
+    document.body.appendChild(sheet);
+  }
+
+  /* ---------- consent ---------- */
+  function consentSheet(then){
+    if(document.getElementById('fhmdConsent')) return;
+    const close = () => { const x = document.getElementById('fhmdConsent'); if(x) x.remove(); };
+    const ok = w => { agree(w); close(); if(then) then(); };
+    const m = h('div', { id:'fhmdConsent', class:'fhm-back' },
+      h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':'Medicine is health information' },
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:'Medicine is health information' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
+        h('p', { text:'The app keeps what you add here only to show and remind you of the doses. You’re adding it as their parent, or with their agreement.' }),
+        h('p', { text:'It reminds you of what you typed in. It doesn’t give medical advice: follow the label and your pharmacist or doctor.' }),
+        h('div', { class:'fhnd-consent' },
+          h('button', { type:'button', class:'ob-btn', id:'fhmdShare', text:'Share with our household', onClick:() => ok('household') }),
+          h('p', { class:'ob-hint', text:'Every grown-up sees the doses and gets the reminders.' }),
+          h('button', { type:'button', class:'ob-btn ghost', id:'fhmdDevice', text:'Keep on this device only', onClick:() => ok('device') }),
+          h('p', { class:'ob-hint', text:'Nothing leaves this device, so there are no reminders.' }),
+          h('button', { type:'button', class:'ob-btn ghost', id:'fhmdNotNow', text:'Not now', onClick:close }))));
+    document.body.appendChild(m);
+  }
+
+  /* ---------- add or change a medicine ---------- */
+  const PRESET = { 1:['08:00'], 2:['08:00', '18:00'], 3:['08:00', '14:00', '20:00'], 4:['08:00', '12:00', '16:00', '20:00'] };
+  function editor(id, redraw){
+    if(document.getElementById('fhmdSheet') || !allowed()) return;
+    if(!where()){ consentSheet(() => editor(id, redraw)); return; }
+    const d = load(), had = id ? d.meds.find(x => x.id === id) : null;
+    const ps = people();
+    const dr = Object.assign({ pid:(ps.find(p => p.role === 'child') || ps[0] || {}).id || '', name:'', dose:'', how:'times', times:PRESET[2].slice(), gap:4, max:4, from:iso(new Date()), days:'', note:'', remind:true }, JSON.parse(JSON.stringify(had || {})));
+    if(had && !had.days) dr.days = '';
+    const close = () => { const x = document.getElementById('fhmdSheet'); if(x) x.remove(); };
+    const err = h('div', { class:'fhe-err', id:'fhmdErr' });
+    const field = (lab, el, hint) => h('label', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:lab }), el, hint ? h('small', { class:'fhmd-hint', text:hint }) : null);
+    const whoRow = h('div', { class:'ob-chips', id:'fhmdWho', role:'group', 'aria-label':'Who for' });
+    const drawWho = () => whoRow.replaceChildren.apply(whoRow, ps.map(p => h('button', { type:'button', class:'ob-chip' + (dr.pid === p.id ? ' on' : ''), 'data-pid':p.id, 'aria-pressed':dr.pid === p.id ? 'true' : 'false', text:p.name, onClick:() => { dr.pid = p.id; drawWho(); } })));
+    drawWho();
+    const nameIn = h('input', { class:'fhe-in', id:'fhmdName', maxlength:'40', autocomplete:'off', placeholder:'Amoxicillin', value:dr.name, 'aria-label':'Medicine', onInput:e => { dr.name = e.target.value; } });
+    const doseIn = h('input', { class:'fhe-in', id:'fhmdDose', maxlength:'30', autocomplete:'off', placeholder:'5 ml', value:dr.dose, 'aria-label':'Dose', onInput:e => { dr.dose = e.target.value; } });
+    const fromIn = h('input', { class:'fhe-in', id:'fhmdFrom', type:'date', value:dr.from, 'aria-label':'Starts', onChange:e => { dr.from = e.target.value; } });
+    const daysIn = h('input', { class:'fhe-in', id:'fhmdDays', type:'number', min:'1', max:'365', inputmode:'numeric', placeholder:'Ongoing', value:String(dr.days || ''), 'aria-label':'For how many days', onInput:e => { dr.days = e.target.value; } });
+    const noteIn = h('input', { class:'fhe-in', id:'fhmdNote', maxlength:'60', autocomplete:'off', placeholder:'With food', value:dr.note, 'aria-label':'Note', onInput:e => { dr.note = e.target.value; } });
+    const dev = where() === 'device';
+    const remIn = h('input', { type:'checkbox', id:'fhmdRemind', checked:dr.remind !== false && !dev, disabled:dev });
+    const dyn = h('div', { class:'fhmd-dyn' });
+    function draw(){
+      const how = h('div', { class:'ob-chips', id:'fhmdHow', role:'group', 'aria-label':'When' }, [['times', 'At set times'], ['needed', 'When needed']].map(x =>
+        h('button', { type:'button', class:'ob-chip' + (dr.how === x[0] ? ' on' : ''), 'data-how':x[0], 'aria-pressed':dr.how === x[0] ? 'true' : 'false', text:x[1], onClick:() => { dr.how = x[0]; draw(); } })));
+      const kids = [field('When', how)];
+      if(dr.how === 'times'){
+        const n = h('div', { class:'ob-chips', id:'fhmdN', role:'group', 'aria-label':'Times a day' }, [1, 2, 3, 4].map(k =>
+          h('button', { type:'button', class:'ob-chip' + (dr.times.length === k ? ' on' : ''), 'data-n':String(k), text:k === 1 ? 'Once a day' : k === 2 ? 'Twice' : k + ' times', onClick:() => { dr.times = PRESET[k].slice(); draw(); } })));
+        const list = h('div', { class:'fhmd-times', id:'fhmdTimes' }, dr.times.map((t, i) => h('span', { class:'fhmd-time' },
+          h('input', { class:'fhe-in', type:'time', value:t, 'aria-label':'Dose ' + (i + 1), onChange:e => { dr.times[i] = e.target.value; } }),
+          dr.times.length > 1 ? h('button', { type:'button', class:'fhmd-tx', 'aria-label':'Remove ' + t, text:'✕', onClick:() => { dr.times.splice(i, 1); draw(); } }) : null)),
+          dr.times.length < 8 ? h('button', { type:'button', class:'btn small secondary', id:'fhmdAddTime', text:'＋ A time', onClick:() => { dr.times.push('12:00'); draw(); } }) : null);
+        kids.push(h('div', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Times' }), n, list));
+      } else {
+        kids.push(h('div', { class:'fhmd-two' },
+          field('Hours apart', h('input', { class:'fhe-in', id:'fhmdGap', type:'number', min:'1', max:'48', inputmode:'numeric', value:String(dr.gap || ''), onInput:e => { dr.gap = e.target.value; } })),
+          field('Most in 24 hours', h('input', { class:'fhe-in', id:'fhmdMax', type:'number', min:'1', max:'24', inputmode:'numeric', value:String(dr.max || ''), onInput:e => { dr.max = e.target.value; } }))),
+          h('small', { class:'fhmd-hint', text:'From the label. The app tells you when the next one can be.' }));
+      }
+      dyn.replaceChildren.apply(dyn, kids);
+    }
+    draw();
+    const body = h('div', { class:'fhe-form' },
+      h('div', { class:'fhe-field' }, h('span', { class:'fhe-lab', text:'Who for' }), whoRow),
+      h('div', { class:'fhmd-two' }, field('Medicine', nameIn), field('Dose', doseIn)),
+      dyn,
+      h('div', { class:'fhmd-two' }, field('Starts', fromIn), field('Days', daysIn, 'Leave empty if it’s ongoing')),
+      field('Note', noteIn),
+      h('label', { class:'fhmd-check' }, remIn, h('span', { text:dev ? 'Reminders need it shared with your household' : 'Remind the grown-ups at each dose' })),
+      err,
+      h('div', { class:'fhe-actions' },
+        had ? h('button', { type:'button', class:'btn secondary', id:'fhmdDel', text:'Remove', onClick:() => {
+          const v = load(); v.meds = v.meds.filter(x => x.id !== had.id); Object.keys(v.log).forEach(k => { if(k.split('|')[1] === had.id) delete v.log[k]; }); save(v); close(); if(redraw) redraw(); } }) : null,
+        h('button', { type:'button', class:'btn', id:'fhmdSave', text:'Save', onClick:() => {
+          const name = dr.name.trim().slice(0, 40), days = parseInt(dr.days, 10) || 0;
+          if(!dr.pid || !people().some(p => p.id === dr.pid)){ err.textContent = 'Choose who it’s for.'; return; }
+          if(!name){ err.textContent = 'Add the medicine’s name.'; return; }
+          if(!parse(dr.from)){ err.textContent = 'Add the day it starts.'; return; }
+          const times = Array.from(new Set(dr.times.filter(t => mins(t) !== null))).sort();
+          if(dr.how === 'times' && !times.length){ err.textContent = 'Add a time.'; return; }
+          const rec = { id:had ? had.id : 'md' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid:dr.pid, name:name, dose:dr.dose.trim().slice(0, 30), how:dr.how,
+            from:dr.from, days:Math.min(365, Math.max(0, days)), note:dr.note.trim().slice(0, 60),
+            remind:dev ? (had ? had.remind !== false : true) : !!remIn.checked };   // on this device only the box is off; keep the choice for if it's shared later
+          if(dr.how === 'times') rec.times = times; else { rec.gap = Math.min(48, Math.max(0, parseInt(dr.gap, 10) || 0)); rec.max = Math.min(24, Math.max(0, parseInt(dr.max, 10) || 0)); }
+          if(had && had.stop) rec.stop = had.stop;
+          const v = load(); const i = v.meds.findIndex(x => x.id === rec.id); if(i >= 0) v.meds[i] = rec; else v.meds.push(rec);
+          save(v); close(); if(redraw) redraw(); } })));
+    const m = h('div', { id:'fhmdSheet', class:'fhm-back', onClick:e => { if(e.target === m) close(); } },
+      h('div', { class:'fhm-sheet', role:'dialog', 'aria-label':had ? 'Change ' + had.name : 'Add medicine' },
+        h('div', { class:'fhm-head' }, h('div', { class:'fhm-title', text:had ? '💊 ' + had.name : '💊 Add medicine' }), h('button', { type:'button', class:'fhm-x', 'aria-label':'Close', text:'✕', onClick:close })),
+        body));
+    document.body.appendChild(m); setTimeout(() => fhFocusIfDesktop(nameIn), 50);
+  }
+  function stopNow(id){ const v = load(), m = v.meds.find(x => x.id === id); if(!m) return; m.stop = iso(new Date()); save(v); }
+
+  /* ---------- More › Medicine ---------- */
+  function history(m, d){
+    const ks = Object.keys(d.log).filter(k => k.split('|')[1] === m.id).sort().reverse().slice(0, 30);
+    if(!ks.length) return null;
+    return h('details', { class:'fhmd-hist' }, h('summary', { text:'Doses given' }),
+      h('ul', {}, ks.map(k => { const p = k.split('|'), g = d.log[k], t = new Date(g.t);
+        return h('li', { text:shortDate(parse(p[0])).replace(/^./, c => c.toUpperCase()) + ' ' + hhmm(t) + (p[2] && p[2][0] !== 'n' && p[2] !== hhmm(t) ? ' (the ' + p[2] + ' dose)' : '') + (g.by ? ' · ' + nameOf(g.by) : '') }); })));
+  }
+  function render(root){
+    root = root || document.getElementById('medicineContent'); if(!root) return;
+    root.innerHTML = '';
+    const redraw = () => render(root);
+    if(!allowed()){ root.appendChild(h('p', { class:'fhmd-none', text:'Medicine is for grown-ups to set up.' })); return; }
+    const d = load(), today = mid(new Date());
+    root.appendChild(h('div', { class:'fhmd-top' }, h('h2', { class:'fhmd-h', text:'Medicine' }),
+      h('button', { type:'button', class:'btn', id:'fhmdAdd', text:'＋ Add medicine', onClick:() => editor(null, redraw) })));
+    const now = d.meds.filter(m => !finished(m, today) && people().some(p => p.id === m.pid)), past = d.meds.filter(m => finished(m, today));
+    if(!now.length) root.appendChild(h('p', { class:'fhmd-none', text:past.length ? 'Nothing at the moment.' : 'A course of antibiotics, a daily inhaler, or Calpol when needed.' }));
+    const card = (m, live) => h('div', { class:'fhmd-card' + (live ? '' : ' past'), 'data-med':m.id },
+      h('div', { class:'fhmd-ct' }, medLine(m, today, true),
+        h('button', { type:'button', class:'btn small secondary fhmd-edit', 'data-edit':m.id, text:'Change', onClick:() => editor(m.id, redraw) })),
+      h('small', { class:'fhmd-how', text:howText(m) + (m.remind === false || d.where === 'device' || m.how === 'needed' ? '' : ' · reminders on') }),
+      live && activeOn(m, today) ? doseRow(m, today, d, redraw) : null,
+      history(m, d),
+      live && (m.days || 0) !== 1 ? h('button', { type:'button', class:'fhmd-stop', 'data-stop':m.id, text:'Stop it now', onClick:() => { stopNow(m.id); } }) : null);
+    now.forEach(m => root.appendChild(card(m, true)));
+    if(past.length) root.appendChild(h('details', { class:'fhmd-past', id:'fhmdPast' }, h('summary', { text:'Finished (' + past.length + ')' }), past.map(m => card(m, false))));
+    if(d.where){
+      root.appendChild(h('div', { class:'fhmd-where', id:'fhmdWhere' },
+        h('small', { text:d.where === 'device' ? 'Kept on this device only, so there are no reminders.' : 'Shared with your household.' }),
+        h('button', { type:'button', class:'fhmd-link', id:'fhmdMove', text:d.where === 'device' ? 'Share with our household' : 'Keep on this device only', onClick:() => { move(d.where === 'device' ? 'household' : 'device'); } }),
+        h('button', { type:'button', class:'fhmd-link', id:'fhmdDeleteAll', text:'Delete all medicine', onClick:() => { if(confirm('Delete every medicine and every dose given?')) deleteAll(); } })));
+    }
+  }
+
+  return { KEY, LOG, CONSENT, LOCAL, load, where, activeOn, finished, slots, courseText, howText, neededInfo, give, giveNeeded, ungive, pushItems, todayCard, editor, consentSheet, move, deleteAll, stopNow, render, allowed };
 })();
 
 /* ==================== BAO PET: the drawings (ported from the concept canvas, specs/bao-pet.md) ====================
@@ -20551,7 +20965,7 @@ document.getElementById('calTodayBtn').addEventListener('click', ()=>{
 });
 
 /* ==================== Nav / sidebar / drawer ==================== */
-const PAGE_TITLES = { today:'Today', tomorrow:'Tomorrow', mealplan:'Meal Plan', shopping:'Shopping List', chores:'Chores', tasklists:'Upcoming chores', tasks:'Tasks', calendar:'Calendar', occasions:'Occasions', paperwork:'Paperwork', routines:'Routines & habits', rewards:'Rewards', ahead:'Coming up', pet:'Your pet', hood:'Sharing', recipes:'Recipes', essentials:'Essentials', settings:'Settings' };
+const PAGE_TITLES = { today:'Today', tomorrow:'Tomorrow', mealplan:'Meal Plan', shopping:'Shopping List', chores:'Chores', tasklists:'Upcoming chores', tasks:'Tasks', calendar:'Calendar', occasions:'Occasions', paperwork:'Paperwork', routines:'Routines & habits', rewards:'Rewards', ahead:'Coming up', pet:'Your pet', hood:'Sharing', medicine:'Medicine', recipes:'Recipes', essentials:'Essentials', settings:'Settings' };
 let currentPage = 'today';
 
 function refreshPage(pageId){
@@ -20564,6 +20978,7 @@ function refreshPage(pageId){
   else if(pageId==='ahead') FHAhead.render(document.getElementById('aheadContent'));
   else if(pageId==='pet') FHPet.render(document.getElementById('petContent'));
   else if(pageId==='hood') FHHood.render(document.getElementById('hoodContent'));
+  else if(pageId==='medicine') FHMeds.render(document.getElementById('medicineContent'));
   else if(pageId==='tasklists') ChoreApp.renderFrequencyPage(document.getElementById('taskListsContent'));
   else if(pageId==='shopping') MealApp.renderShoppingListPage(document.getElementById('shoppingListContent'));
   else if(pageId==='essentials') FHEss.render(document.getElementById('essentialsContent'));
@@ -21933,7 +22348,7 @@ const OBW = (function(){
 
 /* ==================== SETUP: feature gating, settings page, all-set summary ==================== */
 function applyFeatureGating(){
-  const gate = { mealplan:'meals', recipes:'meals', shopping:'shopping', essentials:'essentials', chores:'chores', tasklists:'chores', tasks:'tasks', routines:'routines', occasions:'occasions', paperwork:'paperwork' };
+  const gate = { mealplan:'meals', recipes:'meals', shopping:'shopping', essentials:'essentials', chores:'chores', tasklists:'chores', tasks:'tasks', routines:'routines', occasions:'occasions', paperwork:'paperwork', medicine:'medicine' };
   Object.keys(gate).forEach(page=>{
     const btn = document.querySelector('.nav-item[data-page="'+page+'"]');
     if(btn) btn.style.display = Feature.on(gate[page]) ? '' : 'none';
@@ -21945,12 +22360,12 @@ function applyFeatureGating(){
   document.body.classList.toggle('chores-off', !Feature.on('chores'));
   document.body.classList.toggle('ess-off', !Feature.on('essentials'));
   document.body.classList.toggle('meals-off', !Feature.on('meals'));
-  const hidden = { rewards:!(Feature.on('chores') && Feature.on('rewards')), mealplan:!Feature.on('meals'), recipes:!Feature.on('meals'), shopping:!Feature.on('shopping'), essentials:!Feature.on('essentials'), chores:!Feature.on('chores'), tasklists:!Feature.on('chores'), tasks:!Feature.on('tasks'), routines:!Feature.on('routines'), occasions:!Feature.on('occasions'), paperwork:!Feature.on('paperwork') };
+  const hidden = { rewards:!(Feature.on('chores') && Feature.on('rewards')), mealplan:!Feature.on('meals'), recipes:!Feature.on('meals'), shopping:!Feature.on('shopping'), essentials:!Feature.on('essentials'), chores:!Feature.on('chores'), tasklists:!Feature.on('chores'), tasks:!Feature.on('tasks'), routines:!Feature.on('routines'), occasions:!Feature.on('occasions'), paperwork:!Feature.on('paperwork'), medicine:!Feature.on('medicine') };
   { const rb = document.querySelector('.nav-item[data-page="rewards"]'); if(rb) rb.style.display = hidden.rewards ? 'none' : ''; }
   // a child's own device: no kitchen display, no Occasions (gift ideas), Paperwork or Routines (they tick routines on Today)
   const kid = fhChildDevice();
   document.body.classList.toggle('fh-kid', kid);
-  ['occasions', 'paperwork', 'routines'].forEach(function(pg){ const b = document.querySelector('.nav-item[data-page="' + pg + '"]'); if(b) b.classList.toggle('kid-hidden', kid); if(kid) hidden[pg] = true; });
+  ['occasions', 'paperwork', 'routines', 'medicine'].forEach(function(pg){ const b = document.querySelector('.nav-item[data-page="' + pg + '"]'); if(b) b.classList.toggle('kid-hidden', kid); if(kid) hidden[pg] = true; });
   { const kb = document.getElementById('navKitchen'); if(kb) kb.classList.toggle('kid-hidden', kid); }
   // Your pet: only on a child's own device that has one (ob_pet.js)
   { const pb = document.querySelector('.nav-item[data-page="pet"]'), mine = typeof FHPet !== 'undefined' && !!FHPet.mine(); if(pb) pb.style.display = mine ? '' : 'none'; if(!mine) hidden.pet = true; }
@@ -22018,6 +22433,7 @@ function renderSettingsPage(){
     toggle('essentials','🧻','Household essentials','Tap what is running low and it goes on your next shop. Needs the shopping list', !F.on('shopping')),
     toggle('occasions','🎂','Birthdays & occasions','Birthdays, anniversaries and celebrations, with reminders and gift ideas'),
     toggle('paperwork','📄','Paperwork','Passports, MOT, insurance and deals that end'),
+    toggle('medicine','💊','Medicine','Doses ticked off when given, with reminders'),
     h('p',{class:'ob-hint',text:'Turning one off hides it; nothing is deleted.'})));
   const th = FHTheme.get();
   const rr = ()=>{ renderSettingsPage(); };
@@ -22097,7 +22513,7 @@ function fhSettingsSummary(id){
   const t = (f)=>{ try{ return f() || ''; }catch(e){ return ''; } };
   if(id === 'house') return t(()=>{ const ps = JSON.parse(fhRawGet('chore-chart-people-v1') || '[]'); const b = FHBins.get();
     return [ps.length ? ps.length + (ps.length === 1 ? ' person' : ' people') : '', b.on ? 'bin day ' + ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][b.day] : '', 'food, units'].filter(Boolean).join(' · '); });
-  if(id === 'features') return t(()=>[['chores','Chores'],['meals','Meals'],['shopping','Shopping'],['tasks','Tasks'],['essentials','Essentials'],['routines','Routines'],['occasions','Occasions'],['paperwork','Paperwork']].filter(f=>Feature.on(f[0])).map(f=>f[1]).join(', ') + ' on');
+  if(id === 'features') return t(()=>[['chores','Chores'],['meals','Meals'],['shopping','Shopping'],['tasks','Tasks'],['essentials','Essentials'],['routines','Routines'],['occasions','Occasions'],['paperwork','Paperwork'],['medicine','Medicine']].filter(f=>Feature.on(f[0])).map(f=>f[1]).join(', ') + ' on');
   if(id === 'remind') return t(()=>{ const n = FHCal.feeds().length; return 'Times on this phone, who gets what' + (n ? ' · ' + n + (n === 1 ? ' calendar' : ' calendars') : ', calendars'); });
   if(id === 'sync') return t(()=>{ const s = FHSync.summary(); return s.mode === 'ok' ? 'On: this device shares the family’s plans' : 'Off: share plans with the family on every phone'; });
   if(id === 'device') return t(()=>{ const th = FHTheme.get(), lk = FHTheme.lookNow(); return [lk ? FHTheme.looks[lk].name : FHTheme.palettes[th.palette] ? FHTheme.palettes[th.palette].name : '', th.mode === 'auto' ? 'auto light/dark' : th.mode, FHLock.isSet() ? 'PIN on' : 'no PIN'].filter(Boolean).join(' · '); });
@@ -22798,7 +23214,7 @@ const FHIdle = (function(){
    or editing. It is NOT a security lock: the data lives on the device. */
 const FHLock = (function(){
   const KEY = 'family-hub-lock-v1';
-  const HIDDEN = ['mealplan','shopping','tasklists','calendar','occasions','paperwork','settings'];
+  const HIDDEN = ['mealplan','shopping','tasklists','calendar','occasions','paperwork','medicine','settings'];
   let data = load(), idleT = null, fails = 0, blockedUntil = 0, ov = null;
   function load(){ try{ const v = JSON.parse(fhRawGet(KEY) || 'null'); return (v && v.hash) ? v : { auto:0 }; }catch(e){ return { auto:0 }; } }
   function save(){ fhSaveJSON(KEY, data); }
@@ -22975,7 +23391,7 @@ const FHSync = (function(){
   const ST_KEY  = 'fhsync:state';     // sign-in + sync bookkeeping; never exported in backups, never synced
   const BUILD = (typeof FH_SYNC_BUILD !== 'undefined' && FH_SYNC_BUILD && FH_SYNC_BUILD.url) ? FH_SYNC_BUILD : null;
   const SHARED_EXACT = { 'family-hub-config-v1':1, 'family-hub-locale-v1':1, 'family-hub-meal-rules-v1':1,
-                         'family-hub-hidden-meals-v1':1, 'family-hub-diets-v1':1, 'family-hub-needs-v1':1, 'family-hub-shop-tags-v1':1, 'family-hub-bins-v1':1, 'family-hub-occasions-v1':1, 'family-hub-paperwork-v1':1, 'family-hub-routines-v1':1, 'family-hub-nudge-quick-v1':1, 'family-hub-routine-log-v1':1, 'family-hub-cooks-v1':1, 'family-hub-eating-v1':1, 'family-hub-meal-addons-v1':1, 'family-hub-meal-days-v1':1, 'family-hub-push-house-v1':1, 'family-hub-meal-mode-v1':1, 'family-hub-usual-meals-v1':1, 'family-hub-rotation-weeks-v1':1, 'family-hub-occ-prefs-v1':1, 'family-hub-scratch-v1':1, 'family-hub-starter-chores-v1':1, 'family-hub-starter-plan-v1':1, 'family-hub-events-v1':1, 'family-hub-tasks-v1':1, 'family-hub-homes-v1':1 };
+                         'family-hub-hidden-meals-v1':1, 'family-hub-diets-v1':1, 'family-hub-needs-v1':1, 'family-hub-shop-tags-v1':1, 'family-hub-bins-v1':1, 'family-hub-occasions-v1':1, 'family-hub-paperwork-v1':1, 'family-hub-routines-v1':1, 'family-hub-nudge-quick-v1':1, 'family-hub-routine-log-v1':1, 'family-hub-cooks-v1':1, 'family-hub-eating-v1':1, 'family-hub-meal-addons-v1':1, 'family-hub-meal-days-v1':1, 'family-hub-push-house-v1':1, 'family-hub-meal-mode-v1':1, 'family-hub-usual-meals-v1':1, 'family-hub-rotation-weeks-v1':1, 'family-hub-occ-prefs-v1':1, 'family-hub-scratch-v1':1, 'family-hub-starter-chores-v1':1, 'family-hub-starter-plan-v1':1, 'family-hub-events-v1':1, 'family-hub-tasks-v1':1, 'family-hub-homes-v1':1, 'family-hub-medicine-v1':1, 'family-hub-medicine-log-v1':1, 'family-hub-medicine-consent-v1':1 };
   // Per-device settings (parent PIN, theme, kitchen display, running timers, setup draft) are deliberately NOT shared.
   function eligible(k){ return !!SHARED_EXACT[k] || k.indexOf('brick-bites-') === 0 || k.indexOf('chore-chart-') === 0; }
 
@@ -23714,6 +24130,7 @@ const FHPush = (function(){
       try{ if(typeof FHPaper !== 'undefined' && Feature.on('paperwork')) FHPaper.pushLines(day).forEach(function(l){ lines.push(l); }); }catch(e){}
       try{ if(typeof FHRoutines !== 'undefined' && Feature.on('routines')){ FHRoutines.pushItems(day).forEach(function(i){ items.push(i); }); FHRoutines.kitLines(day).forEach(function(l){ eve.push(l); }); } }catch(e){}
       try{ if(typeof FHHomes !== 'undefined') FHHomes.kitLines(day).forEach(function(l){ eve.push(l); }); }catch(e){}
+      try{ if(typeof FHMeds !== 'undefined') FHMeds.pushItems(day).forEach(function(i){ items.push(i); }); }catch(e){}
       try{ if(typeof FHShare !== 'undefined' && Feature.on('meals')) FHShare.pushLines(day).forEach(function(l){ lines.push(l); }); }catch(e){}
       try{ if(typeof FHEat !== 'undefined' && Feature.on('meals')) FHEat.pushLines(day).forEach(function(l){ lines.push(l); }); }catch(e){}
       if(lines.length) items.push({ k:'day', key:'day:' + iso, date:iso, lines:lines.sort(function(a, b){ return a.t.localeCompare(b.t); }) });
@@ -27558,6 +27975,7 @@ const FHNav = (function(){
     routines:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     occasions:'<path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM4 15c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0M12 11V7"/>',
     paperwork:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    medicine:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.6 8.6l4.8 6.8"/>',
     hood:'<circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M9.2 10.8l5.6-3.4M9.2 13.2l5.6 3.4"/>',
     kitchen:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M9 21h6"/>',
     settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
@@ -27570,7 +27988,7 @@ const FHNav = (function(){
   const NAME = {};
   [['today', 'Today'], ['calendar', 'Calendar'], ['ahead', 'Coming up'], ['tasks', 'Tasks'], ['shopping', 'Shopping'], ['mealplan', 'Meal plan'],
     ['recipes', 'Recipes'], ['chores', 'Chores'], ['routines', 'Routines'], ['rewards', 'Rewards'], ['pet', 'Your pet'], ['occasions', 'Occasions'],
-    ['paperwork', 'Paperwork'], ['hood', 'Sharing'], ['kitchen', 'Kitchen display'], ['settings', 'Settings'], ['help', 'Help & feedback'], ['more', 'More']]
+    ['paperwork', 'Paperwork'], ['medicine', 'Medicine'], ['hood', 'Sharing'], ['kitchen', 'Kitchen display'], ['settings', 'Settings'], ['help', 'Help & feedback'], ['more', 'More']]
     .forEach(function(p){ NAME[p[0]] = p[1]; });
   const PARENT = [
     { id:'today', label:'Today', pages:['today'] },
@@ -27588,7 +28006,7 @@ const FHNav = (function(){
   ];
   // the More page lists whatever isn't in the bar, in these sections
   const MORE = [['Plans', ['calendar', 'ahead', 'tasks']], ['Food', ['shopping', 'mealplan', 'recipes']], ['Family', ['chores', 'routines', 'rewards', 'pet']],
-    ['Home', ['occasions', 'paperwork']], ['Together', ['hood']], ['This device', ['lock', 'kitchen', 'settings', 'help']]];
+    ['Home', ['occasions', 'paperwork', 'medicine']], ['Together', ['hood']], ['This device', ['lock', 'kitchen', 'settings', 'help']]];
   // pages reached from inside another: they belong to that one's group and tab
   const ALIAS = { tomorrow:'today', essentials:'shopping', tasklists:'chores' };
 
