@@ -3987,38 +3987,40 @@ html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tul
 .fhgr-done .ob-sub{ margin:0 0 6px; }
 .fhgr-st{ margin:10px 0 4px; }
 #fhgrRate a.btn, #stRate{ text-decoration:none; }
-/* FHNav (ob_nav.js): five groups in a bar along the bottom on a phone, a group's pages as tabs at the top */
+/* FHNav (ob_nav.js): five groups in a bar along the bottom on a phone and a rail down the left on a tablet or computer,
+   a group's pages as tabs at the top */
 #fhNavBar, #fhNavHead{ display:none; }
-:root{ --fhnav-h:0px; }
+:root{ --fhnav-h:0px; --fhnav-w:0px; }
+body.fh-navbar #fhNavBar{ display:grid; z-index:2900; background:var(--white,#fff); }
+body.fh-navbar .topbar, body.fh-navbar .drawer-backdrop{ display:none !important; }
+.fhnav-b{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px; min-width:0; padding-top:2px;
+  color:var(--muted,#7A7284); text-decoration:none; font-size:.72rem; font-weight:700; -webkit-tap-highlight-color:transparent; }
+.fhnav-b span:last-child{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fhnav-i{ display:flex; align-items:center; justify-content:center; width:56px; height:30px; border-radius:15px; transition:background .15s; }
+.fhnav-b.on{ color:var(--accent-dark,#543A70); }
+.fhnav-b.on .fhnav-i{ background:var(--accent-tint2,var(--accent-tint2, #EADFF5)); color:var(--accent-dark,#543A70); }
+.fhnav-b:focus-visible{ outline:none; }
+.fhnav-b:focus-visible .fhnav-i{ outline:2px solid var(--accent,#6C4F8A); outline-offset:1px; }
+/* the title scrolls away, the tabs stay (12px + 28px + 8px above them) */
+body.fh-navbar #fhNavHead{ display:block; position:sticky; top:-48px; z-index:55; background:var(--cream,#F4F3F8); padding:12px 14px 0; border-bottom:1px solid var(--panel-line,#DCD7E4); }
+body.fh-navbar #fhNavHead[hidden]{ display:none; }
+.fhnav-t{ margin:0 0 8px; font-weight:700; font-size:1.15rem; line-height:28px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+body.fh-navbar #fhNavHead:not(:has(.fhnav-tabs)){ position:static; padding-bottom:4px; }
+.fhnav-tabs{ display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:0 14px; }
+.fhnav-tabs::-webkit-scrollbar{ display:none; }
+.fhnav-tab{ flex:0 0 auto; border:0; background:none; font:inherit; font-weight:700; font-size:.92rem; color:var(--muted,#7A7284); padding:8px 10px 10px; border-bottom:3px solid transparent; cursor:pointer; }
+.fhnav-tab.on{ color:var(--ink,#2B2530); border-bottom-color:var(--accent,#6C4F8A); }
 @media (max-width:780px){
   body.fh-navbar{ --fhnav-h:calc(62px + env(safe-area-inset-bottom, 0px)); padding-bottom:0; }
-  body.fh-navbar .topbar, body.fh-navbar .drawer-backdrop{ display:none !important; }
   body.fh-navbar .main-content{ padding-bottom:calc(var(--fhnav-h) + 24px); }
-  #fhNavBar{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; position:fixed; left:0; right:0; bottom:0; z-index:2900;
-    height:var(--fhnav-h); padding:6px 4px env(safe-area-inset-bottom, 0px); background:var(--white,#fff); border-top:1px solid var(--panel-line,#DCD7E4);
+  body.fh-navbar #fhNavBar{ grid-auto-flow:column; grid-auto-columns:1fr; position:fixed; left:0; right:0; bottom:0;
+    height:var(--fhnav-h); padding:6px 4px env(safe-area-inset-bottom, 0px); border-top:1px solid var(--panel-line,#DCD7E4);
     box-shadow:0 -2px 12px rgba(43,37,48,.05); }
-  body.fhnav-typing #fhNavBar{ display:none; }
+  body.fhnav-typing #fhNavBar{ display:none !important; }
   body.fhnav-typing{ --fhnav-h:0px; }
   /* anything scrolled into view (a focused box, a button) lands clear of the bar and the tabs */
   html:has(body.fh-navbar){ scroll-padding-bottom:calc(70px + env(safe-area-inset-bottom, 0px)); }
   html:has(body.fh-navbar):has(#fhNavHead .fhnav-tabs){ scroll-padding-top:56px; }
-  .fhnav-b{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px; min-width:0; padding-top:2px;
-    color:var(--muted,#7A7284); text-decoration:none; font-size:.72rem; font-weight:700; -webkit-tap-highlight-color:transparent; }
-  .fhnav-b span:last-child{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .fhnav-i{ display:flex; align-items:center; justify-content:center; width:56px; height:30px; border-radius:15px; transition:background .15s; }
-  .fhnav-b.on{ color:var(--accent-dark,#543A70); }
-  .fhnav-b.on .fhnav-i{ background:var(--panel,#EDEAF1); color:var(--accent,#6C4F8A); }
-  .fhnav-b:focus-visible{ outline:none; }
-  .fhnav-b:focus-visible .fhnav-i{ outline:2px solid var(--accent,#6C4F8A); outline-offset:1px; }
-  /* the title scrolls away, the tabs stay (12px + 28px + 8px above them) */
-  #fhNavHead{ display:block; position:sticky; top:-48px; z-index:55; background:var(--cream,#FAF8F6); padding:12px 14px 0; border-bottom:1px solid var(--panel-line,#DCD7E4); }
-  #fhNavHead[hidden]{ display:none; }
-  .fhnav-t{ margin:0 0 8px; font-weight:700; font-size:1.15rem; line-height:28px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #fhNavHead:not(:has(.fhnav-tabs)){ position:static; padding-bottom:4px; }
-  .fhnav-tabs{ display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:0 14px; }
-  .fhnav-tabs::-webkit-scrollbar{ display:none; }
-  .fhnav-tab{ flex:0 0 auto; border:0; background:none; font:inherit; font-weight:700; font-size:.92rem; color:var(--muted,#7A7284); padding:8px 10px 10px; border-bottom:3px solid transparent; cursor:pointer; }
-  .fhnav-tab.on{ color:var(--ink,#2B2530); border-bottom-color:var(--accent,#6C4F8A); }
   /* what sits along the bottom moves up above the bar */
   body.fh-navbar #fhrDock{ bottom:calc(var(--fhnav-h) + 10px); }
   body.fh-navbar .fhsl-bar, body.fh-navbar .fhsl-undo{ bottom:calc(var(--fhnav-h) + 12px); }
@@ -4031,7 +4033,28 @@ html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tul
   /* the side menu is never opened on a phone now: keep its shadow off the screen's edge */
   body.fh-navbar .sidebar{ visibility:hidden; box-shadow:none; }
 }
+/* a tablet or computer: the same five groups as a rail down the left; the old side menu stays, hidden, as the list of
+   what's switched on (ob_nav.js reads it) */
+@media (min-width:781px){
+  body.fh-navbar{ --fhnav-w:92px; }
+  body.fh-navbar .sidebar{ position:fixed; left:0; top:0; visibility:hidden; pointer-events:none; transform:translateX(-100%); }
+  body.fh-navbar .main-content{ margin-left:var(--fhnav-w); }
+  body.fh-navbar #fhNavBar{ position:fixed; left:0; top:0; bottom:0; width:var(--fhnav-w); grid-auto-flow:row; grid-auto-rows:max-content;
+    align-content:start; gap:10px; padding:20px 4px 16px; border-right:1px solid var(--panel-line,#DCD7E4); overflow-y:auto; }
+  body.fh-navbar .fhnav-b{ font-size:.78rem; padding:4px 0; }
+  body.fh-navbar .fhnav-i{ height:34px; border-radius:17px; }
+  body.fh-navbar .fhnav-b:hover:not(.on) .fhnav-i{ background:var(--panel,#EAE7F0); }
+  body.fh-navbar .fhlk-egg.l{ left:calc(var(--fhnav-w) - 14px); }   /* Easter's eggs peep out beside the rail, not over it */
+  /* the tabs line up with the page's column (.page 14px, .app 640px with 14px; from 900px 1180px with 28px) */
+  body.fh-navbar #fhNavHead{ --fhnav-x:calc(28px + max(0px, (100% - 668px) / 2)); padding:16px var(--fhnav-x) 0; }
+  body.fh-navbar .fhnav-tabs{ margin:0 -10px; padding:0; }
+  html:has(body.fh-navbar):has(#fhNavHead .fhnav-tabs){ scroll-padding-top:56px; }
+}
+@media (min-width:900px){
+  body.fh-navbar #fhNavHead{ --fhnav-x:calc(42px + max(0px, (100% - 1208px) / 2)); }
+}
 /* the More page */
+#page-more .app{ max-width:720px; }
 .fhnav-mt{ font-size:1.4rem; margin:4px 0 14px; }
 .fhnav-sec{ margin:0 0 18px; }
 .fhnav-sec h2{ font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted,#7A7284); margin:0 0 6px 4px; }
@@ -4049,7 +4072,7 @@ html.fhlk-calm .fhlk-anim, html.fhlk-calm .fhlk-anim *, html.fhlk-calm .fhlk-tul
 var FHTheme = (function(){
   var KEY = 'fhob:family-hub-theme-v1';
   var PALETTES = {
-    lavender:{ name:'Lavender', a:'#6C4F8A', ad:'#543A70', t:'#F3EEF8', t2:'#EADFF5', n:{ cream:'#FAF8F6', panel:'#EDEAF1', line:'#DCD7E4', ink:'#2B2530', muted:'#7A7284' }, da:'#8A67B8', dad:'#BCA4E3', dt:'#33283F', dt2:'#40314F' },
+    lavender:{ name:'Lavender', a:'#6C4F8A', ad:'#543A70', t:'#F3EEF8', t2:'#EADFF5', n:{ cream:'#F4F3F8', panel:'#EAE7F0', line:'#DCD8E5', ink:'#2B2530', muted:'#7A7284' }, da:'#8A67B8', dad:'#BCA4E3', dt:'#33283F', dt2:'#40314F' },
     ocean:   { name:'Ocean',    a:'#2F6F9F', ad:'#22567B', t:'#E8F1F8', t2:'#D6E7F3', n:{ cream:'#F6F9FB', panel:'#E6EDF3', line:'#D2DEE8', ink:'#1F2A33', muted:'#657A8A' }, da:'#3F86BD', dad:'#9CC8EA', dt:'#1F3042', dt2:'#27405A' },
     forest:  { name:'Forest',   a:'#3F7D58', ad:'#2E6143', t:'#E6F2EA', t2:'#D3E9DB', n:{ cream:'#F7FAF6', panel:'#E7EEE8', line:'#D3E0D6', ink:'#212B25', muted:'#6A7D70' }, da:'#4C9A6C', dad:'#9AD3B1', dt:'#1F3329', dt2:'#27443A' },
     sunset:  { name:'Sunset',   a:'#C2573F', ad:'#9E4330', t:'#FBEBE6', t2:'#F6D9D1', n:{ cream:'#FBF7F4', panel:'#F1E7E2', line:'#E6D6CF', ink:'#2E2522', muted:'#85726B' }, da:'#D4684F', dad:'#F0A998', dt:'#3F2620', dt2:'#53322A' },
@@ -27256,8 +27279,10 @@ const FHLib = (function(){
    Food always opens on Shopping; the other groups open on the tab last used on this device (per device KEY). A page is
    there when its menu item is (feature switched on, not hidden on a child's device or by the lock), so the side menu
    stays the one place that decides; a group with nothing in it leaves the bar, and a group with one page has no tabs.
-   A child's own device: Today · Chores · Rewards · Your pet · More. Tablets and computers keep the side menu, in the
-   same groups (chores_patch.py). The bar hides while typing, so the keyboard has the room. */
+   A child's own device: Today · Chores · Rewards · Your pet · More. Tablets and computers (from 781px) get the same
+   groups as a rail down the left, with the same tabs (Matthew, 11 Dec 2026: "it should look like the phone menu and
+   collapse to the groups"); the old side menu is hidden there too but kept, as the list of what's switched on. The bar
+   hides while typing on a phone, so the keyboard has the room. */
 const FHNav = (function(){
   const KEY = 'family-hub-nav-last';
   const ICON = {
